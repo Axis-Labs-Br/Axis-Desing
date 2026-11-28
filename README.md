@@ -1,5 +1,11 @@
 # AxisDesign
 
+[![React](docs/badges/react.svg)](https://react.dev/)
+[![TypeScript](docs/badges/typescript.svg)](https://www.typescriptlang.org/)
+[![Vite](docs/badges/vite.svg)](https://vite.dev/)
+[![Node.js](docs/badges/nodejs.svg)](https://nodejs.org/)
+[![Interface em português](docs/badges/interface.svg)](#baixar-e-testar)
+
 **Editor visual em português para criar designs, apresentações, documentos e planilhas no navegador.**
 
 Do primeiro rascunho à exportação: comece com um modelo, personalize textos e imagens e organize suas ideias em um só lugar. O AxisDesign funciona em computadores e celulares e pode ser executado na sua própria máquina.

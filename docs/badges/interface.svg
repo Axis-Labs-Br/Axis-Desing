@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="24" viewBox="0 0 116 24" role="img" aria-label="Interface: PT-BR">
+  <title>Interface: PT-BR</title>
+  <clipPath id="r"><rect width="116" height="24" rx="4"/></clipPath>
+  <g clip-path="url(#r)"><rect width="66" height="24" fill="#303743"/><rect x="66" width="50" height="24" fill="#7C3F50"/></g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11"><text x="33.0" y="16">Interface</text><text x="91.0" y="16">PT-BR</text></g>
+</svg>
