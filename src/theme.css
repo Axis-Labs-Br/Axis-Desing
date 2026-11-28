@@ -1,0 +1,13 @@
+/* AxisDesign interface palette. Artwork and user-selected colors are independent. */
+:root {
+  --brand: #146575;
+  --brand-soft: #e7f2f4;
+  --primary: var(--brand);
+  --primary-hover: #0c4c59;
+  --primary-soft: var(--brand-soft);
+  --focus-ring: #328a9b;
+  --app-background: #f5f8f9;
+  --canvas-background: #eaf0f2;
+  --line: #dce5e8;
+  --surface: #ffffff;
+}

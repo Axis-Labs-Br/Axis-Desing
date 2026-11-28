@@ -1,0 +1,278 @@
+{
+  "fetchedAt": "2026-10-17T23:03:35.880Z",
+  "source": "https://api.fontsource.org/v1/fonts",
+  "totalApiFamilies": 2103,
+  "excludedIconFamilies": 8,
+  "textFamilies": 2095,
+  "offlineFamilies": 38,
+  "offlineFaces": 71,
+  "packages": [
+    {
+      "id": "inter",
+      "family": "Inter",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/LICENSE"
+    },
+    {
+      "id": "montserrat",
+      "family": "Montserrat",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.3.0/LICENSE"
+    },
+    {
+      "id": "poppins",
+      "family": "Poppins",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.3.0/LICENSE"
+    },
+    {
+      "id": "playfair-display",
+      "family": "Playfair Display",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.3.0/LICENSE"
+    },
+    {
+      "id": "roboto",
+      "family": "Roboto",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.3.0/LICENSE"
+    },
+    {
+      "id": "lato",
+      "family": "Lato",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/lato@5.3.0/LICENSE"
+    },
+    {
+      "id": "oswald",
+      "family": "Oswald",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.3.0/LICENSE"
+    },
+    {
+      "id": "nunito",
+      "family": "Nunito",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.3.0/LICENSE"
+    },
+    {
+      "id": "raleway",
+      "family": "Raleway",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/raleway@5.3.0/LICENSE"
+    },
+    {
+      "id": "merriweather",
+      "family": "Merriweather",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/merriweather@5.3.0/LICENSE"
+    },
+    {
+      "id": "bebas-neue",
+      "family": "Bebas Neue",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5.3.0/LICENSE"
+    },
+    {
+      "id": "dancing-script",
+      "family": "Dancing Script",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/dancing-script@5.3.0/LICENSE"
+    },
+    {
+      "id": "pacifico",
+      "family": "Pacifico",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/pacifico@5.3.0/LICENSE"
+    },
+    {
+      "id": "anton",
+      "family": "Anton",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.0/LICENSE"
+    },
+    {
+      "id": "lora",
+      "family": "Lora",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/lora@5.3.0/LICENSE"
+    },
+    {
+      "id": "space-grotesk",
+      "family": "Space Grotesk",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.0/LICENSE"
+    },
+    {
+      "id": "allura",
+      "family": "Allura",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/allura@5.3.0/LICENSE"
+    },
+    {
+      "id": "alex-brush",
+      "family": "Alex Brush",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/alex-brush@5.3.0/LICENSE"
+    },
+    {
+      "id": "great-vibes",
+      "family": "Great Vibes",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.0/LICENSE"
+    },
+    {
+      "id": "sacramento",
+      "family": "Sacramento",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/sacramento@5.3.0/LICENSE"
+    },
+    {
+      "id": "satisfy",
+      "family": "Satisfy",
+      "npmVersion": "5.3.0",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/satisfy@5.3.0/LICENSE"
+    },
+    {
+      "id": "parisienne",
+      "family": "Parisienne",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/parisienne@5.3.0/LICENSE"
+    },
+    {
+      "id": "pinyon-script",
+      "family": "Pinyon Script",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/pinyon-script@5.3.0/LICENSE"
+    },
+    {
+      "id": "italianno",
+      "family": "Italianno",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/italianno@5.3.0/LICENSE"
+    },
+    {
+      "id": "mrs-saint-delafield",
+      "family": "Mrs Saint Delafield",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/mrs-saint-delafield@5.3.0/LICENSE"
+    },
+    {
+      "id": "mr-dafoe",
+      "family": "Mr Dafoe",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/mr-dafoe@5.3.0/LICENSE"
+    },
+    {
+      "id": "herr-von-muellerhoff",
+      "family": "Herr Von Muellerhoff",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/herr-von-muellerhoff@5.3.0/LICENSE"
+    },
+    {
+      "id": "caveat",
+      "family": "Caveat",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/caveat@5.3.0/LICENSE"
+    },
+    {
+      "id": "kalam",
+      "family": "Kalam",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.3.0/LICENSE"
+    },
+    {
+      "id": "marck-script",
+      "family": "Marck Script",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/marck-script@5.3.0/LICENSE"
+    },
+    {
+      "id": "homemade-apple",
+      "family": "Homemade Apple",
+      "npmVersion": "5.3.0",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/homemade-apple@5.3.0/LICENSE"
+    },
+    {
+      "id": "bad-script",
+      "family": "Bad Script",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/bad-script@5.3.0/LICENSE"
+    },
+    {
+      "id": "birthstone",
+      "family": "Birthstone",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/birthstone@5.3.0/LICENSE"
+    },
+    {
+      "id": "corinthia",
+      "family": "Corinthia",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/corinthia@5.3.0/LICENSE"
+    },
+    {
+      "id": "meddon",
+      "family": "Meddon",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/meddon@5.3.0/LICENSE"
+    },
+    {
+      "id": "windsong",
+      "family": "WindSong",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/windsong@5.3.0/LICENSE"
+    },
+    {
+      "id": "yellowtail",
+      "family": "Yellowtail",
+      "npmVersion": "5.3.0",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/yellowtail@5.3.0/LICENSE"
+    },
+    {
+      "id": "tangerine",
+      "family": "Tangerine",
+      "npmVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://cdn.jsdelivr.net/npm/@fontsource/tangerine@5.3.0/LICENSE"
+    }
+  ],
+  "signaturesUpdatedAt": "2026-10-18T13:03:30.666Z"
+}

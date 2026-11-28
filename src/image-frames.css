@@ -1,0 +1,11 @@
+.frame-crop-preview { display: flex; justify-content: center; padding: 16px; background: #f0f1f6; border-radius: 10px; margin: 12px 0 20px; overflow: hidden; }
+.frame-crop-preview svg { max-height: 340px; height: auto; max-width: 100%; touch-action: none; cursor: grab; }
+.frame-crop-preview svg:active { cursor: grabbing; }
+.frame-crop-controls { display: grid; gap: 16px; margin: 16px 0 24px; }
+.frame-crop-controls label { display: grid; grid-template-columns: 125px minmax(0,1fr) 40px; align-items: center; gap: 10px; font-size: 12px; color: #626c83; }
+.frame-crop-controls input { min-width: 0; width: 100%; accent-color: #8b4ce6; }
+.frame-crop-controls output { text-align: right; }
+.stage-frame-drop { outline: 3px solid #8b4ce6; outline-offset: 3px; }
+.editor-toolbar select[aria-label="Formato da moldura"] { height: 32px; max-width: 135px; flex-shrink: 0; border: 1px solid #e4e6ed; border-radius: 6px; background: #fff; color: #626c83; font-size: 12px; padding: 0 6px; }
+.frame-toolbar-action { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 480px) { .frame-crop-controls label { grid-template-columns: 100px minmax(0,1fr) 36px; gap: 6px; } }

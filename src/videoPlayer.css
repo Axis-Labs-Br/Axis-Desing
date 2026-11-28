@@ -1,0 +1,30 @@
+.video-player-shell { --video-ui-scale:1; position:relative; width:100%; height:100%; background:#10151e; overflow:hidden; color:#fff; font-family:'DM Sans',sans-serif; }
+.youtube-video-host { width:100%; height:100%; }
+.video-player-shell:fullscreen { --video-ui-scale:1 !important; border-radius:0 !important; }
+.video-player-shell:fullscreen .design-video-player { object-fit:contain; }
+.video-preview-heading { position:absolute; inset:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:calc(8px * var(--video-ui-scale)); background:linear-gradient(#0009,transparent); pointer-events:none; }
+.video-preview-heading>span { font-size:calc(8px * var(--video-ui-scale)); font-weight:600; letter-spacing:.08em; }
+.video-preview-heading>button { pointer-events:auto; border:1px solid #ffffff55; background:#17202fcc; border-radius:50%; }
+.video-player-shell button { display:grid; place-items:center; width:calc(30px * var(--video-ui-scale)); height:calc(30px * var(--video-ui-scale)); padding:0; flex:none; color:white; background:transparent; border:0; border-radius:calc(6px * var(--video-ui-scale)); cursor:pointer; }
+.video-player-shell button>svg { width:calc(16px * var(--video-ui-scale)); height:calc(16px * var(--video-ui-scale)); }
+.video-player-shell button:hover { background:#ffffff24; }
+.video-player-shell button:disabled { opacity:.4; cursor:default; }
+.video-player-shell :focus-visible { outline:calc(2px * var(--video-ui-scale)) solid #9abaff; outline-offset:calc(2px * var(--video-ui-scale)); }
+.video-buffering { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
+.video-buffering>svg { width:calc(24px * var(--video-ui-scale)); height:calc(24px * var(--video-ui-scale)); }
+.video-player-controls { position:absolute; inset:auto 0 0; padding:calc(20px * var(--video-ui-scale)) calc(8px * var(--video-ui-scale)) calc(6px * var(--video-ui-scale)); background:linear-gradient(transparent,#000d); opacity:0; transition:opacity .18s; }
+.video-player-shell.controls-visible .video-player-controls,.video-player-shell:has(:focus-visible) .video-player-controls,.is-editor-playback:not(.is-playing) .video-player-controls { opacity:1; }
+.video-player-controls input[type=range] { accent-color:var(--focus-ring); cursor:pointer; padding:0; margin:0; }
+.video-player-controls .video-progress { display:block; width:100%; height:calc(10px * var(--video-ui-scale)); margin-bottom:calc(3px * var(--video-ui-scale)); }
+.video-controls-row { display:flex; align-items:center; gap:calc(2px * var(--video-ui-scale)); min-width:0; }
+.video-time { font-size:calc(10px * var(--video-ui-scale)); font-variant-numeric:tabular-nums; white-space:nowrap; flex:1; margin:0 calc(4px * var(--video-ui-scale)); }
+.video-time>span { color:#b7c2d2; }
+.video-player-controls .video-volume { width:calc(44px * var(--video-ui-scale)); min-width:0; height:calc(12px * var(--video-ui-scale)); }
+.video-controls-row>select { flex:none; width:calc(44px * var(--video-ui-scale)); padding:calc(3px * var(--video-ui-scale)); border:0; background:#263244d9; color:white; border-radius:calc(5px * var(--video-ui-scale)); font:inherit; font-size:calc(10px * var(--video-ui-scale)); cursor:pointer; }
+.video-controls-row option { background:#263244; color:white; }
+.video-playback-error { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:calc(10px * var(--video-ui-scale)); padding:calc(14px * var(--video-ui-scale)); background:#10151ef5; font-size:calc(11px * var(--video-ui-scale)); text-align:center; line-height:1.5; }
+.video-playback-error>button { width:auto; padding:0 calc(10px * var(--video-ui-scale)); background:#314361; font-size:inherit; }
+.compact-controls .video-controls-row .video-volume,.compact-controls .video-restart { display:none; }
+.small-controls .video-controls-row>select,.small-controls .video-time>span { display:none; }
+.tiny-controls .video-time { display:none; }
+.tiny-controls .video-player-controls { padding-top:calc(8px * var(--video-ui-scale)); }

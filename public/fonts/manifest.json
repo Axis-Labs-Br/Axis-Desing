@@ -1,0 +1,592 @@
+[
+  {
+    "family": "Inter",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/inter-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/inter@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/inter-LICENSE.txt"
+  },
+  {
+    "family": "Inter",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/inter-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/inter@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/inter-LICENSE.txt"
+  },
+  {
+    "family": "Inter",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/inter-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/inter@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/inter-LICENSE.txt"
+  },
+  {
+    "family": "Inter",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/inter-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/inter@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/inter-LICENSE.txt"
+  },
+  {
+    "family": "Montserrat",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/montserrat-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/montserrat-LICENSE.txt"
+  },
+  {
+    "family": "Montserrat",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/montserrat-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/montserrat-LICENSE.txt"
+  },
+  {
+    "family": "Montserrat",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/montserrat-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/montserrat-LICENSE.txt"
+  },
+  {
+    "family": "Montserrat",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/montserrat-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/montserrat-LICENSE.txt"
+  },
+  {
+    "family": "Poppins",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/poppins-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/poppins@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/poppins-LICENSE.txt"
+  },
+  {
+    "family": "Poppins",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/poppins-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/poppins@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/poppins-LICENSE.txt"
+  },
+  {
+    "family": "Poppins",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/poppins-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/poppins@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/poppins-LICENSE.txt"
+  },
+  {
+    "family": "Poppins",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/poppins-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/poppins@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/poppins-LICENSE.txt"
+  },
+  {
+    "family": "Playfair Display",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/playfair-display-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/playfair-display-LICENSE.txt"
+  },
+  {
+    "family": "Playfair Display",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/playfair-display-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/playfair-display-LICENSE.txt"
+  },
+  {
+    "family": "Playfair Display",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/playfair-display-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/playfair-display-LICENSE.txt"
+  },
+  {
+    "family": "Playfair Display",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/playfair-display-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/playfair-display-LICENSE.txt"
+  },
+  {
+    "family": "Roboto",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/roboto-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/roboto@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/roboto-LICENSE.txt"
+  },
+  {
+    "family": "Roboto",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/roboto-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/roboto@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/roboto-LICENSE.txt"
+  },
+  {
+    "family": "Roboto",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/roboto-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/roboto@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/roboto-LICENSE.txt"
+  },
+  {
+    "family": "Roboto",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/roboto-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/roboto@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/roboto-LICENSE.txt"
+  },
+  {
+    "family": "Lato",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/lato-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lato@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/lato-LICENSE.txt"
+  },
+  {
+    "family": "Lato",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/lato-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lato@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/lato-LICENSE.txt"
+  },
+  {
+    "family": "Lato",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/lato-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lato@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/lato-LICENSE.txt"
+  },
+  {
+    "family": "Lato",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/lato-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lato@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/lato-LICENSE.txt"
+  },
+  {
+    "family": "Oswald",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/oswald-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/oswald@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/oswald-LICENSE.txt"
+  },
+  {
+    "family": "Oswald",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/oswald-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/oswald@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/oswald-LICENSE.txt"
+  },
+  {
+    "family": "Nunito",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/nunito-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/nunito@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/nunito-LICENSE.txt"
+  },
+  {
+    "family": "Nunito",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/nunito-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/nunito@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/nunito-LICENSE.txt"
+  },
+  {
+    "family": "Nunito",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/nunito-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/nunito@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/nunito-LICENSE.txt"
+  },
+  {
+    "family": "Nunito",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/nunito-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/nunito@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/nunito-LICENSE.txt"
+  },
+  {
+    "family": "Raleway",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/raleway-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/raleway@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/raleway-LICENSE.txt"
+  },
+  {
+    "family": "Raleway",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/raleway-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/raleway@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/raleway-LICENSE.txt"
+  },
+  {
+    "family": "Raleway",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/raleway-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/raleway@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/raleway-LICENSE.txt"
+  },
+  {
+    "family": "Raleway",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/raleway-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/raleway@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/raleway-LICENSE.txt"
+  },
+  {
+    "family": "Merriweather",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/merriweather-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/merriweather@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/merriweather-LICENSE.txt"
+  },
+  {
+    "family": "Merriweather",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/merriweather-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/merriweather@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/merriweather-LICENSE.txt"
+  },
+  {
+    "family": "Merriweather",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/merriweather-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/merriweather@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/merriweather-LICENSE.txt"
+  },
+  {
+    "family": "Merriweather",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/merriweather-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/merriweather@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/merriweather-LICENSE.txt"
+  },
+  {
+    "family": "Bebas Neue",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/bebas-neue-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/bebas-neue@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/bebas-neue-LICENSE.txt"
+  },
+  {
+    "family": "Dancing Script",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/dancing-script-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/dancing-script@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/dancing-script-LICENSE.txt"
+  },
+  {
+    "family": "Dancing Script",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/dancing-script-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/dancing-script@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/dancing-script-LICENSE.txt"
+  },
+  {
+    "family": "Pacifico",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/pacifico-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/pacifico@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/pacifico-LICENSE.txt"
+  },
+  {
+    "family": "Anton",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/anton-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/anton@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/anton-LICENSE.txt"
+  },
+  {
+    "family": "Lora",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/lora-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lora@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/lora-LICENSE.txt"
+  },
+  {
+    "family": "Lora",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/lora-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lora@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/lora-LICENSE.txt"
+  },
+  {
+    "family": "Lora",
+    "weight": 400,
+    "style": "italic",
+    "url": "/fonts/lora-latin-400-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lora@5.3.0/latin-400-italic.woff2",
+    "license": "/licenses/fonts/lora-LICENSE.txt"
+  },
+  {
+    "family": "Lora",
+    "weight": 700,
+    "style": "italic",
+    "url": "/fonts/lora-latin-700-italic.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/lora@5.3.0/latin-700-italic.woff2",
+    "license": "/licenses/fonts/lora-LICENSE.txt"
+  },
+  {
+    "family": "Space Grotesk",
+    "weight": 400,
+    "style": "normal",
+    "url": "/fonts/space-grotesk-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/space-grotesk-LICENSE.txt"
+  },
+  {
+    "family": "Space Grotesk",
+    "weight": 700,
+    "style": "normal",
+    "url": "/fonts/space-grotesk-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk@5.3.0/latin-700-normal.woff2",
+    "license": "/licenses/fonts/space-grotesk-LICENSE.txt"
+  },
+  {
+    "family": "Allura",
+    "weight": 400,
+    "style": "normal",
+    "label": "Allura · delicada",
+    "url": "/fonts/allura-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/allura@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/allura-LICENSE.txt"
+  },
+  {
+    "family": "Alex Brush",
+    "weight": 400,
+    "style": "normal",
+    "label": "Alex Brush · caligráfica",
+    "url": "/fonts/alex-brush-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/alex-brush@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/alex-brush-LICENSE.txt"
+  },
+  {
+    "family": "Great Vibes",
+    "weight": 400,
+    "style": "normal",
+    "label": "Great Vibes · elegante",
+    "url": "/fonts/great-vibes-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/great-vibes@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/great-vibes-LICENSE.txt"
+  },
+  {
+    "family": "Sacramento",
+    "weight": 400,
+    "style": "normal",
+    "label": "Sacramento · minimalista",
+    "url": "/fonts/sacramento-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/sacramento@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/sacramento-LICENSE.txt"
+  },
+  {
+    "family": "Satisfy",
+    "weight": 400,
+    "style": "normal",
+    "label": "Satisfy · espontânea",
+    "url": "/fonts/satisfy-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/satisfy@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/satisfy-LICENSE.txt"
+  },
+  {
+    "family": "Parisienne",
+    "weight": 400,
+    "style": "normal",
+    "label": "Parisienne · refinada",
+    "url": "/fonts/parisienne-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/parisienne@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/parisienne-LICENSE.txt"
+  },
+  {
+    "family": "Pinyon Script",
+    "weight": 400,
+    "style": "normal",
+    "label": "Pinyon Script · formal",
+    "url": "/fonts/pinyon-script-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/pinyon-script@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/pinyon-script-LICENSE.txt"
+  },
+  {
+    "family": "Italianno",
+    "weight": 400,
+    "style": "normal",
+    "label": "Italianno · fluida",
+    "url": "/fonts/italianno-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/italianno@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/italianno-LICENSE.txt"
+  },
+  {
+    "family": "Mrs Saint Delafield",
+    "weight": 400,
+    "style": "normal",
+    "label": "Mrs Saint Delafield · assinatura fina",
+    "url": "/fonts/mrs-saint-delafield-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/mrs-saint-delafield@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/mrs-saint-delafield-LICENSE.txt"
+  },
+  {
+    "family": "Mr Dafoe",
+    "weight": 400,
+    "style": "normal",
+    "label": "Mr Dafoe · pincelada",
+    "url": "/fonts/mr-dafoe-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/mr-dafoe@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/mr-dafoe-LICENSE.txt"
+  },
+  {
+    "family": "Herr Von Muellerhoff",
+    "weight": 400,
+    "style": "normal",
+    "label": "Herr Von Muellerhoff · artística",
+    "url": "/fonts/herr-von-muellerhoff-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/herr-von-muellerhoff@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/herr-von-muellerhoff-LICENSE.txt"
+  },
+  {
+    "family": "Caveat",
+    "weight": 400,
+    "style": "normal",
+    "label": "Caveat · escrita à mão",
+    "url": "/fonts/caveat-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/caveat@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/caveat-LICENSE.txt"
+  },
+  {
+    "family": "Kalam",
+    "weight": 400,
+    "style": "normal",
+    "label": "Kalam · natural",
+    "url": "/fonts/kalam-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/kalam@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/kalam-LICENSE.txt"
+  },
+  {
+    "family": "Marck Script",
+    "weight": 400,
+    "style": "normal",
+    "label": "Marck Script · cursiva",
+    "url": "/fonts/marck-script-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/marck-script@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/marck-script-LICENSE.txt"
+  },
+  {
+    "family": "Homemade Apple",
+    "weight": 400,
+    "style": "normal",
+    "label": "Homemade Apple · pessoal",
+    "url": "/fonts/homemade-apple-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/homemade-apple@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/homemade-apple-LICENSE.txt"
+  },
+  {
+    "family": "Bad Script",
+    "weight": 400,
+    "style": "normal",
+    "label": "Bad Script · descontraída",
+    "url": "/fonts/bad-script-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/bad-script@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/bad-script-LICENSE.txt"
+  },
+  {
+    "family": "Birthstone",
+    "weight": 400,
+    "style": "normal",
+    "label": "Birthstone · leve e contínua",
+    "url": "/fonts/birthstone-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/birthstone@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/birthstone-LICENSE.txt"
+  },
+  {
+    "family": "Corinthia",
+    "weight": 400,
+    "style": "normal",
+    "label": "Corinthia · cerimonial",
+    "url": "/fonts/corinthia-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/corinthia@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/corinthia-LICENSE.txt"
+  },
+  {
+    "family": "Meddon",
+    "weight": 400,
+    "style": "normal",
+    "label": "Meddon · autoral",
+    "url": "/fonts/meddon-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/meddon@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/meddon-LICENSE.txt"
+  },
+  {
+    "family": "WindSong",
+    "weight": 400,
+    "style": "normal",
+    "label": "WindSong · traço fino",
+    "url": "/fonts/windsong-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/windsong@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/windsong-LICENSE.txt"
+  },
+  {
+    "family": "Yellowtail",
+    "weight": 400,
+    "style": "normal",
+    "label": "Yellowtail · retrô",
+    "url": "/fonts/yellowtail-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/yellowtail@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/yellowtail-LICENSE.txt"
+  },
+  {
+    "family": "Tangerine",
+    "weight": 400,
+    "style": "normal",
+    "label": "Tangerine · sofisticada",
+    "url": "/fonts/tangerine-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/fontsource/fonts/tangerine@5.3.0/latin-400-normal.woff2",
+    "license": "/licenses/fonts/tangerine-LICENSE.txt"
+  }
+]

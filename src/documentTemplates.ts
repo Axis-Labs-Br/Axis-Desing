@@ -1,0 +1,64 @@
+import { createDocument } from './model';
+
+export interface RichDocumentTemplate {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  accent: string;
+  paper: string;
+  html: string;
+}
+
+const table = (headers: string[], rows: string[][], accent = '#24415f') =>
+  `<table><tbody><tr>${headers.map((item) => `<th style="background-color:${accent};color:#ffffff"><p>${item}</p></th>`).join('')}</tr>${rows.map((row) => `<tr>${row.map((item) => `<td><p>${item}</p></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const label = (text: string, color: string) => `<p><span style="font-size:9px;font-weight:700;color:${color}">${text}</span></p>`;
+
+export const documentTemplates: RichDocumentTemplate[] = [
+  {
+    id: 'proposal', title: 'Proposta comercial', category: 'Negócios', description: 'Escopo, cronograma e investimento em uma proposta pronta para personalizar.', accent: '#254766', paper: '#ffffff',
+    html: `${label('PROPOSTA COMERCIAL  /  2026', '#47718f')}<h1 style="font-family:Georgia,serif;color:#203a54">Proposta de projeto</h1><p><span style="font-size:16px;color:#697789">Uma direção clara para transformar objetivos em resultados.</span></p><p><br></p>${table(['PREPARADA PARA', 'PREPARADA POR', 'VALIDADE'], [['[Nome da empresa]', '[Seu nome ou equipe]', '[Data]']], '#60758a')}<h2>Visão geral</h2><p>Apresente o contexto, o objetivo e a oportunidade que orientam esta proposta. Resuma o resultado esperado e o valor que ele pode gerar.</p><h2>Escopo e entregas</h2>${table(['ETAPA', 'ENTREGA PRINCIPAL', 'PRAZO'], [['01 · Descoberta', 'Pesquisa, alinhamento e diagnóstico', '2 semanas'], ['02 · Desenvolvimento', 'Conceitos, revisão e validação', '3 semanas'], ['03 · Finalização', 'Arquivos finais e orientação', '1 semana']], '#254766')}<h2>Investimento</h2><p><strong>Investimento total</strong>  ·  R$ 0.000,00</p><p>Condições de pagamento, itens incluídos e validade deste orçamento.</p><h2>Próximos passos</h2><ol><li><p>Confirmar escopo, responsáveis e condições.</p></li><li><p>Agendar a reunião de início do projeto.</p></li><li><p>Compartilhar materiais e referências existentes.</p></li></ol><hr><p><span style="color:#697789">[Seu nome]  ·  email@empresa.com  ·  (00) 00000-0000</span></p>`,
+  },
+  {
+    id: 'report', title: 'Relatório executivo', category: 'Relatórios', description: 'Leitura rápida de resultados, indicadores, aprendizados e decisões.', accent: '#315b53', paper: '#ffffff',
+    html: `${label('RELATÓRIO EXECUTIVO  /  [PERÍODO]', '#477c70')}<h1 style="color:#243d38">Resultados e próximos passos</h1><p><em>Área ou projeto · Responsável · Atualizado em [data]</em></p><hr><h2>Resumo executivo</h2><p>Registre o que aconteceu no período, por que isso importa e qual decisão merece atenção. Mantenha este resumo objetivo para que a liderança entenda o cenário em poucos minutos.</p>${table(['INDICADOR', 'RESULTADO', 'VARIAÇÃO'], [['Receita', 'R$ 0,0 mi', '+ 0%'], ['Clientes ativos', '0.000', '+ 0%'], ['Satisfação', '00%', '+ 0 p.p.']], '#315b53')}<h2>Principais resultados</h2><ul><li><p><strong>Avanço:</strong> descreva a entrega e seu efeito para o negócio.</p></li><li><p><strong>Ponto de atenção:</strong> registre um risco, atraso ou mudança relevante.</p></li><li><p><strong>Aprendizado:</strong> explique o que os dados mudaram na leitura do cenário.</p></li></ul><h2>Recomendações</h2><ol><li><p>Prioridade, responsável e prazo para o próximo ciclo.</p></li><li><p>Decisão necessária e informação que falta para avançar.</p></li></ol><p><br></p><p><span style="color:#75827e">Fonte dos dados · [Área responsável]</span></p>`,
+  },
+  {
+    id: 'resume', title: 'Currículo profissional', category: 'Carreira', description: 'Hierarquia limpa para perfil, experiência, formação e competências.', accent: '#344d68', paper: '#ffffff',
+    html: `<h1 style="font-family:Georgia,serif;color:#263e58">[Seu nome completo]</h1><p><span style="font-size:16px;font-weight:700;color:#527291">[Cargo ou especialidade]</span></p><p>[Cidade, estado]  ·  [email@exemplo.com]  ·  [LinkedIn ou portfólio]</p><hr><h2 style="color:#344d68">Perfil</h2><p>Profissional de [área] com experiência em [especialidade]. Destaque em poucas linhas sua contribuição, o contexto em que atua e o tipo de desafio que resolve.</p><h2 style="color:#344d68">Experiência profissional</h2><p><strong>[Empresa] · [Cargo]</strong>  /  [2022–2026]</p><ul><li><p>Descreva uma entrega com resultado concreto e, quando possível, um indicador.</p></li><li><p>Explique sua responsabilidade, as ferramentas utilizadas e as áreas envolvidas.</p></li></ul><p><strong>[Empresa] · [Cargo]</strong>  /  [2019–2022]</p><ul><li><p>Resuma uma contribuição relevante para a equipe, produto ou cliente.</p></li><li><p>Inclua uma competência aplicada e o resultado alcançado.</p></li></ul><h2 style="color:#344d68">Formação</h2><p><strong>[Curso] · [Instituição]</strong>  /  [Ano de conclusão]</p><h2 style="color:#344d68">Competências</h2><p>Estratégia  ·  Comunicação  ·  Análise de dados  ·  [Ferramentas da área]</p>`,
+  },
+  {
+    id: 'briefing', title: 'Briefing de projeto', category: 'Planejamento', description: 'Objetivos, público, entregáveis e critérios de sucesso no mesmo documento.', accent: '#725744', paper: '#fffefa',
+    html: `${label('BRIEFING  /  [NOME DO PROJETO]', '#8b6d52')}<h1 style="font-family:Georgia,serif;color:#574536">Ponto de partida</h1><p><em>Responsável · Data · Versão</em></p>${table(['ÁREA', 'INFORMAÇÃO'], [['Responsável', '[Nome e contato]'], ['Prazo previsto', '[Data ou período]'], ['Aprovação final', '[Pessoa ou equipe]']], '#725744')}<h2>Contexto e oportunidade</h2><p>O que motivou o projeto? Descreva o cenário atual, a necessidade e a oportunidade que queremos aproveitar.</p><h2>Objetivo</h2><p>O que deve mudar quando o projeto estiver concluído? Defina como vamos reconhecer e medir o sucesso.</p><h2>Público</h2><p>Para quem estamos criando? Inclua necessidades, hábitos e barreiras que afetam essa experiência.</p><h2>Entregáveis e critérios</h2>${table(['ENTREGÁVEL', 'CRITÉRIO DE SUCESSO', 'RESPONSÁVEL'], [['[Entrega]', '[Como será avaliada]', '[Nome]'], ['[Entrega]', '[Como será avaliada]', '[Nome]']], '#725744')}<h2>Restrições e referências</h2><ul><li><p>Prazo, orçamento, ferramentas ou requisitos técnicos.</p></li><li><p>Referências, exemplos e materiais que devem ser considerados.</p></li></ul><h2>Decisões pendentes</h2><p>[Decisão]  ·  [Pessoa responsável]  ·  [Data de acompanhamento]</p>`,
+  },
+  {
+    id: 'meeting', title: 'Ata de reunião', category: 'Equipes', description: 'Pauta, decisões e próximos passos com responsáveis e prazos claros.', accent: '#53657b', paper: '#ffffff',
+    html: `${label('REGISTRO DE REUNIÃO  /  [EQUIPE]', '#60758e')}<h1 style="font-family:Georgia,serif;color:#35475c">[Nome da reunião]</h1>${table(['DATA E HORÁRIO', 'PARTICIPANTES', 'FACILITAÇÃO'], [['[Dia · horário]', '[Nomes]', '[Nome]']], '#53657b')}<h2>Pauta</h2><ol><li><p>[Assunto e resultado esperado]</p></li><li><p>[Assunto e resultado esperado]</p></li><li><p>[Decisão necessária]</p></li></ol><h2>Decisões registradas</h2>${table(['DECISÃO', 'RESPONSÁVEL', 'PRAZO'], [['[Descrever a decisão]', '[Nome]', '[Data]'], ['[Descrever a decisão]', '[Nome]', '[Data]']], '#53657b')}<h2>Ações pendentes</h2>${table(['AÇÃO', 'RESPONSÁVEL', 'STATUS'], [['[Próxima ação]', '[Nome]', '[A iniciar]'], ['[Próxima ação]', '[Nome]', '[A iniciar]']], '#53657b')}<p><br></p><p><strong>Próximo encontro</strong>  ·  [Data e horário]</p>`,
+  },
+  {
+    id: 'editorial', title: 'Artigo editorial', category: 'Escrita', description: 'Composição editorial arejada para artigos, comunicados e ensaios.', accent: '#8a563c', paper: '#fffdf9',
+    html: `${label('CADERNO  /  EDIÇÃO Nº 01', '#9a6548')}<h1 style="font-family:Georgia,serif;color:#563c31">Uma ideia que merece ser lida</h1><p><span style="font-size:16px;color:#84756c">Uma linha de apoio que explica por que este assunto importa.</span></p><p><br></p><p><strong>Por [Nome Sobrenome]</strong>  ·  [Data]  ·  [Tempo de leitura]</p><hr><p>Comece com uma introdução direta. Apresente o contexto e a pergunta que orienta o texto, ajudando quem lê a entender o assunto desde o início.</p><h2>Desenvolva a ideia</h2><p>Organize o argumento em parágrafos claros. Use exemplos, dados ou relatos para explicar o que está em jogo e como cada parte se relaciona com a ideia central.</p><blockquote><p>“Uma frase importante, um dado ou uma citação que merece destaque.”</p></blockquote><h2>O que vem a seguir</h2><p>Conclua reunindo os pontos principais e indicando o próximo passo. Deixe claro o que a pessoa pode fazer com o que acabou de ler.</p><p><br></p><p><span style="color:#84756c">Fontes e referências  ·  [Contato]</span></p>`,
+  },
+  {
+    id: 'cover-letter', title: 'Carta de apresentação', category: 'Carreira', description: 'Uma carta objetiva e bem estruturada para acompanhar sua candidatura.', accent: '#44616e', paper: '#ffffff',
+    html: `${label('CANDIDATURA  /  [CARGO]', '#547481')}<h1 style="font-family:Georgia,serif;color:#2f4854">Uma apresentação pessoal</h1><p><strong>[Seu nome]</strong>  ·  [Cidade]  ·  [email]  ·  [telefone]</p><hr><p>[Data]</p><p>À equipe de recrutamento de [empresa],</p><p>Tenho interesse na posição de [cargo]. Minha experiência em [área ou especialidade] se conecta aos desafios de [empresa], especialmente em [aspecto específico da vaga ou do negócio].</p><p>Em [projeto ou experiência], fui responsável por [ação relevante] e alcancei [resultado concreto]. Essa experiência fortaleceu minha capacidade de [competência relacionada ao cargo] e de colaborar com [equipe, cliente ou área].</p><p>Gostaria de contribuir com essa experiência para [objetivo da empresa ou equipe]. Acredito que posso ajudar especialmente em [prioridade da vaga], mantendo foco em [valor ou resultado].</p><p>Agradeço pela atenção e fico à disposição para conversar.</p><p><br></p><p>Atenciosamente,</p><p><strong>[Seu nome]</strong></p>`,
+  },
+  {
+    id: 'project-plan', title: 'Plano de projeto', category: 'Planejamento', description: 'Etapas, marcos, entregas e responsáveis em uma visão executável.', accent: '#3d6581', paper: '#ffffff',
+    html: `${label('PLANO DE PROJETO  /  [ÁREA]', '#487795')}<h1 style="font-family:Georgia,serif;color:#294960">[Nome do projeto]</h1><p><span style="color:#738290">Patrocinador · Líder · Período planejado</span></p><h2>Resultado esperado</h2><p>Descreva a mudança que o projeto deve produzir e como será medida.</p><h2>Fases e marcos</h2>${table(['FASE', 'MARCO OU ENTREGA', 'RESPONSÁVEL', 'DATA'], [['01 · Planejamento', '[Aprovação do escopo]', '[Nome]', '[Data]'], ['02 · Execução', '[Entrega intermediária]', '[Nome]', '[Data]'], ['03 · Validação', '[Aceite e ajustes]', '[Nome]', '[Data]'], ['04 · Conclusão', '[Publicação ou entrega final]', '[Nome]', '[Data]']], '#3d6581')}<h2>Dependências e riscos</h2><ul><li><p><strong>Dependência:</strong> [item necessário] · [responsável]</p></li><li><p><strong>Risco:</strong> [impacto possível] · [ação preventiva]</p></li></ul><h2>Ritmo de acompanhamento</h2><p>Reunião de status · [frequência] · Canal oficial · [local dos arquivos]</p><p><br></p><p><span style="color:#738290">Versão [nº]  ·  Atualizado em [data]</span></p>`,
+  },
+  {
+    id: 'invoice', title: 'Orçamento de serviços', category: 'Negócios', description: 'Escopo e custos organizados em uma proposta de orçamento para clientes.', accent: '#385a4b', paper: '#ffffff',
+    html: `${label('ORÇAMENTO DE SERVIÇOS  /  Nº [0001]', '#4c7561')}<h1 style="font-family:Georgia,serif;color:#2c493a">Estimativa de investimento</h1><p>[Nome da empresa ou profissional]  ·  [Contato]  ·  [Data]</p>${table(['CLIENTE', 'PROJETO', 'VALIDADE'], [['[Nome / empresa]', '[Serviço solicitado]', '[Data]']], '#385a4b')}<h2>Itens e valores</h2>${table(['SERVIÇO', 'DESCRIÇÃO', 'QTD.', 'VALOR'], [['[Serviço]', '[O que está incluído]', '1', 'R$ 0,00'], ['[Serviço adicional]', '[Descrição]', '1', 'R$ 0,00'], ['[Revisões ou suporte]', '[Limite e condições]', '1', 'R$ 0,00']], '#385a4b')}<p><strong>Investimento total</strong>  ·  R$ 0.000,00</p><h2>Condições</h2><ul><li><p>Prazo estimado: [período] após aprovação.</p></li><li><p>Pagamento: [forma e datas].</p></li><li><p>Este orçamento é válido até [data] e inclui [condições].</p></li></ul><h2>Aprovação</h2><p>Nome e assinatura do cliente  ·  Data</p><p><br></p><p><span style="color:#75837a">[Empresa]  ·  [email]  ·  [telefone]</span></p>`,
+  },
+];
+
+export function createRichDocument(template?: RichDocumentTemplate) {
+  const document = createDocument(template?.title ?? 'Documento sem título', 794, 1123);
+  document.documentContent = {
+    version: 1,
+    html: template?.html ?? '<p></p>',
+    ...(template ? { templateId: template.id } : {}),
+  };
+  return document;
+}

@@ -1,0 +1,1794 @@
+[
+  {
+    "name": "@fontsource-variable/dm-sans",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/fontsource/font-files.git",
+      "directory": "fonts/variable/dm-sans"
+    },
+    "notices": [
+      "packages/fontsource-variable__dm-sans-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@fontsource-variable/manrope",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/fontsource/font-files.git",
+      "directory": "fonts/variable/manrope"
+    },
+    "notices": [
+      "packages/fontsource-variable__manrope-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-highlight",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-highlight"
+    },
+    "notices": [
+      "packages/tiptap__extension-highlight-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-image",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-image"
+    },
+    "notices": [
+      "packages/tiptap__extension-image-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-placeholder",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages-deprecated/extension-placeholder"
+    },
+    "notices": [
+      "packages/tiptap__extension-placeholder-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-table",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-table"
+    },
+    "notices": [
+      "packages/tiptap__extension-table-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-task-item",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-task-item"
+    },
+    "notices": [
+      "packages/tiptap__extension-task-item-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-task-list",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-task-list"
+    },
+    "notices": [
+      "packages/tiptap__extension-task-list-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-text-align",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-text-align"
+    },
+    "notices": [
+      "packages/tiptap__extension-text-align-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-text-style",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-text-style"
+    },
+    "notices": [
+      "packages/tiptap__extension-text-style-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/pm",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/pm"
+    },
+    "notices": [
+      "packages/tiptap__pm-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/react",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/react"
+    },
+    "notices": [
+      "packages/tiptap__react-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/starter-kit",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/starter-kit"
+    },
+    "notices": [
+      "packages/tiptap__starter-kit-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "docx",
+    "version": "9.12.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/dolanmiu/docx.git"
+    },
+    "notices": [
+      "packages/docx-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "dompurify",
+    "version": "3.4.17",
+    "license": "(MPL-2.0 OR Apache-2.0)",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/cure53/DOMPurify.git"
+    },
+    "notices": [
+      "packages/dompurify-LICENSE.txt",
+      "packages/dompurify-LICENSE-MPL.txt"
+    ]
+  },
+  {
+    "name": "fflate",
+    "version": "0.8.3",
+    "license": "MIT",
+    "repository": "https://github.com/101arrowz/fflate",
+    "notices": [
+      "packages/fflate-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "jspdf",
+    "version": "4.2.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/parallax/jsPDF.git"
+    },
+    "notices": [
+      "packages/jspdf-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "lucide-react",
+    "version": "0.468.0",
+    "license": "ISC",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/lucide-icons/lucide.git",
+      "directory": "packages/lucide-react"
+    },
+    "notices": [
+      "packages/lucide-react-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "marked",
+    "version": "18.1.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/markedjs/marked.git"
+    },
+    "notices": [
+      "packages/marked-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "onnxruntime-node",
+    "version": "1.30.0",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Microsoft/onnxruntime.git",
+      "type": "git"
+    },
+    "notices": []
+  },
+  {
+    "name": "onnxruntime-web",
+    "version": "1.30.0",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Microsoft/onnxruntime.git",
+      "type": "git"
+    },
+    "notices": []
+  },
+  {
+    "name": "pdfjs-dist",
+    "version": "6.4.299",
+    "license": "Apache-2.0",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/mozilla/pdf.js.git"
+    },
+    "notices": [
+      "packages/pdfjs-dist-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/react/react.git",
+      "directory": "packages/react-dom"
+    },
+    "notices": [
+      "packages/react-dom-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/react/react.git",
+      "directory": "packages/react"
+    },
+    "notices": [
+      "packages/react-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/core",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/core"
+    },
+    "notices": [
+      "packages/tiptap__core-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extensions",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension"
+    },
+    "notices": [
+      "packages/tiptap__extensions-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-list",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-list"
+    },
+    "notices": [
+      "packages/tiptap__extension-list-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-changeset",
+    "version": "2.4.4",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-changeset.git"
+    },
+    "notices": [
+      "packages/prosemirror-changeset-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-commands",
+    "version": "1.7.2",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-commands.git"
+    },
+    "notices": [
+      "packages/prosemirror-commands-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-dropcursor",
+    "version": "1.8.4",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor.git"
+    },
+    "notices": [
+      "packages/prosemirror-dropcursor-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-gapcursor",
+    "version": "1.4.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/prosemirror/prosemirror-gapcursor.git"
+    },
+    "notices": [
+      "packages/prosemirror-gapcursor-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-history",
+    "version": "1.5.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-history.git"
+    },
+    "notices": [
+      "packages/prosemirror-history-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-inputrules",
+    "version": "1.5.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/prosemirror/prosemirror-inputrules.git"
+    },
+    "notices": [
+      "packages/prosemirror-inputrules-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-keymap",
+    "version": "1.2.3",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/prosemirror/prosemirror-keymap.git"
+    },
+    "notices": [
+      "packages/prosemirror-keymap-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-model",
+    "version": "1.25.12",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-model.git"
+    },
+    "notices": [
+      "packages/prosemirror-model-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-schema-list",
+    "version": "1.5.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/prosemirror/prosemirror-schema-list.git"
+    },
+    "notices": [
+      "packages/prosemirror-schema-list-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-state",
+    "version": "1.4.4",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/prosemirror/prosemirror-state.git"
+    },
+    "notices": [
+      "packages/prosemirror-state-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-tables",
+    "version": "1.8.5",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ProseMirror/prosemirror-tables.git"
+    },
+    "notices": [
+      "packages/prosemirror-tables-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-transform",
+    "version": "1.12.2",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-transform.git"
+    },
+    "notices": [
+      "packages/prosemirror-transform-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "prosemirror-view",
+    "version": "1.42.6",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-view.git"
+    },
+    "notices": [
+      "packages/prosemirror-view-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-bubble-menu",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-bubble-menu"
+    },
+    "notices": [
+      "packages/tiptap__extension-bubble-menu-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-floating-menu",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-floating-menu"
+    },
+    "notices": [
+      "packages/tiptap__extension-floating-menu-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@types/react-dom",
+    "version": "19.3.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/react-dom"
+    },
+    "notices": [
+      "packages/types__react-dom-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@types/react",
+    "version": "19.3.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/react"
+    },
+    "notices": [
+      "packages/types__react-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@types/use-sync-external-store",
+    "version": "0.0.6",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/use-sync-external-store"
+    },
+    "notices": [
+      "packages/types__use-sync-external-store-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "fast-equals",
+    "version": "5.4.5",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/planttheidea/fast-equals.git"
+    },
+    "notices": [
+      "packages/fast-equals-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "use-sync-external-store",
+    "version": "1.7.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/react/react.git",
+      "directory": "packages/use-sync-external-store"
+    },
+    "notices": [
+      "packages/use-sync-external-store-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-blockquote",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-blockquote"
+    },
+    "notices": [
+      "packages/tiptap__extension-blockquote-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-bold",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-bold"
+    },
+    "notices": [
+      "packages/tiptap__extension-bold-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-bullet-list",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-bullet-list"
+    },
+    "notices": [
+      "packages/tiptap__extension-bullet-list-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-code-block",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-code-block"
+    },
+    "notices": [
+      "packages/tiptap__extension-code-block-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-code",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-code"
+    },
+    "notices": [
+      "packages/tiptap__extension-code-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-document",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-document"
+    },
+    "notices": [
+      "packages/tiptap__extension-document-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-dropcursor",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages-deprecated/extension-dropcursor"
+    },
+    "notices": [
+      "packages/tiptap__extension-dropcursor-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-gapcursor",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages-deprecated/extension-gapcursor"
+    },
+    "notices": [
+      "packages/tiptap__extension-gapcursor-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-hard-break",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-hard-break"
+    },
+    "notices": [
+      "packages/tiptap__extension-hard-break-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-heading",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-heading"
+    },
+    "notices": [
+      "packages/tiptap__extension-heading-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-horizontal-rule",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-horizontal-rule"
+    },
+    "notices": [
+      "packages/tiptap__extension-horizontal-rule-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-italic",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-italic"
+    },
+    "notices": [
+      "packages/tiptap__extension-italic-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-link",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-link"
+    },
+    "notices": [
+      "packages/tiptap__extension-link-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-list-item",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-list-item"
+    },
+    "notices": [
+      "packages/tiptap__extension-list-item-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-list-keymap",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-list-keymap"
+    },
+    "notices": [
+      "packages/tiptap__extension-list-keymap-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-ordered-list",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-ordered-list"
+    },
+    "notices": [
+      "packages/tiptap__extension-ordered-list-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-paragraph",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-paragraph"
+    },
+    "notices": [
+      "packages/tiptap__extension-paragraph-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-strike",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-strike"
+    },
+    "notices": [
+      "packages/tiptap__extension-strike-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-text",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-text"
+    },
+    "notices": [
+      "packages/tiptap__extension-text-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-underline",
+    "version": "3.32.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ueberdosis/tiptap",
+      "directory": "packages/extension-underline"
+    },
+    "notices": [
+      "packages/tiptap__extension-underline-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@types/node",
+    "version": "26.6.5",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/node"
+    },
+    "notices": [
+      "packages/types__node-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "hash.js",
+    "version": "1.1.7",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git@github.com:indutny/hash.js"
+    },
+    "notices": []
+  },
+  {
+    "name": "jszip",
+    "version": "3.10.2",
+    "license": "(MIT OR GPL-3.0-or-later)",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/Stuk/jszip.git"
+    },
+    "notices": [
+      "packages/jszip-LICENSE.markdown.txt"
+    ]
+  },
+  {
+    "name": "nanoid",
+    "version": "6.0.2",
+    "license": "MIT",
+    "repository": "ai/nanoid",
+    "notices": [
+      "packages/nanoid-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "xml-js",
+    "version": "1.6.11",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/nashwaan/xml-js.git"
+    },
+    "notices": [
+      "packages/xml-js-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "xml",
+    "version": "1.0.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "http://github.com/dylang/node-xml"
+    },
+    "notices": [
+      "packages/xml-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@types/trusted-types",
+    "version": "2.0.7",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/trusted-types"
+    },
+    "notices": [
+      "packages/types__trusted-types-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@babel/runtime",
+    "version": "7.29.10",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/babel/babel.git",
+      "directory": "packages/babel-runtime"
+    },
+    "notices": [
+      "packages/babel__runtime-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "canvg",
+    "version": "3.0.11",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/canvg/canvg"
+    },
+    "notices": [
+      "packages/canvg-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "core-js",
+    "version": "3.50.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/zloirock/core-js.git",
+      "directory": "packages/core-js"
+    },
+    "notices": [
+      "packages/core-js-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "fast-png",
+    "version": "6.4.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/image-js/fast-png.git"
+    },
+    "notices": [
+      "packages/fast-png-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "html2canvas",
+    "version": "1.4.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git@github.com:niklasvh/html2canvas.git"
+    },
+    "notices": [
+      "packages/html2canvas-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "adm-zip",
+    "version": "0.6.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/cthackers/adm-zip.git"
+    },
+    "notices": [
+      "packages/adm-zip-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "global-agent",
+    "version": "4.1.3",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/gajus/global-agent"
+    },
+    "notices": [
+      "packages/global-agent-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "onnxruntime-common",
+    "version": "1.30.0",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Microsoft/onnxruntime.git",
+      "type": "git"
+    },
+    "notices": []
+  },
+  {
+    "name": "flatbuffers",
+    "version": "25.9.23",
+    "license": "Apache-2.0",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/google/flatbuffers.git"
+    },
+    "notices": [
+      "packages/flatbuffers-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "guid-typescript",
+    "version": "1.0.9",
+    "license": "ISC",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/NicolasDeveloper/guid-typescript"
+    },
+    "notices": []
+  },
+  {
+    "name": "long",
+    "version": "5.3.2",
+    "license": "Apache-2.0",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/long.js.git"
+    },
+    "notices": [
+      "packages/long-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "platform",
+    "version": "1.3.6",
+    "license": "MIT",
+    "repository": "bestiejs/platform.js",
+    "notices": [
+      "packages/platform-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "protobufjs",
+    "version": "7.6.6",
+    "license": "BSD-3-Clause",
+    "repository": "protobufjs/protobuf.js",
+    "notices": [
+      "packages/protobufjs-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@napi-rs/canvas",
+    "version": "1.0.11",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/Brooooooklyn/canvas.git"
+    },
+    "notices": [
+      "packages/napi-rs__canvas-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "scheduler",
+    "version": "0.28.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/react/react.git",
+      "directory": "packages/scheduler"
+    },
+    "notices": [
+      "packages/scheduler-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "rope-sequence",
+    "version": "1.3.4",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/marijnh/rope-sequence.git"
+    },
+    "notices": [
+      "packages/rope-sequence-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "w3c-keyname",
+    "version": "2.2.8",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/marijnh/w3c-keyname.git"
+    },
+    "notices": [
+      "packages/w3c-keyname-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "orderedmap",
+    "version": "2.1.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/marijnh/orderedmap.git"
+    },
+    "notices": [
+      "packages/orderedmap-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@floating-ui/dom",
+    "version": "1.8.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/floating-ui/floating-ui.git",
+      "directory": "packages/dom"
+    },
+    "notices": [
+      "packages/floating-ui__dom-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "csstype",
+    "version": "3.2.3",
+    "license": "MIT",
+    "repository": "https://github.com/frenic/csstype",
+    "notices": [
+      "packages/csstype-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "linkifyjs",
+    "version": "4.3.3",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/nfrasser/linkifyjs.git",
+      "directory": "packages/linkifyjs"
+    },
+    "notices": [
+      "packages/linkifyjs-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "undici-types",
+    "version": "8.9.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/nodejs/undici.git"
+    },
+    "notices": [
+      "packages/undici-types-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "inherits",
+    "version": "2.0.4",
+    "license": "ISC",
+    "repository": "git://github.com/isaacs/inherits",
+    "notices": [
+      "packages/inherits-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "minimalistic-assert",
+    "version": "1.0.1",
+    "license": "ISC",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/calvinmetcalf/minimalistic-assert.git"
+    },
+    "notices": [
+      "packages/minimalistic-assert-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "lie",
+    "version": "3.3.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/calvinmetcalf/lie.git"
+    },
+    "notices": [
+      "packages/lie-license.md.txt"
+    ]
+  },
+  {
+    "name": "pako",
+    "version": "1.0.11",
+    "license": "(MIT AND Zlib)",
+    "repository": "nodeca/pako",
+    "notices": [
+      "packages/pako-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "readable-stream",
+    "version": "2.3.8",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/nodejs/readable-stream"
+    },
+    "notices": [
+      "packages/readable-stream-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "setimmediate",
+    "version": "1.0.5",
+    "license": "MIT",
+    "repository": "YuzuJS/setImmediate",
+    "notices": [
+      "packages/setimmediate-LICENSE.txt.txt"
+    ]
+  },
+  {
+    "name": "sax",
+    "version": "1.6.1",
+    "license": "BlueOak-1.0.0",
+    "repository": {
+      "type": "git",
+      "url": "git+ssh://git@github.com/isaacs/sax-js.git"
+    },
+    "notices": [
+      "packages/sax-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@types/raf",
+    "version": "3.4.3",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/raf"
+    },
+    "notices": [
+      "packages/types__raf-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "raf",
+    "version": "3.4.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/chrisdickinson/raf.git"
+    },
+    "notices": [
+      "packages/raf-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "regenerator-runtime",
+    "version": "0.13.11",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/facebook/regenerator/tree/main/packages/runtime"
+    },
+    "notices": [
+      "packages/regenerator-runtime-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "rgbcolor",
+    "version": "1.0.1",
+    "license": "MIT OR SEE LICENSE IN FEEL-FREE.md",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/yetzt/node-rgbcolor.git"
+    },
+    "notices": [
+      "packages/rgbcolor-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "stackblur-canvas",
+    "version": "2.7.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/flozz/StackBlur.git"
+    },
+    "notices": [
+      "packages/stackblur-canvas-LICENSE-MIT.txt.txt"
+    ]
+  },
+  {
+    "name": "svg-pathdata",
+    "version": "6.0.3",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/nfroidure/svg-pathdata.git"
+    },
+    "notices": [
+      "packages/svg-pathdata-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@types/pako",
+    "version": "2.0.4",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/pako"
+    },
+    "notices": [
+      "packages/types__pako-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "iobuffer",
+    "version": "5.4.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/image-js/iobuffer.git"
+    },
+    "notices": [
+      "packages/iobuffer-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "pako",
+    "version": "2.2.0",
+    "license": "(MIT AND Zlib)",
+    "repository": "nodeca/pako",
+    "notices": [
+      "packages/pako-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "css-line-break",
+    "version": "2.1.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+ssh://git@github.com/niklasvh/css-line-break.git"
+    },
+    "notices": [
+      "packages/css-line-break-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "text-segmentation",
+    "version": "1.0.3",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+ssh://git@github.com/niklasvh/text-segmentation.git"
+    },
+    "notices": [
+      "packages/text-segmentation-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "globalthis",
+    "version": "1.0.4",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/ljharb/System.global.git"
+    },
+    "notices": [
+      "packages/globalthis-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "matcher",
+    "version": "4.0.0",
+    "license": "MIT",
+    "repository": "sindresorhus/matcher",
+    "notices": [
+      "packages/matcher-license.txt"
+    ]
+  },
+  {
+    "name": "semver",
+    "version": "7.8.5",
+    "license": "ISC",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/npm/node-semver.git"
+    },
+    "notices": [
+      "packages/semver-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "serialize-error",
+    "version": "8.1.0",
+    "license": "MIT",
+    "repository": "sindresorhus/serialize-error",
+    "notices": [
+      "packages/serialize-error-license.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/aspromise",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__aspromise-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/base64",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__base64-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/codegen",
+    "version": "2.0.5",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__codegen-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/eventemitter",
+    "version": "1.1.1",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__eventemitter-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/fetch",
+    "version": "1.1.1",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__fetch-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/float",
+    "version": "1.0.2",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__float-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/path",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__path-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/pool",
+    "version": "1.1.0",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/dcodeIO/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__pool-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@protobufjs/utf8",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/protobufjs/protobuf.js.git"
+    },
+    "notices": [
+      "packages/protobufjs__utf8-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@napi-rs/canvas-win32-x64-msvc",
+    "version": "1.0.11",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/Brooooooklyn/canvas.git"
+    },
+    "notices": []
+  },
+  {
+    "name": "@floating-ui/core",
+    "version": "1.8.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/floating-ui/floating-ui.git",
+      "directory": "packages/core"
+    },
+    "notices": [
+      "packages/floating-ui__core-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@floating-ui/utils",
+    "version": "0.2.12",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/floating-ui/floating-ui.git",
+      "directory": "packages/utils"
+    },
+    "notices": [
+      "packages/floating-ui__utils-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "immediate",
+    "version": "3.0.6",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/calvinmetcalf/immediate.git"
+    },
+    "notices": [
+      "packages/immediate-LICENSE.txt.txt"
+    ]
+  },
+  {
+    "name": "core-util-is",
+    "version": "1.0.3",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/isaacs/core-util-is"
+    },
+    "notices": [
+      "packages/core-util-is-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "isarray",
+    "version": "1.0.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/juliangruber/isarray.git"
+    },
+    "notices": []
+  },
+  {
+    "name": "process-nextick-args",
+    "version": "2.0.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/calvinmetcalf/process-nextick-args.git"
+    },
+    "notices": [
+      "packages/process-nextick-args-license.md.txt"
+    ]
+  },
+  {
+    "name": "safe-buffer",
+    "version": "5.1.2",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/feross/safe-buffer.git"
+    },
+    "notices": [
+      "packages/safe-buffer-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "string_decoder",
+    "version": "1.1.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/nodejs/string_decoder.git"
+    },
+    "notices": [
+      "packages/string_decoder-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "util-deprecate",
+    "version": "1.0.2",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/TooTallNate/util-deprecate.git"
+    },
+    "notices": [
+      "packages/util-deprecate-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "performance-now",
+    "version": "2.1.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/braveg1rl/performance-now.git"
+    },
+    "notices": [
+      "packages/performance-now-license.txt.txt"
+    ]
+  },
+  {
+    "name": "utrie",
+    "version": "1.0.2",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+ssh://git@github.com/niklasvh/utrie.git"
+    },
+    "notices": [
+      "packages/utrie-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "define-properties",
+    "version": "1.2.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/ljharb/define-properties.git"
+    },
+    "notices": [
+      "packages/define-properties-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "gopd",
+    "version": "1.2.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/ljharb/gopd.git"
+    },
+    "notices": [
+      "packages/gopd-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "escape-string-regexp",
+    "version": "4.0.0",
+    "license": "MIT",
+    "repository": "sindresorhus/escape-string-regexp",
+    "notices": [
+      "packages/escape-string-regexp-license.txt"
+    ]
+  },
+  {
+    "name": "type-fest",
+    "version": "0.20.2",
+    "license": "(MIT OR CC0-1.0)",
+    "repository": "sindresorhus/type-fest",
+    "notices": [
+      "packages/type-fest-license.txt"
+    ]
+  },
+  {
+    "name": "base64-arraybuffer",
+    "version": "1.0.2",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/niklasvh/base64-arraybuffer"
+    },
+    "notices": [
+      "packages/base64-arraybuffer-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "define-data-property",
+    "version": "1.1.4",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/ljharb/define-data-property.git"
+    },
+    "notices": [
+      "packages/define-data-property-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "has-property-descriptors",
+    "version": "1.0.2",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/inspect-js/has-property-descriptors.git"
+    },
+    "notices": [
+      "packages/has-property-descriptors-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "object-keys",
+    "version": "1.1.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/ljharb/object-keys.git"
+    },
+    "notices": [
+      "packages/object-keys-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "es-define-property",
+    "version": "1.0.1",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/ljharb/es-define-property.git"
+    },
+    "notices": [
+      "packages/es-define-property-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "es-errors",
+    "version": "1.3.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/ljharb/es-errors.git"
+    },
+    "notices": [
+      "packages/es-errors-LICENSE.txt"
+    ]
+  }
+]

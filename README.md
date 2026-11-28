@@ -1,1 +1,70 @@
-# Axis-Desing
+# AxisDesign
+
+**Editor visual em português para criar designs, apresentações, documentos e planilhas no navegador.**
+
+Do primeiro rascunho à exportação: comece com um modelo, personalize textos e imagens e organize suas ideias em um só lugar. O AxisDesign funciona em computadores e celulares e pode ser executado na sua própria máquina.
+
+[**Baixar para testar**](https://github.com/Axis-Labs-Br/Axis-Desing/archive/refs/heads/main.zip) · [Reportar um problema](https://github.com/Axis-Labs-Br/Axis-Desing/issues) · [Conhecer os recursos](docs/DESCRICAO_DO_PROJETO.md)
+
+![Editor visual do AxisDesign com apresentação editável, biblioteca de elementos e páginas](docs/screenshots/axis-editor-editorial.jpg)
+
+## O que você pode criar
+
+- **Designs e apresentações:** posts, stories, cartazes, materiais comerciais e slides com modelos editáveis.
+- **Documentos:** textos com títulos, listas, imagens e tabelas, com exportação para Word e PDF.
+- **Planilhas:** fórmulas, múltiplas abas, gráficos e modelos para organizar projetos e finanças.
+- **Quadros brancos:** notas, desenhos, mapas de ideias e planejamentos em uma área livre.
+
+O editor inclui fontes, ícones, ilustrações, uploads, recorte de imagens, remoção de fundo com IA, camadas e edição de várias páginas. Você também pode adicionar vídeos, salvar projetos por conta e compartilhar links de visualização.
+
+Exporte suas criações como PNG, JPG, SVG, PDF ou no formato editável `.axis`. A importação de documentos varia conforme o formato e os recursos do arquivo original.
+
+## Por dentro do AxisDesign
+
+### Planilhas com modelos e gráficos
+
+![Planilha do AxisDesign com controle de orçamento, gráficos e galeria de modelos](docs/screenshots/axis-planilhas-revisado.jpg)
+
+### Um espaço para organizar ideias
+
+![Quadro branco do AxisDesign com notas e modelo de planejamento Kanban](docs/screenshots/whiteboard.png)
+
+## Baixar e testar
+
+Você precisa de **Node.js 22.19 ou superior** e npm.
+
+```bash
+git clone https://github.com/Axis-Labs-Br/Axis-Desing.git
+cd Axis-Desing
+npm ci
+npm run dev
+```
+
+Abra **http://127.0.0.1:4332** e crie sua conta local para começar.
+
+Prefere baixar sem Git? Use o [Download ZIP](https://github.com/Axis-Labs-Br/Axis-Desing/archive/refs/heads/main.zip), extraia a pasta e execute `iniciar-axisdesign.bat` no Windows. Em outros sistemas, abra o terminal na pasta extraída e execute `npm ci` e `npm run dev`.
+
+Contas e projetos ficam na pasta local `.axis-data/`, que não é enviada ao GitHub. Cada instalação começa com seus próprios dados. Para compartilhar links pela internet, a aplicação e a API precisam estar hospedadas em um servidor acessível.
+
+## Como foi feito
+
+Construído com **React, TypeScript e Vite**, com uma API em **Node.js** para contas, projetos e compartilhamento. A edição de documentos usa **Tiptap**; a importação e exportação contam com **PDF.js, jsPDF e docx**; a remoção de fundo utiliza **ONNX Runtime**.
+
+O projeto combina componentes próprios de edição, modelos editáveis e bibliotecas de código aberto. Créditos, licenças e origem dos recursos estão em [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Para quem quiser explorar o código:
+
+```bash
+npm test          # Testes automatizados
+npm run build    # Compilação de produção
+```
+
+## Participe
+
+O AxisDesign está em desenvolvimento. Encontrou um erro ou tem uma ideia? [Abra uma issue](https://github.com/Axis-Labs-Br/Axis-Desing/issues) com uma descrição e, se possível, um print. Sugestões e pull requests são bem-vindos.
+
+Se o projeto foi útil, deixe uma **estrela no GitHub** para ajudar outras pessoas a encontrá-lo.
+
+---
+
+*Visual design editor built with React and TypeScript. Create presentations, documents, spreadsheets and whiteboards with a Portuguese interface.*

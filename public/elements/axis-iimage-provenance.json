@@ -1,0 +1,21 @@
+{
+  "name": "Axis Iimage",
+  "packages": {
+    "simple-icons": {
+      "version": "16.38.0",
+      "tarball": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.38.0.tgz",
+      "file": ".firecrawl/simple-icons.tgz"
+    },
+    "@phosphor-icons/core": {
+      "version": "2.1.1",
+      "tarball": "https://registry.npmjs.org/@phosphor-icons/core/-/core-2.1.1.tgz",
+      "file": ".firecrawl/phosphor-icons-core.tgz"
+    }
+  },
+  "counts": {
+    "logos": 31,
+    "icons": 785,
+    "presentation": 180
+  },
+  "transparent": true
+}
