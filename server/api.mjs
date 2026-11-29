@@ -1,6 +1,5 @@
 import { createImagePreparationService, MAX_IMAGE_BYTES } from './imagePreparation.mjs';
 import { isAllowedMutation } from './requestSecurity.mjs';
-import { improveText } from './ai/text.mjs';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
@@ -8,10 +7,7 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 import { createProjectCatalog } from './projectCatalog.mjs';
-import {
-  BACKGROUND_REMOVAL_INPUT_BYTES,
-  createBackgroundRemovalService,
-} from './backgroundRemoval.mjs';
+
 
 const dataRoot = path.resolve(process.env.AXIS_DATA_DIR || '.axis-data');
 const accountsPath = path.join(dataRoot, 'accounts.json');
@@ -20,7 +16,6 @@ const designsPath = path.join(dataRoot, 'designs');
 const projectCatalog = createProjectCatalog(designsPath);
 const sharesPath = path.join(dataRoot, 'shares');
 const videosPath = path.join(dataRoot, 'videos');
-const backgroundRemoval = createBackgroundRemovalService(path.join(dataRoot, 'models'));
 const imagePreparation = createImagePreparationService();
 const maxVideoBytes = 25 * 1024 * 1024;
 const sessions = new Map();
@@ -347,38 +342,6 @@ async function handle(req, res, next) {
       if (!['image/png','image/jpeg','image/webp','image/gif','application/octet-stream'].includes(req.headers['content-type'])) return respond(res,415,{error:'Envie PNG, JPEG, WebP ou GIF em formato binário.'});
       const bytes=await binaryBody(req,MAX_IMAGE_BYTES);
       return respond(res,200,await imagePreparation.prepare(bytes));
-    }
-    if (url.pathname === '/api/ai/text' && method === 'POST') {
-      let originAllowed = true;
-      try { if (req.headers.origin) originAllowed = new URL(req.headers.origin).host === req.headers.host; }
-      catch { originAllowed = false; }
-      if (!originAllowed) return respond(res, 403, { error: 'Origem não permitida.' });
-      if (!req.headers['content-type']?.startsWith('application/json')) return respond(res, 415, { error: 'Envie JSON.' });
-      if (!checkRateLimit(req, 'ai-text')) return respond(res, 429, { error: 'Aguarde um minuto antes de editar novamente.' });
-      const input = await body(req, 50000);
-      const controller = new AbortController();
-      const cancel = () => { if (!res.writableEnded) controller.abort(); };
-      res.on('close', cancel);
-      try { return respond(res, 200, await improveText(input, { signal: controller.signal, owner: user.id })); }
-      finally { res.off('close', cancel); }
-    }
-    if (method === 'GET' && url.pathname === '/api/background-removal/status')
-      return respond(res, 200, backgroundRemoval.getStatus());
-    if (method === 'POST' && url.pathname === '/api/background-removal') {
-      if (!checkRateLimit(req, 'background-removal'))
-        return respond(res, 429, { error: 'Muitas imagens em pouco tempo. Aguarde um minuto e tente novamente.' });
-      if (req.headers['content-type'] !== 'application/octet-stream')
-        return respond(res, 415, { error: 'Envie a imagem em formato binário.' });
-      const pixels = await binaryBody(req, BACKGROUND_REMOVAL_INPUT_BYTES);
-      if (pixels.byteLength !== BACKGROUND_REMOVAL_INPUT_BYTES)
-        return respond(res, 400, { error: 'A imagem enviada tem dimensões inválidas.' });
-      const mask = await backgroundRemoval.remove(new Uint8Array(pixels));
-      res.statusCode = 200;
-      res.setHeader('Content-Type', 'application/octet-stream');
-      res.setHeader('Content-Length', String(mask.byteLength));
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      return res.end(Buffer.from(mask.buffer, mask.byteOffset, mask.byteLength));
     }
     if (method === 'GET' && url.pathname === '/api/videos') {
       const folder = userVideosPath(user.id);

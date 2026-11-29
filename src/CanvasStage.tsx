@@ -1217,19 +1217,16 @@ export function CanvasStage({
       ]
     : [];
   const cornerRadiusHandlePoints: [CornerName, number, number][] = single && isCornerRoundingEnabled(single) &&
-    ['rect', 'image', 'video'].includes(single.kind) && !single.imageFrame
+    ['rect', 'image', 'video'].includes(single.kind) && !single.imageFrame &&
+    Math.min(single.width,single.height)*zoom >= 96
     ? (() => {
-        const radii = resolveCornerRadii(single);
-        const inset = Math.min(14 / zoom, single.width / 6, single.height / 6);
-        const offset = (radius: number, dimension: number) =>
-          Math.min(inset + radius / Math.SQRT2, Math.max(0, dimension / 2 - 6 / zoom));
+        // Fixed inset controls stay apart even at 100% rounding and low zoom.
+        // Small on-screen elements use the precise percentage fields instead.
+        const inset=Math.min(24/zoom,single.width/4,single.height/4);
         return [
-          ['topLeft', offset(radii.topLeft, single.width), offset(radii.topLeft, single.height)],
-          ['topRight', single.width - offset(radii.topRight, single.width), offset(radii.topRight, single.height)],
-          ['bottomRight', single.width - offset(radii.bottomRight, single.width),
-            single.height - offset(radii.bottomRight, single.height)],
-          ['bottomLeft', offset(radii.bottomLeft, single.width), single.height - offset(radii.bottomLeft, single.height)],
-        ] as [CornerName, number, number][];
+          ['topLeft',inset,inset],['topRight',single.width-inset,inset],
+          ['bottomRight',single.width-inset,single.height-inset],['bottomLeft',inset,single.height-inset],
+        ] as [CornerName,number,number][];
       })()
     : [];
   const contextItems = contextMenu
@@ -1654,25 +1651,27 @@ export function CanvasStage({
                         tabIndex={0}
                         aria-label={`Arredondamento do canto ${label}`}
                         aria-valuemin={0}
-                        aria-valuemax={Math.round(radiusMax)}
-                        aria-valuenow={Math.round(radii[corner])}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(radii[corner]/Math.max(radiusMax,.001)*100)}
+                        aria-valuetext={`${Math.round(radii[corner]/Math.max(radiusMax,.001)*100)}%`}
                         onPointerDown={event => startGesture(event, 'corner', [element.id], undefined, corner)}
                         onKeyDown={event => {
-                          const step = event.shiftKey ? 10 : 1;
+                          const step = radiusMax * (event.shiftKey ? .1 : .01);
                           const direction = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1
                             : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 0;
-                          if (!direction) return;
-                          event.preventDefault();
-                          const radius = Math.max(0, Math.min(radiusMax, radii[corner] + direction * step));
+                          if (!direction && event.key !== 'Home' && event.key !== 'End') return;
+                          event.preventDefault();event.stopPropagation();
+                          const radius = event.key === 'Home' ? 0 : event.key === 'End' ? radiusMax : Math.max(0, Math.min(radiusMax, radii[corner] + direction * step));
                           onCheckpoint();
                           onChangeElements(page.elements.map(item => item.id === element.id
                             ? { ...item, cornerRadii: { ...radii, [corner]: radius }, cornerRoundingEnabled: true }
                             : item));
                         }}
                       >
-                        <circle r={11 / zoom} fill="transparent" className="stage-control-hit stage-control-mouse" />
-                        <circle r={16 / zoom} fill="transparent" className="stage-control-hit stage-control-touch" />
-                        <circle r={5.5 / zoom} fill="white" stroke="#1556f5" className="stage-control-dot" pointerEvents="none" data-testid={`corner-radius-${corner}`} />
+                        <title>{label}: {Math.round(radii[corner]/Math.max(radiusMax,.001)*100)}%</title>
+                        <circle r={9 / zoom} fill="transparent" className="stage-control-hit stage-control-mouse" />
+                        <circle r={22 / zoom} fill="transparent" className="stage-control-hit stage-control-touch" />
+                        <circle r={3.5 / zoom} fill="white" stroke="#1556f5" strokeWidth={1.4/zoom} className="stage-control-dot" pointerEvents="none" data-testid={`corner-radius-${corner}`} />
                       </g>;
                     })}
                   </g>

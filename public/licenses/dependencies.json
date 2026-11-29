@@ -298,26 +298,6 @@
     ]
   },
   {
-    "name": "onnxruntime-node",
-    "version": "1.30.0",
-    "license": "MIT",
-    "repository": {
-      "url": "https://github.com/Microsoft/onnxruntime.git",
-      "type": "git"
-    },
-    "notices": []
-  },
-  {
-    "name": "onnxruntime-web",
-    "version": "1.30.0",
-    "license": "MIT",
-    "repository": {
-      "url": "https://github.com/Microsoft/onnxruntime.git",
-      "type": "git"
-    },
-    "notices": []
-  },
-  {
     "name": "pdfjs-dist",
     "version": "6.4.299",
     "license": "Apache-2.0",
@@ -1275,92 +1255,6 @@
     ]
   },
   {
-    "name": "adm-zip",
-    "version": "0.6.1",
-    "license": "MIT",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/cthackers/adm-zip.git"
-    },
-    "notices": [
-      "packages/adm-zip-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "global-agent",
-    "version": "4.1.3",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/gajus/global-agent"
-    },
-    "notices": [
-      "packages/global-agent-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "onnxruntime-common",
-    "version": "1.30.0",
-    "license": "MIT",
-    "repository": {
-      "url": "https://github.com/Microsoft/onnxruntime.git",
-      "type": "git"
-    },
-    "notices": []
-  },
-  {
-    "name": "flatbuffers",
-    "version": "25.9.23",
-    "license": "Apache-2.0",
-    "repository": {
-      "type": "git",
-      "url": "git+https://github.com/google/flatbuffers.git"
-    },
-    "notices": [
-      "packages/flatbuffers-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "guid-typescript",
-    "version": "1.0.9",
-    "license": "ISC",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/NicolasDeveloper/guid-typescript"
-    },
-    "notices": []
-  },
-  {
-    "name": "long",
-    "version": "5.3.2",
-    "license": "Apache-2.0",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/long.js.git"
-    },
-    "notices": [
-      "packages/long-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "platform",
-    "version": "1.3.6",
-    "license": "MIT",
-    "repository": "bestiejs/platform.js",
-    "notices": [
-      "packages/platform-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "protobufjs",
-    "version": "7.6.6",
-    "license": "BSD-3-Clause",
-    "repository": "protobufjs/protobuf.js",
-    "notices": [
-      "packages/protobufjs-LICENSE.txt"
-    ]
-  },
-  {
     "name": "@napi-rs/canvas",
     "version": "1.0.11",
     "license": "MIT",
@@ -2102,156 +1996,6 @@
     ]
   },
   {
-    "name": "globalthis",
-    "version": "1.0.4",
-    "license": "MIT",
-    "repository": {
-      "type": "git",
-      "url": "git://github.com/ljharb/System.global.git"
-    },
-    "notices": [
-      "packages/globalthis-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "matcher",
-    "version": "4.0.0",
-    "license": "MIT",
-    "repository": "sindresorhus/matcher",
-    "notices": [
-      "packages/matcher-license.txt"
-    ]
-  },
-  {
-    "name": "semver",
-    "version": "7.8.5",
-    "license": "ISC",
-    "repository": {
-      "type": "git",
-      "url": "git+https://github.com/npm/node-semver.git"
-    },
-    "notices": [
-      "packages/semver-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "serialize-error",
-    "version": "8.1.0",
-    "license": "MIT",
-    "repository": "sindresorhus/serialize-error",
-    "notices": [
-      "packages/serialize-error-license.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/aspromise",
-    "version": "1.1.2",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__aspromise-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/base64",
-    "version": "1.1.2",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__base64-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/codegen",
-    "version": "2.0.5",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__codegen-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/eventemitter",
-    "version": "1.1.1",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__eventemitter-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/fetch",
-    "version": "1.1.1",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__fetch-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/float",
-    "version": "1.0.2",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__float-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/path",
-    "version": "1.1.2",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__path-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/pool",
-    "version": "1.1.0",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/dcodeIO/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__pool-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "@protobufjs/utf8",
-    "version": "1.1.2",
-    "license": "BSD-3-Clause",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/protobufjs/protobuf.js.git"
-    },
-    "notices": [
-      "packages/protobufjs__utf8-LICENSE.txt"
-    ]
-  },
-  {
     "name": "@napi-rs/canvas-win32-x64-msvc",
     "version": "1.0.11",
     "license": "MIT",
@@ -2589,48 +2333,6 @@
     ]
   },
   {
-    "name": "define-properties",
-    "version": "1.2.1",
-    "license": "MIT",
-    "repository": {
-      "type": "git",
-      "url": "git://github.com/ljharb/define-properties.git"
-    },
-    "notices": [
-      "packages/define-properties-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "gopd",
-    "version": "1.2.0",
-    "license": "MIT",
-    "repository": {
-      "type": "git",
-      "url": "git+https://github.com/ljharb/gopd.git"
-    },
-    "notices": [
-      "packages/gopd-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "escape-string-regexp",
-    "version": "4.0.0",
-    "license": "MIT",
-    "repository": "sindresorhus/escape-string-regexp",
-    "notices": [
-      "packages/escape-string-regexp-license.txt"
-    ]
-  },
-  {
-    "name": "type-fest",
-    "version": "0.20.2",
-    "license": "(MIT OR CC0-1.0)",
-    "repository": "sindresorhus/type-fest",
-    "notices": [
-      "packages/type-fest-license.txt"
-    ]
-  },
-  {
     "name": "content-type",
     "version": "2.1.0",
     "license": "MIT",
@@ -2697,42 +2399,6 @@
     },
     "notices": [
       "packages/side-channel-weakmap-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "define-data-property",
-    "version": "1.1.4",
-    "license": "MIT",
-    "repository": {
-      "type": "git",
-      "url": "git+https://github.com/ljharb/define-data-property.git"
-    },
-    "notices": [
-      "packages/define-data-property-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "has-property-descriptors",
-    "version": "1.0.2",
-    "license": "MIT",
-    "repository": {
-      "type": "git",
-      "url": "git+https://github.com/inspect-js/has-property-descriptors.git"
-    },
-    "notices": [
-      "packages/has-property-descriptors-LICENSE.txt"
-    ]
-  },
-  {
-    "name": "object-keys",
-    "version": "1.1.1",
-    "license": "MIT",
-    "repository": {
-      "type": "git",
-      "url": "git://github.com/ljharb/object-keys.git"
-    },
-    "notices": [
-      "packages/object-keys-LICENSE.txt"
     ]
   },
   {
@@ -2805,6 +2471,18 @@
     },
     "notices": [
       "packages/get-proto-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "gopd",
+    "version": "1.2.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/ljharb/gopd.git"
+    },
+    "notices": [
+      "packages/gopd-LICENSE.txt"
     ]
   },
   {

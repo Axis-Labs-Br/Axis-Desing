@@ -1,33 +1,5 @@
 export type BrushAction = 'remove' | 'restore';
 
-/** Keep calibrated probabilities intact rather than stretching every result to 0–255. */
-export function normalizeSegmentationMask(values: ArrayLike<number>): Uint8Array {
-  let min = Infinity;
-  let max = -Infinity;
-  for (let i = 0; i < values.length; i++) {
-    if (!Number.isFinite(values[i])) throw new Error('A IA retornou um recorte inválido. Tente novamente.');
-    min = Math.min(min, values[i]);
-    max = Math.max(max, values[i]);
-  }
-  const probabilities = min >= 0 && max <= 1;
-  const range = max - min;
-  if (!probabilities && range < 1e-6) throw new Error('A IA não conseguiu separar o objeto do fundo.');
-  return Uint8Array.from(values, (value) =>
-    Math.round(Math.max(0, Math.min(1, probabilities ? value : (value - min) / range)) * 255),
-  );
-}
-
-/** The neutral settings preserve partial opacity, including fine hair and translucent edges. */
-export function adjustMaskConfidence(value: number, sensitivity: number, feather: number): number {
-  if (value === 0 || value === 255) return value;
-  const probability = Math.pow(value / 255, Math.pow(2, (sensitivity - 50) / 25));
-  if (feather === 0) return probability >= 0.5 ? 255 : 0;
-  const contrast = Math.max(0.75, 18 / feather);
-  const foreground = Math.pow(probability, contrast);
-  const background = Math.pow(1 - probability, contrast);
-  return Math.round(255 * foreground / (foreground + background));
-}
-
 export function paintMaskDab(
   remove: Uint8Array,
   restore: Uint8Array,

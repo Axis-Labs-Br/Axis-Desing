@@ -22,7 +22,7 @@ A ferramenta `axis_create_editable_design` recebe páginas e camadas independent
 ## Validação
 
 - Testes unitários do editor, impressão, imagens, fórmulas e persistência.
-- Testes de serviço de IA e cliente MCP real por stdio, com rejeição de fontes indisponíveis, caminhos, URLs remotas e dados raster inválidos.
+- Testes do cliente MCP real por stdio, com rejeição de fontes indisponíveis, caminhos, URLs remotas e dados raster inválidos.
 - Compatibilidade do documento em camadas com o importador nativo `.axis`.
 - Testes de navegador: A4, resolução de PNG/JPG, transparência, exportação da seleção, JPEG XL, largura das colunas e round trip do Excel.
 - Compilação de produção. Testes de JPEG XL também executados no bundle de produção.
@@ -40,7 +40,7 @@ A impressão exige tamanho real/100% para manter as medidas. O driver, o papel, 
 
 ## Remoção de recursos experimentais
 
-Removidos a criação automática de posts por IA local e o mecanismo de reconstrução de imagens em camadas/SAM, incluindo interfaces e endpoints. Permanecem importação normal, camadas nativas do editor, remoção de fundo, composição manual por MCP e assistência de texto selecionado.
+Removidos a criação automática de posts por IA local e o mecanismo de reconstrução de imagens em camadas/SAM, incluindo interfaces e endpoints. Permanecem importação normal, camadas nativas do editor, remoção de fundo, composição manual por MCP.
 
 ## Refinamento visual desktop e mobile
 
@@ -53,3 +53,7 @@ O componente opcional Rust em `native/image-upload` gera miniaturas de até 256 
 A preparação nativa automática é usada apenas no acesso local, em arquivos a partir de 256 KiB. No acesso externo, miniaturas são preparadas no navegador para evitar um envio adicional da imagem pela rede. A imagem usada no projeto não é substituída pela miniatura; a conversão de JPEG XL para PNG compatível continua existindo. Miniaturas reduzem o custo da galeria, sem promessa de acelerar a conexão de internet.
 
 No A4, a resolução efetiva da foto é estimada pelo número de pixels e pelo tamanho em centímetros. Isso é diferente do DPI de exportação: aumentar DPI não cria detalhes na foto. PNG/JPG/JXL mantêm os limites raster; PDF admite até 1200 dpi, preservando o tamanho físico da folha.
+
+## Remoção final de IA
+
+Assistência de texto e Ollama removidos, incluindo rotas e componentes. O recorte de fundo mantém cor uniforme e pincel manual; o modo ML/ONNX foi removido. Cantos individuais e painéis compactos revisados.

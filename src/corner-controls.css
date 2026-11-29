@@ -1,0 +1,18 @@
+.corner-controls { margin: 16px 0; }
+.corner-controls .corner-rounding-toggle { width:100%; }
+.corner-controls-mode { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 10px; color:#61728c; font-size:12px; }
+.corner-controls-mode > button { display:flex; align-items:center; gap:6px; min-height:34px; padding:6px 9px; border:1px solid #dce5f3; border-radius:9px; background:#fff; color:#536780; font:inherit; cursor:pointer; }
+.corner-controls-mode > button[aria-pressed='true'] { color:var(--primary); border-color:#ccdcff; background:var(--primary-soft); }
+.corner-controls-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.corner-control-field { min-width:0; padding:9px; border:1px solid #e0e8f4; border-radius:11px; background:#f9fbff; }
+.corner-control-field > span { display:flex; align-items:center; gap:5px; min-height:28px; color:#61728c; font-size:10px; line-height:1.3; }
+.corner-control-field > span svg { flex:none; color:var(--primary); }
+.corner-control-field > div { display:flex; align-items:center; gap:4px; }
+.corner-controls .corner-control-field input { width:100%; min-width:0; height:34px; padding:3px 5px; border:0; border-radius:5px; background:transparent; color:#233957; font-family:inherit; font-size:15px; font-weight:600; line-height:1.2; }
+.corner-control-field small { color:#7e8ba0; font-size:11px; }
+.corner-controls .corner-controls-general { margin-top:13px; }
+.corner-controls :is(button,input):focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.stage-corner-radius-handle .stage-control-dot { stroke-width:1.4; }
+.stage-corner-radius-handle:hover .stage-control-dot, .stage-corner-radius-handle:focus-visible .stage-control-dot { fill:var(--primary-soft); }
+.stage-corner-radius-handle:focus-visible { outline:none; }
+@media(any-pointer:coarse) { .corner-controls-mode > button,.corner-controls .corner-control-field input { min-height:44px; } }

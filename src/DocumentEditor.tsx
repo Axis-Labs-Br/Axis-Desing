@@ -1,7 +1,5 @@
 import { readEmbeddedImage } from './embeddedImage';
 import { useHorizontalWheel } from './useHorizontalWheel';
-import { preserveSelectionWhitespace } from './aiTextSelection';
-import { AiTextDialog } from './AiTextDialog';
 import { RangeInput } from './RangeInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -20,7 +18,7 @@ import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, ChevronDown,
   Download, FilePlus2, FileText, Highlighter, ImagePlus, Italic, List, ListOrdered,
   LoaderCircle, Minus, Move, PenLine, Plus, Quote, Redo2, Strikethrough, Table2,
-  Underline, Undo2, X, WrapText, Sparkles,
+  Underline, Undo2, X, WrapText,
 } from 'lucide-react';
 import type { DesignDocument, DesignElement } from './model';
 import { ElementView, wrapText } from './Scene';
@@ -558,31 +556,6 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   const activePageRef = useRef(0);
   const [activePage, setActivePage] = useState(0);
   const [editor, setEditor] = useState<TiptapEditor | null>(null);
-  const [aiTextTarget,setAiTextTarget]=useState<{ editor: TiptapEditor; from: number; to: number; text: string; snapshot: string } | null>(null);
-  const [aiSelectionAnchor,setAiSelectionAnchor]=useState<{left:number;top:number} | null>(null);
-  const openTextAi=()=>{
-    if(!editor || editor.isDestroyed || editor.state.selection.empty) return;
-    const {from,to}=editor.state.selection;
-    const text=editor.state.doc.textBetween(from,to,'\n');
-    if(!text.trim()) return;
-    if(text.length>8000){toast('Selecione até 8.000 caracteres para usar a IA.');return;}
-    setAiTextTarget({editor,from,to,text,snapshot:JSON.stringify(editor.getJSON())});
-  };
-  useEffect(()=>{
-    if(!editor) return;
-    const refresh=()=>{
-      if(editor.isDestroyed || editor.state.selection.empty || !editor.state.doc.textBetween(editor.state.selection.from,editor.state.selection.to,'\n').trim()){setAiSelectionAnchor(null);return;}
-      try{
-        const start=editor.view.coordsAtPos(editor.state.selection.from);
-        const end=editor.view.coordsAtPos(editor.state.selection.to);
-        if(end.bottom<130 || start.top>window.innerHeight){setAiSelectionAnchor(null);return;}
-        setAiSelectionAnchor({left:Math.max(12,Math.min(window.innerWidth-150,start.left)),top:Math.max(132,Math.min(window.innerHeight-55,start.top-42))});
-      }catch{setAiSelectionAnchor(null);}
-    };
-    editor.on('selectionUpdate',refresh);editor.on('transaction',refresh);
-    window.addEventListener('scroll',refresh,true);window.addEventListener('resize',refresh);refresh();
-    return ()=>{editor.off('selectionUpdate',refresh);editor.off('transaction',refresh);window.removeEventListener('scroll',refresh,true);window.removeEventListener('resize',refresh);};
-  },[editor]);
   const [, setToolbarRevision] = useState(0);
   useEffect(() => {
     if (!editor) return;
@@ -809,23 +782,6 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   };
 
   return <div className="document-app">
-    {aiSelectionAnchor && !aiTextTarget && <button type="button" className="ai-text-trigger ai-document-selection-trigger" aria-label="IA na seleção do documento" style={{position:'fixed',left:aiSelectionAnchor.left,top:aiSelectionAnchor.top,zIndex:150}} onMouseDown={event=>event.preventDefault()} onClick={openTextAi}><Sparkles size={15}/> Pedir à IA</button>}
-    {aiTextTarget && <AiTextDialog text={aiTextTarget.text} onClose={()=>setAiTextTarget(null)} onApply={text=>{
-      const target=aiTextTarget.editor;
-      if(target.isDestroyed || !editorRefs.current.includes(target) || JSON.stringify(target.getJSON())!==aiTextTarget.snapshot)
-        throw new Error('O documento foi alterado. Feche esta janela e selecione o trecho novamente.');
-      const {from,to}=aiTextTarget;
-      const marks=target.state.doc.resolve(from).marks();
-      const replacement=preserveSelectionWhitespace(aiTextTarget.text,text);
-      const content=replacement.split('\n').flatMap((line,index)=>[
-        ...(index?[target.schema.nodes.hardBreak.create()]:[]),
-        ...(line?[target.schema.text(line,marks)]:[]),
-      ]);
-      const transaction=target.state.tr.replaceWith(from,to,content).scrollIntoView();
-      target.view.dispatch(transaction);target.view.focus();
-      toast('Texto atualizado. Use Desfazer para restaurar o trecho anterior.');
-    }}/>}
-
     {editor ? <div ref={toolbarWheelRef} className="document-toolbar" role="toolbar" aria-label="Formatação do documento" title="Arraste para os lados para ver todas as ferramentas"
       onPointerDown={(event) => {
         toolbarDragged.current = false;
@@ -858,7 +814,6 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
       onClickCapture={(event) => {
         if (toolbarDragged.current) { toolbarDragged.current = false; event.preventDefault(); event.stopPropagation(); }
       }}>
-      <button type="button" className="ai-text-trigger" aria-label="IA para o texto selecionado" disabled={editor.state.selection.empty} onPointerDown={event=>event.stopPropagation()} onMouseDown={event=>event.preventDefault()} onClick={openTextAi}><Sparkles size={15}/> IA</button>
       <label className="document-style-select" title="Estilo do parágrafo"><select aria-label="Estilo do texto" value={editor.isActive('heading', { level: 1 }) ? 'h1' : editor.isActive('heading', { level: 2 }) ? 'h2' : editor.isActive('heading', { level: 3 }) ? 'h3' : 'p'} onChange={(event) => {
         const level = Number(event.target.value.slice(1));
         if (event.target.value === 'p') editor.chain().focus().setParagraph().run();

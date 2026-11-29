@@ -1,10 +1,6 @@
-# Assistência de texto e MCP
+# Integração MCP
 
-A criação automática de posts/designs com IA local e a reconstrução de imagens em camadas com SAM foram removidas. A importação de imagens permanece disponível como imagem comum, nas dimensões originais.
-
-## Texto selecionado
-
-O editor mantém a ação de melhorar textos selecionados. Usa o Ollama no servidor, com `gemma3:1b` por padrão (`AXIS_AI_MODEL`). O endereço configurado é definido pelo servidor, nunca pelo navegador. Apenas o texto selecionado e a instrução são enviados ao modelo; a resposta pode ser revisada antes de aplicar.
+As funções de geração local de posts, assistência de texto com IA e reconstrução de imagens com SAM foram removidas. A importação de imagens permanece disponível como imagem comum, nas dimensões originais.
 
 ## Documentos editáveis por MCP
 

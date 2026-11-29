@@ -1018,33 +1018,14 @@ test('keeps zoom visible and edits linked chart data on the frozen first row, in
   }
 });
 
-test('uses the server background remover first and can undo the transparent result', async ({ page }) => {
+test('uses the local color background remover and can undo the transparent result', async ({ page }) => {
   await createDesign(page, 'Recorte de imagem');
   await uploadRaster(page);
-  let receivedServerImage = false;
-  await page.route('**/api/background-removal/status', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ phase: 'ready', progress: 100 }),
-  }));
-  await page.route('**/api/background-removal', async (route) => {
-    const request = route.request();
-    const body = request.postDataBuffer();
-    receivedServerImage = request.headers()['content-type'] === 'application/octet-stream' && body?.byteLength === 1024 * 1024 * 4;
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/octet-stream',
-      body: Buffer.alloc(1024 * 1024, 255),
-    });
-  });
   await page.getByRole('button', { name: 'Remover fundo', exact: true }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Remover fundo da imagem' });
   await expect(dialog.getByLabel('Prévia do recorte com transparência')).toBeVisible();
-  await expect(dialog.getByText('IA processada no servidor')).toBeVisible();
-  expect(receivedServerImage).toBe(true);
   await dialog.getByRole('tab', { name: 'Cor uniforme' }).click();
-  await dialog.getByRole('button', { name: 'Apagar área' }).click();
   const preview = dialog.getByLabel('Prévia do recorte com transparência');
   const previewBounds = await preview.boundingBox();
   expect(previewBounds).not.toBeNull();

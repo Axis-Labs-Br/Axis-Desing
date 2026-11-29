@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBackgroundMask, detectCornerBackground } from '../src/backgroundRemoval';
-import { adjustMaskConfidence, composeEditedMask, normalizeSegmentationMask, paintMaskDab } from '../src/backgroundRemovalEditing';
+import { composeEditedMask, paintMaskDab } from '../src/backgroundRemovalEditing';
 
 function rgba(width: number, height: number, color: [number, number, number]) {
   const pixels = new Uint8ClampedArray(width * height * 4);
@@ -64,21 +64,6 @@ describe('remoção local de fundo', () => {
 });
 
 describe('qualidade e correções do recorte', () => {
-  it('preserva transparências graduais nos ajustes padrão', () => {
-    for (let alpha = 0; alpha <= 255; alpha++) expect(adjustMaskConfidence(alpha, 50, 18)).toBe(alpha);
-    expect(adjustMaskConfidence(100, 75, 18)).toBeLessThan(100);
-    expect(adjustMaskConfidence(100, 25, 18)).toBeGreaterThan(100);
-    expect(adjustMaskConfidence(0, 0, 48)).toBe(0);
-    expect(adjustMaskConfidence(255, 100, 48)).toBe(255);
-  });
-
-  it('não transforma diferenças mínimas de confiança em um recorte totalmente opaco', () => {
-    expect([...normalizeSegmentationMask([0.1, 0.11, 0.5])]).toEqual([26, 28, 128]);
-    expect([...normalizeSegmentationMask([0.5, 0.5])]).toEqual([128, 128]);
-    expect([...normalizeSegmentationMask([0, 0])]).toEqual([0, 0]);
-    expect(() => normalizeSegmentationMask([0, NaN])).toThrow(/inválido/);
-  });
-
   it('permite apagar, restaurar e apagar novamente, inclusive sobre fundo já removido', () => {
     const remove = new Uint8Array(25).fill(255);
     const restore = new Uint8Array(25);

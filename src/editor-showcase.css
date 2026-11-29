@@ -149,3 +149,15 @@
 @media (max-width:720px) {
   .editor .panel-chips[aria-label="Categorias de modelos"] > button { min-height:44px; }
 }
+
+/* Compact auxiliary panels are exclusive and stay inside the workspace. */
+@media (max-width:1024px) {
+  .editor .properties-panel { overscroll-behavior:contain; scrollbar-width:thin; }
+  .editor .properties-heading { position:sticky; z-index:2; }
+  .editor .properties-heading .icon-button { min-height:44px; min-width:44px; }
+}
+@media (max-width:720px) {
+  .editor .editor-body .properties-panel { inset:auto 8px 8px; max-height:min(46dvh, calc(100% - 48px)); max-width:calc(100% - 16px); width:auto; overflow-y:auto; border-radius:18px; }
+  .editor .properties-panel input:not([type='range']):not([type='color']), .editor .properties-panel select { font-size:16px; min-height:44px; }
+  .editor .properties-panel .properties-heading { top:-14px; }
+}

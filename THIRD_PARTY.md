@@ -49,7 +49,6 @@ React/React DOM, Vite, TypeScript, jsPDF, Playwright e Vitest são instalados pe
 
 O editor de documentos usa Tiptap e ProseMirror, publicados sob MIT, para edição de texto rico; `docx` gera arquivos Word OOXML editáveis sob MIT. DOMPurify higieniza o HTML salvo e compartilhado.
 
-O recorte inteligente usa o modelo ONNX IS-Net de `Ko033/isnet-general-use-onnx`, publicado sob Apache 2.0. O arquivo quantizado é baixado sob demanda e mantido no cache local do servidor em `.axis-data/models`; ele não é incluído no repositório. A inferência no servidor usa `onnxruntime-node`; o worker com `onnxruntime-web` permanece como alternativa quando a API não estiver disponível. Consulte a [página do modelo](https://huggingface.co/Ko033/isnet-general-use-onnx) e o texto da [licença Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 Os modelos em `src/templates.ts`, a identidade Axis Design e a implementação do editor foram criados para este projeto.
 # Imagens de acervo para o modelo Da argila ao livro
@@ -57,9 +56,9 @@ Os modelos em `src/templates.ts`, a identidade Axis Design e a implementação d
 - `public/photos/archive-book-of-hours.jpg` — [Book of Hours, Gilles Hardouyn, 1518–21](https://www.metmuseum.org/art/collection/search/468941). The Metropolitan Museum of Art, Open Access, domínio público.
 - `public/photos/archive-cuneiform.jpg` — [Cuneiform tablet: school exercise tablet](https://www.metmuseum.org/art/collection/search/321985). The Metropolitan Museum of Art, Open Access, domínio público.
 
-## Assistência de texto e MCP
+## Integração MCP
 
-A integração usa `@modelcontextprotocol/sdk` e `zod`, sob licença MIT. Metadados e avisos das dependências estão em `public/licenses/dependencies.json` e `public/licenses/packages/`. O Ollama e os pesos do Gemma são instalados separadamente na máquina do servidor; não são distribuídos neste repositório.
+A integração usa `@modelcontextprotocol/sdk` e `zod`, sob licença MIT. Metadados e avisos das dependências estão em `public/licenses/dependencies.json` e `public/licenses/packages/`.
 
 
 

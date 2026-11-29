@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 test('background brush zooms accurately, undoes strokes, and preserves source resolution and transparency', async ({page}) => {
-  await page.route('**/api/background-removal/status', route => route.fulfill({json:{phase:'ready',progress:100}}));
-  await page.route('**/api/background-removal', route => route.fulfill({contentType:'application/octet-stream',body:Buffer.alloc(1024*1024,255)}));
   await page.goto('/');
   await page.getByRole('button',{name:'Criar um design',exact:true}).click();
   await page.getByRole('dialog').getByRole('button',{name:/Documento para impressão A4/}).click();
@@ -77,12 +75,10 @@ test('background brush zooms accurately, undoes strokes, and preserves source re
 });
 
 
-test('manual background editing remains available while the automatic service is pending', async ({page}) => {
-  let release!: () => void;
-  const held = new Promise<void>(resolve => {release=resolve;});
-  await page.route('**/api/background-removal/status', route => route.fulfill({json:{phase:'inference',progress:10}}));
-  await page.route('**/api/background-removal', async route => {await held;await route.fulfill({contentType:'application/octet-stream',body:Buffer.alloc(1024*1024,255)}).catch(()=>{});});
-  try {
+test('manual background editing and uniform colors work without network inference', async ({page}) => {
+
+    let inferenceRequests=0;
+    page.on('request',request=>{if(request.url().includes('/api/background-removal'))inferenceRequests++;});
     await page.goto('/');
     await page.getByRole('button',{name:'Criar um design',exact:true}).click();
     await page.getByRole('dialog').getByRole('button',{name:/Documento para impressão A4/}).click();
@@ -98,11 +94,13 @@ test('manual background editing remains available while the automatic service is
     const canvas=dialog.getByLabel('Prévia do recorte com transparência');
     const box=(await canvas.boundingBox())!;await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
     await expect.poll(()=>canvas.evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getImageData(50,50,1,1).data[3])).toBe(0);
-    await expect(dialog.getByText('Pincel local · sem IA',{exact:true})).toBeVisible();
+    await expect(dialog.getByText('Pincel local',{exact:true})).toBeVisible();
     await dialog.getByRole('tab',{name:'Cor uniforme',exact:true}).click();
     await expect(dialog.getByRole('button',{name:'Aplicar recorte',exact:true})).toBeEnabled();
     // The uniform green source is removed by its real color worker after leaving manual mode.
     await expect.poll(()=>canvas.evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getImageData(10,10,1,1).data[3])).toBe(0);
+    expect(inferenceRequests).toBe(0);
+    await expect(dialog.getByRole('tab',{name:'Inteligente',exact:true})).toHaveCount(0);
     await dialog.getByRole('button',{name:'Cancelar',exact:true}).click();
-  } finally {release();}
+
 });

@@ -1431,3 +1431,25 @@ test('photos and image files can be dropped onto a plain page without a frame', 
   });
   await expect(canvas.locator('[data-kind="image"]')).toHaveCount(2);
 });
+
+test('individual corner percentages link, unlink, undo and stay editable at low zoom',async({page})=>{
+  await fixture(page,[element('corner-box',150,100,400,300,{radius:30,cornerRoundingEnabled:true})]);
+  const shape=page.getByTestId('design-canvas').locator('[data-kind="rect"]').first();
+  await shape.click();
+  await page.getByRole('button',{name:'Ajustar elemento',exact:true}).click();
+  const topLeft=page.getByRole('spinbutton',{name:'Canto superior esquerdo (%)',exact:true});
+  const topRight=page.getByRole('spinbutton',{name:'Canto superior direito (%)',exact:true});
+  await expect(topLeft).toHaveValue('20');
+  await topLeft.fill('40');
+  await expect(topRight).toHaveValue('40');
+  await page.getByRole('button',{name:'Desfazer',exact:true}).click();
+  await expect(topLeft).toHaveValue('20');await expect(topRight).toHaveValue('20');
+  await page.getByRole('button',{name:'Vincular os quatro cantos',exact:true}).click();
+  await topLeft.fill('70');await expect(topRight).toHaveValue('20');
+  const handle=page.getByRole('slider',{name:'Arredondamento do canto superior esquerdo',exact:true});
+  await handle.focus();await handle.press('ArrowRight');await expect(topLeft).toHaveValue('71');
+  await handle.press('Home');await expect(topLeft).toHaveValue('0');await expect(topRight).toHaveValue('20');
+  await page.getByRole('slider',{name:'Zoom',exact:true}).fill('14');
+  await expect(page.locator('.stage-corner-radius-handle')).toHaveCount(0);
+  await topLeft.fill('55');await expect(topLeft).toHaveValue('55');await expect(topRight).toHaveValue('20');
+});

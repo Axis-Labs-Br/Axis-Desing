@@ -1,10 +1,10 @@
+import { CornerControls } from './CornerControls';
 import { PrintImageQuality } from './PrintImageQuality';
 import { defaultPrintGuides, PrintGuidesDialog } from './PrintGuides';
 import { PRINT_DPI, A4_RASTER_LIMIT, A4_PDF_LIMIT, a4Scale } from './printQuality';
 import './editorMenu.css';
 import './editor-showcase.css';
 import { useHorizontalWheel } from './useHorizontalWheel';
-import { AiTextDialog } from './AiTextDialog';
 import { RangeInput } from './RangeInput';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, SetStateAction } from 'react';
@@ -62,14 +62,12 @@ import {
   Share2,
   Clapperboard,
   Hand,
-  Sparkles,
   MoreHorizontal,
 } from 'lucide-react';
 import type { DesignDocument, DesignElement, DrawingTool, ElementKind, Template } from './model';
 import { blankPage, clonePage, cloneElements, element, uid } from './model';
 import type { ImageAdjustments } from './model';
 import { defaultImageAdjustments, imageAdjustmentPresets } from './imageAdjustments';
-import { isCornerRoundingEnabled, resolveCornerRadii } from './elementGeometry';
 import { GraphicColors } from './GraphicColors';
 import { createAdaptedCopy } from './smartResize';
 import { useHistory } from './history';
@@ -138,7 +136,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const activePageId = useRef(page.id);
   activePageId.current = page.id;
   const [selected, setSelectedElements] = useState<string[]>([]);
-  const [aiTextTarget, setAiTextTarget] = useState<{ documentId: string; pageId: string; elementId: string; text: string } | null>(null);
   const [backgroundPageId, setBackgroundPageId] = useState<string | null>(null);
   const backgroundSelected = backgroundPageId === page.id;
   const setSelected = useCallback((ids: SetStateAction<string[]>) => {
@@ -154,7 +151,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
     setDrawingTool('select');
     setPlacement(null);
   };
-  const [panel, setPanel] = useState<PanelId | null>(() =>
+  const [panel, setPanelState] = useState<PanelId | null>(() =>
     (canvasEditor && initial.pages.some(page => page.elements.length > 0)) ||
       initial.spreadsheet || initial.documentContent ? null : 'design',
   );
@@ -174,7 +171,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [imageAdjustmentsOpen, setImageAdjustmentsOpen] = useState(false);
   const [frameCropId, setFrameCropId] = useState<string | null>(null);
   const [drawingTool, setDrawingTool] = useState<DrawingTool>('select');
-  const [drawingToolsOpen, setDrawingToolsOpen] = useState(false);
+  const [drawingToolsOpen, setDrawingToolsOpenState] = useState(false);
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
   const [placement, setPlacement] = useState<DesignElement | null>(null);
   const [drawColor, setDrawColor] = useState('#29324a');
@@ -184,7 +181,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [printGuides, setPrintGuides] = useState(() => ({...defaultPrintGuides}));
   const [printGuidesOpen, setPrintGuidesOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(initial.mode === 'whiteboard');
-  const [inspector, setInspector] = useState(false);
+  const [inspector, setInspectorState] = useState(false);
   const [curvePanelOpen, setCurvePanelOpen] = useState(false);
   useEffect(() => {
     if (!curvePanelOpen) return;
@@ -200,6 +197,52 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [presenting, setPresenting] = useState(false);
   const [fileMenu, setFileMenu] = useState(false);
   const [selectionMenu, setSelectionMenu] = useState<{ top: number; left: number } | null>(null);
+  // Compact workspaces have room for one auxiliary surface at a time.
+  const setPanel = useCallback((next: SetStateAction<PanelId | null>) => {
+    const value = typeof next === 'function' ? next(panel) : next;
+    if (value && window.innerWidth <= 1024) {
+      setInspectorState(false); setDrawingToolsOpenState(false); setCurvePanelOpen(false);
+      setFileMenu(false); setSelectionMenu(null);
+    }
+    setPanelState(value);
+  }, [panel]);
+  const setInspector = useCallback((next: SetStateAction<boolean>) => {
+    const value = typeof next === 'function' ? next(inspector) : next;
+    if (value && window.innerWidth <= 1024) {
+      setPanelState(null); setDrawingToolsOpenState(false); setCurvePanelOpen(false);
+      setFileMenu(false); setSelectionMenu(null);
+    }
+    setInspectorState(value);
+  }, [inspector]);
+  const setDrawingToolsOpen = useCallback((next: SetStateAction<boolean>) => {
+    const value = typeof next === 'function' ? next(drawingToolsOpen) : next;
+    if (value && window.innerWidth <= 1024) {
+      setPanelState(null); setInspectorState(false); setCurvePanelOpen(false);
+      setFileMenu(false); setSelectionMenu(null);
+    }
+    setDrawingToolsOpenState(value);
+  }, [drawingToolsOpen]);
+  useEffect(() => {
+    const compact = window.matchMedia('(max-width:1024px)');
+    const reconcile = () => {
+      if (!compact.matches) return;
+      if (inspector) { setPanelState(null); setDrawingToolsOpenState(false); }
+      else if (panel) setDrawingToolsOpenState(false);
+    };
+    reconcile(); compact.addEventListener('change', reconcile);
+    return () => compact.removeEventListener('change', reconcile);
+  }, [panel, inspector]);
+  useEffect(() => {
+    if (!inspector || window.innerWidth > 1024) return;
+    const focus = requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('#element-properties button')?.focus({preventScroll:true}));
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setInspectorState(false);
+      document.querySelector<HTMLButtonElement>('[aria-controls="element-properties"]')?.focus({preventScroll:true});
+    };
+    window.addEventListener('keydown', close);
+    return () => { cancelAnimationFrame(focus); window.removeEventListener('keydown', close); };
+  }, [inspector]);
   const fileMenuRef = useRef<HTMLDivElement>(null);
   const fileMenuTrigger = useRef<HTMLButtonElement>(null);
   const selectionMenuRef = useRef<HTMLDivElement>(null);
@@ -260,12 +303,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const pendingElementPasteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const items = page.elements.filter((e) => selected.includes(e.id));
   const single = items.length === 1 ? items[0] : undefined;
-  const cornerRadii = single ? resolveCornerRadii(single) : undefined;
-  const roundingEnabled = single ? isCornerRoundingEnabled(single) : false;
-  const radiusMaximum = single ? Math.max(0.5, Math.min(single.width, single.height) / 2) : 0.5;
-  const averageRadius = cornerRadii
-    ? (cornerRadii.topLeft + cornerRadii.topRight + cornerRadii.bottomRight + cornerRadii.bottomLeft) / 4
-    : 0;
   useEffect(() => {
     if (playingVideo && (presenting || drawingTool !== 'select' || !selected.includes(playingVideo) || !page.elements.some(element => element.id === playingVideo && !element.hidden))) setPlayingVideo(null);
   }, [playingVideo, presenting, drawingTool, selected, page.elements]);
@@ -1055,7 +1092,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           <span className="editor-avatar" title={`@${accountName}`}>{accountName.slice(0, 2).toUpperCase()}</span>
         </div>
       </header>
-      <div className={`editor-body${panel ? ' panel-open' : ''}`}>
+      <div className={`editor-body${panel ? ' panel-open' : ''}${inspector ? ' inspector-open' : ''}`}>
         <nav className="editor-rail" aria-label="Ferramentas do editor">
           {rails.map(({ id, name, icon: Icon }) => (
             <button
@@ -1203,8 +1240,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   )}
                 </span>
                 {textSelected && (
-                  <div className="editor-selection-group" role="group" aria-label="Texto e IA">
-                    <button type="button" className="ai-text-trigger" aria-label="IA para o texto selecionado" disabled={!single.text?.trim() || single.text.length > 8000} onClick={() => setAiTextTarget({documentId:doc.id,pageId:page.id,elementId:single.id,text:single.text || ''})}><Sparkles size={15}/> IA</button>
+                  <div className="editor-selection-group" role="group" aria-label="Formatação de texto">
                     <button
                       className="font-picker-trigger"
                       aria-label="Fonte"
@@ -1397,6 +1433,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   className={`text-button position-button ${inspector && single && !single.locked ? 'active' : ''}`}
                   aria-label="Ajustar elemento"
                   aria-expanded={Boolean(inspector && single && !single.locked)}
+                  aria-controls="element-properties"
                   onClick={() => setInspector(!inspector)}
                   disabled={single?.locked}
                 >
@@ -1505,7 +1542,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               onExportSelection={ids => { setExportSelection(ids); setExporting(true); }}
             />
             {inspector && single && !single.locked && (
-              <aside className="properties-panel">
+              <aside id="element-properties" className="properties-panel" aria-label="Ajustar elemento">
                 <div className="properties-heading">
                   <h3>Ajustar elemento</h3>
                   <IconButton label="Fechar ajustes" onClick={() => setInspector(false)}>
@@ -1631,38 +1668,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   />
                 </label>
                 {['rect', 'image', 'video'].includes(single.kind) && !single.imageFrame && (
-                  <>
-                    <button
-                      type="button"
-                      className={`corner-rounding-toggle ${roundingEnabled ? 'active' : ''}`}
-                      aria-pressed={roundingEnabled}
-                      onClick={() => patch({ cornerRoundingEnabled: !roundingEnabled })}
-                    >
-                      <span>Arredondar cantos</span>
-                      <span className="corner-rounding-switch"><span>{roundingEnabled ? 'Ligado' : 'Desligado'}</span><i /></span>
-                    </button>
-                    {roundingEnabled && <>
-                      <label className="field-label">
-                        Arredondamento geral <span>{Math.round((averageRadius / radiusMaximum) * 100)}%</span>
-                        <RangeInput
-                          aria-label="Arredondamento geral dos cantos"
-                          min={0}
-                          max={100}
-                          value={Math.min(100, Math.round((averageRadius / radiusMaximum) * 100))}
-                          onPointerDown={() => { checkpoint(); changing.current = true; }}
-                          onPointerUp={() => { changing.current = false; }}
-                          onPointerCancel={() => { changing.current = false; }}
-                          onBlur={() => { changing.current = false; }}
-                          onChange={(event) => patch({
-                            radius: radiusMaximum * (Number(event.target.value) / 100),
-                            cornerRadii: undefined,
-                            cornerRoundingEnabled: true,
-                          }, !changing.current)}
-                        />
-                      </label>
-                      <p className="field-hint">Arraste as bolinhas roxas para ajustar cada canto individualmente.</p>
-                    </>}
-                  </>
+                  <CornerControls key={single.id} element={single} onChange={patch} onCheckpoint={checkpoint}/>
                 )}
                 {textSelected && (
                   <>
@@ -1783,16 +1789,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           </>}
         </div>
       </div>
-      {aiTextTarget && <AiTextDialog key={`${aiTextTarget.pageId}:${aiTextTarget.elementId}`} text={aiTextTarget.text} onClose={() => setAiTextTarget(null)} onApply={text => {
-        update(d => {
-          const targetPage=d.pages.find(p=>p.id===aiTextTarget.pageId);
-          const target=targetPage?.elements.find(e=>e.id===aiTextTarget.elementId);
-          if(d.id!==aiTextTarget.documentId || !target || target.kind!=='text' || target.locked || target.text!==aiTextTarget.text)
-            throw new Error('O texto original foi alterado. Feche esta janela e selecione o texto novamente.');
-          return {...d,pages:d.pages.map(p=>p.id===targetPage!.id?{...p,elements:p.elements.map(e=>e.id===target.id?fitTextElement({...e,text,textWidth:undefined}):e)}:p)};
-        });
-        toast('Texto atualizado. Você pode desfazer a alteração.');
-      }}/>}
       {selectionMenu && <div ref={selectionMenuRef} id="editor-selection-menu" className="dropdown editor-selection-menu" style={{top:Math.max(12, selectionMenu.top),left:selectionMenu.left}} role="menu" aria-label="Mais ações da seleção">
         {single && <div className="editor-menu-section" role="group" aria-label="Elemento"><span className="editor-menu-heading">ELEMENTO</span>
           <button role="menuitem" onClick={() => { changeElements(page.elements.map(element => element.id === single.id ? {...element,locked:!element.locked} : element)); setSelectionMenu(null); }}><Lock size={16}/><span className="editor-menu-label">{single.locked ? 'Desbloquear elemento' : 'Bloquear elemento'}</span></button>

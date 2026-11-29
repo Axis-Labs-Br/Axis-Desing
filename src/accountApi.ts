@@ -106,39 +106,6 @@ export async function getPublicDesign(id: string) {
   return request<{ document: DesignDocument }>(`/api/public/${encodeURIComponent(id)}`);
 }
 
-export interface BackgroundRemovalServerStatus {
-  phase: 'idle' | 'download' | 'model' | 'inference' | 'ready' | 'error';
-  progress: number;
-}
-
-async function binaryError(response: Response) {
-  const value = (await response.json().catch(() => ({}))) as { error?: string };
-  return new Error(value.error || 'O servidor não conseguiu analisar esta imagem.');
-}
-
-export async function getBackgroundRemovalServerStatus(signal?: AbortSignal) {
-  const response = await fetch('/api/background-removal/status', {
-    credentials: 'same-origin',
-    signal,
-  });
-  if (!response.ok) throw await binaryError(response);
-  return (await response.json()) as BackgroundRemovalServerStatus;
-}
-
-export async function removeBackgroundOnServer(image: ArrayBuffer, signal?: AbortSignal) {
-  const response = await fetch('/api/background-removal', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/octet-stream' },
-    body: image,
-    credentials: 'same-origin',
-    signal,
-  });
-  if (!response.ok) throw await binaryError(response);
-  const mask = await response.arrayBuffer();
-  if (mask.byteLength !== 1024 * 1024) throw new Error('O servidor retornou uma máscara inválida.');
-  return new Uint8Array(mask);
-}
-
 export async function listVideoAssets() {
   return request<{ videos: DesignElement[] }>('/api/videos');
 }
