@@ -24,7 +24,6 @@ import {
   Share2,
   LogOut,
   LoaderCircle,
-  Sparkles,
   ArrowRight,
   Type,
   Image as ImageIcon,
@@ -373,17 +372,18 @@ export function Dashboard({
             <>
               <section className="workspace-hero" aria-labelledby="workspace-hero-title">
                 <div className="workspace-hero-copy">
-                  <span className="welcome-pill"><i/> Bem-vindo de volta!</span>
+                  <span className="welcome-pill"><i/> SEU ESTÚDIO CRIATIVO</span>
                   <h1 id="workspace-hero-title">Crie, edite e realize<br/> suas <em>ideias.</em></h1>
-                  <p>Seu espaço para transformar ideias em design.</p>
+                  <p>Da primeira ideia ao último detalhe. Crie apresentações, documentos e peças com a sua identidade.</p>
                   <div className="workspace-hero-actions">
                     <button type="button" className="primary" aria-label="Começar um novo design" onClick={onCreate}><Plus size={19}/> Criar um design</button>
+                    <button type="button" className="secondary" aria-label="Importar arquivo para editar" onClick={onImportDocument}><Upload size={17}/> Importar documento</button>
                   </div>
                 </div>
                 <div className="workspace-hero-art" aria-hidden="true">
                   <div className="hero-orbit one"/><div className="hero-orbit two"/>
-                  <div className="hero-floating-tools"><Type/><ImageIcon/><Layers/><Sparkles/></div>
-                  <div className="hero-photo-frame"><img src="/photos/mountain.jpg" alt=""/><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/></div>
+                  <div className="hero-floating-tools"><Type/><ImageIcon/><Layers/><span>Seu próximo projeto</span></div>
+                  <div className="hero-photo-frame"><img src="/photos/mountain.jpg" alt=""/><span className="hero-photo-caption"><small>EXPLORE NOVAS PERSPECTIVAS</small><strong>Um mundo<br/>de ideias.</strong></span><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/></div>
                   <div className="hero-palette"><i/><i/><i/><i/></div>
                   <MousePointer2 className="hero-cursor" size={48} fill="#10234b"/>
                 </div>

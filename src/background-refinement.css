@@ -8,3 +8,17 @@
 .refinement-viewport[data-navigation="true"],.refinement-viewport[data-navigation="true"] canvas{cursor:grab}
 .refinement-viewport[data-panning="true"],.refinement-viewport[data-panning="true"] canvas{cursor:grabbing}
 @media(max-width:760px){.modal.background-remover-modal.wide{width:calc(100vw - 20px);border-radius:16px}.background-remover-modal .background-remover{grid-template-columns:minmax(0,1fr);gap:14px}}
+
+.background-remover-modal { color: var(--ink); }
+.background-remover-modal .background-remover-preview { border-radius: 14px; }
+.background-remover-mode-tabs button { border-radius: 12px; min-height: 42px; }
+.background-remover-mode-tabs button[aria-pressed="true"] { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+.background-remover-zoom { gap: 8px; font-size: 12px; }
+.background-remover-zoom .secondary { min-width: 36px; min-height: 36px; border-radius: 10px; }
+.background-remover-zoom output { font-variant-numeric: tabular-nums; color: var(--ink); }
+@media (max-width: 760px) {
+  .background-remover-zoom .secondary,
+  .background-remover-zoom > .text-button,
+  .background-remover-mode-tabs button { min-width: 44px; min-height: 44px; }
+  .background-remover-modal .background-remover { gap: 18px; }
+}

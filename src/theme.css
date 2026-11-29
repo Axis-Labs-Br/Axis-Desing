@@ -11,3 +11,28 @@
   --line: #e0e7f2;
   --surface: #ffffff;
 }
+
+/* Shared interface tokens; artwork colors remain independent. */
+:root {
+  --ink: #172642;
+  --muted-ink: #64748b;
+  --control-radius: 12px;
+  --panel-radius: 18px;
+}
+.modal {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.modal :is(input, select, textarea) { font-family: inherit; }
+.modal :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .modal { max-height: calc(100dvh - 20px); }
+  .modal :is(.primary, .secondary, select) { min-height: 44px; }
+  .modal input:not([type="range"]):not([type="checkbox"]):not([type="color"]):not([type="radio"]),
+  .modal textarea { font-size: 16px; }
+}

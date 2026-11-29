@@ -1,6 +1,7 @@
 import { defaultPrintGuides, PrintGuidesDialog } from './PrintGuides';
 import { PRINT_DPI, A4_RASTER_LIMIT, A4_PDF_LIMIT, a4Scale } from './printQuality';
 import './editorMenu.css';
+import './editor-showcase.css';
 import { useHorizontalWheel } from './useHorizontalWheel';
 import { AiTextDialog } from './AiTextDialog';
 import { RangeInput } from './RangeInput';

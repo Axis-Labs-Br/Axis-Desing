@@ -162,3 +162,16 @@
   .auth-showcase .auth-art { display: none; }
   .auth-showcase-copy { margin-bottom: auto; }
 }
+
+.auth-input { border-color: var(--line); border-radius: var(--control-radius); color: var(--muted-ink); }
+.auth-input input { color: var(--ink); }
+.auth-input button { min-width: 44px; min-height: 44px; border-radius: 9px; }
+.auth-form .auth-submit { border-radius: var(--control-radius); }
+.auth-account-switch button:focus-visible,
+.auth-input button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .auth-account-switch button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-input { transition: none; }
+}

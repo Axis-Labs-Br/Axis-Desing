@@ -41,3 +41,7 @@ A impressão exige tamanho real/100% para manter as medidas. O driver, o papel, 
 ## Remoção de recursos experimentais
 
 Removidos a criação automática de posts por IA local e o mecanismo de reconstrução de imagens em camadas/SAM, incluindo interfaces e endpoints. Permanecem importação normal, camadas nativas do editor, remoção de fundo, composição manual por MCP e assistência de texto selecionado.
+
+## Refinamento visual desktop e mobile
+
+Home com hero navy/azul, cards e ações reais; editor com superfícies claras, painéis e toolbar consistentes. Controles mobile com áreas de toque maiores, modais dentro da altura disponível e categorias horizontais. Validação de criação A4 e ausência de overflow em 390, 768 e 1440 px, além de importação, menus e pincel. O redimensionamento de texto mantém o comportamento original escolhido pelo usuário.

@@ -1501,7 +1501,7 @@ export function CanvasStage({
               </g>}
             </g>
             {!preview && !editing && (
-              <g className="stage-selection" fill="none" stroke="#7955e8" strokeWidth={1.5 / zoom}>
+              <g className="stage-selection" fill="none" stroke="#1556f5" strokeWidth={1.5 / zoom}>
                 {page.elements
                   .filter((e) => selected.includes(e.id) && e.locked && !e.hidden)
                   .map((e) => (
@@ -1658,7 +1658,7 @@ export function CanvasStage({
                       >
                         <circle r={11 / zoom} fill="transparent" className="stage-control-hit stage-control-mouse" />
                         <circle r={16 / zoom} fill="transparent" className="stage-control-hit stage-control-touch" />
-                        <circle r={5.5 / zoom} fill="white" stroke="#7955e8" className="stage-control-dot" pointerEvents="none" data-testid={`corner-radius-${corner}`} />
+                        <circle r={5.5 / zoom} fill="white" stroke="#1556f5" className="stage-control-dot" pointerEvents="none" data-testid={`corner-radius-${corner}`} />
                       </g>;
                     })}
                   </g>
@@ -1699,7 +1699,7 @@ export function CanvasStage({
                     y={Math.min(marquee.start.y, marquee.end.y)}
                     width={Math.abs(marquee.end.x - marquee.start.x)}
                     height={Math.abs(marquee.end.y - marquee.start.y)}
-                    fill="#7955e8"
+                    fill="#1556f5"
                     fillOpacity=".09"
                     strokeWidth={1 / zoom}
                     pointerEvents="none"

@@ -1171,3 +1171,28 @@
 
 .photo-load-more { width:100%; min-height:42px; margin:16px 0 10px; border-radius:14px; display:flex; align-items:center; justify-content:center; color:var(--primary); background:var(--primary-soft); border:1px solid #cbdcff; font-weight:600; }
 .photo-load-more:hover { background:#dce8ff; border-color:var(--primary); }
+
+/* Panel controls share the workspace palette and touch spacing. */
+.editor-panel { color: var(--ink); border-color: var(--line); }
+.panel-heading h2 { color: var(--ink); line-height: 1.25; }
+.panel-tag { color: var(--primary); background: var(--primary-soft); border-radius: 6px; }
+.panel-search { min-height: 42px; border-color: var(--line); border-radius: var(--control-radius); }
+.panel-search input { min-width: 0; }
+.panel-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.panel-background-row:hover,
+.panel-background-row[aria-pressed="true"] { color: var(--primary); background: var(--primary-soft); }
+.personal-fonts > button, .personal-font-list button { min-height: 44px; }
+.personal-font-list button { min-width: 0; gap: 12px; }
+.personal-font-list button > span { min-width: 0; }
+.photo-load-more { min-height: 44px; }
+@media (max-width: 720px) {
+  .panel-search { min-height: 44px; }
+  .panel-search input { font-size: 16px; }
+  .editor-panel :is(.panel-close, .panel-search button, .panel-category, .panel-background-row) { min-height: 44px; }
+  .panel-search button, .panel-close { min-width: 44px; }
+  .panel-content { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-panel button { transition: none; }
+  .editor-panel button:active:not(:disabled) { transform: none; }
+}

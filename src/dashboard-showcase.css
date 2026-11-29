@@ -325,3 +325,92 @@
   z-index: 150;
   border-radius: 16px;
 }
+
+/* A quiet light workspace, anchored by the navy creative studio. */
+.dashboard.dashboard-showcase { background:#f6f8fc; --workspace-line:#e3e9f2; }
+.dashboard.dashboard-showcase .dashboard-header { background:#f6f8fc; }
+.dashboard.dashboard-showcase .sidebar { background:#fff; border-color:#e5eaf3; }
+.dashboard.dashboard-showcase .nav-item { border-radius:14px; }
+.dashboard.dashboard-showcase .nav-item.active { background:#eaf0ff; box-shadow:inset 3px 0 0 #2563eb; }
+.dashboard.dashboard-showcase .workspace-search { height:48px; border-radius:16px; border-color:#e2e8f2; box-shadow:0 2px 8px #10203b03; }
+.dashboard.dashboard-showcase .workspace-hero {
+  min-height:365px; border-radius:24px; margin-bottom:26px;
+  border:1px solid #223659; background:radial-gradient(ellipse at 95% 15%,#285fd0 0%,transparent 54%),linear-gradient(115deg,#101d35 0%,#13294e 62%,#18408d 100%);
+  box-shadow:0 16px 35px -24px #0c214e66;
+}
+.dashboard.dashboard-showcase .workspace-hero::after { background:linear-gradient(110deg,#1c355f99,#3b6ac099); box-shadow:0 -1px 0 #ffffff12; bottom:-340px; }
+.dashboard.dashboard-showcase .workspace-hero-copy { width:64%; padding:40px; }
+.dashboard.dashboard-showcase .welcome-pill { margin-bottom:20px; color:#b8ccee; font-size:9px; font-weight:650; letter-spacing:.16em; }
+.dashboard.dashboard-showcase .welcome-pill::before { width:7px; height:7px; background:#79a4ff; box-shadow:0 0 0 5px #79a4ff12; }
+.dashboard.dashboard-showcase .workspace-hero h1 { color:#fff; font-size:clamp(36px,3.2vw,53px); line-height:1.1; letter-spacing:-.045em; font-weight:720; }
+.dashboard.dashboard-showcase .workspace-hero h1 em { color:#89aeff; }
+.dashboard.dashboard-showcase .workspace-hero-copy > p { color:#b8c8e1; max-width:385px; font-size:13px; line-height:1.7; margin:18px 0 25px; }
+.dashboard.dashboard-showcase .workspace-hero-actions { gap:10px; }
+.dashboard.dashboard-showcase .workspace-hero-actions > button { min-height:43px; border-radius:13px; padding:11px 16px; }
+.dashboard.dashboard-showcase .workspace-hero-actions > .primary { background:#fff; color:#173360; border-color:#fff; box-shadow:0 4px 12px #020a1b1a; }
+.dashboard.dashboard-showcase .workspace-hero-actions > .primary:hover { background:#e9f0ff; }
+.dashboard.dashboard-showcase .workspace-hero-actions > .secondary { color:#e7eeff; background:#ffffff08; border:1px solid #ffffff26; box-shadow:none; }
+.dashboard.dashboard-showcase .workspace-hero-actions > .secondary:hover { background:#ffffff13; border-color:#ffffff50; }
+.dashboard.dashboard-showcase .workspace-hero-art { left:56%; }
+.dashboard.dashboard-showcase .workspace-hero-art .hero-orbit { border-color:#ffffff12; background:linear-gradient(140deg,#ffffff02,#5b8cff12); }
+.dashboard.dashboard-showcase .workspace-hero-art .hero-orbit.two { border-color:#ffffff18; background:linear-gradient(125deg,#5488ea1a,#6a9afa26); }
+.dashboard.dashboard-showcase .hero-floating-tools { top:37px; left:4%; height:44px; gap:18px; padding:0 17px; border-radius:13px; background:#eef4ffed; border-color:#fff; color:#304974; box-shadow:0 12px 25px #020e2b30; transform:rotate(-6deg); }
+.dashboard.dashboard-showcase .hero-floating-tools > svg { width:18px; height:18px; }
+.dashboard.dashboard-showcase .hero-floating-tools > span { font-size:9px; font-weight:600; border-left:1px solid #c8d5ed; padding-left:13px; white-space:nowrap; }
+.dashboard.dashboard-showcase .hero-photo-frame { top:105px; left:22%; width:210px; height:200px; transform:rotate(8deg); border-color:#b9d1ff; border-radius:4px; box-shadow:0 22px 40px #000c2444; }
+.dashboard.dashboard-showcase .hero-photo-frame::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,#071a38e6,transparent 80%); }
+.dashboard.dashboard-showcase .hero-photo-caption { position:absolute; z-index:1; inset:auto 16px 19px; color:#fff; }
+.dashboard.dashboard-showcase .hero-photo-caption small { display:block; font-size:6px; letter-spacing:.12em; margin-bottom:9px; }
+.dashboard.dashboard-showcase .hero-photo-caption strong { font-size:29px; line-height:1; font-weight:650; letter-spacing:-1px; }
+.dashboard.dashboard-showcase .hero-palette { bottom:34px; left:3%; padding:10px 13px; gap:7px; border-radius:12px; background:#f3f6ffed; }
+.dashboard.dashboard-showcase .hero-palette > i { width:18px; height:18px; }
+.dashboard.dashboard-showcase .hero-palette > i:nth-child(2) { background:#89aeff; }
+.dashboard.dashboard-showcase .hero-cursor { right:11%; bottom:37px; }
+.dashboard.dashboard-showcase .quick-action { min-height:116px; padding:18px; border-radius:19px; background:#fff; border-color:#e1e7f0; box-shadow:0 2px 3px #10203b02; }
+.dashboard.dashboard-showcase .quick-action-icon,.dashboard.dashboard-showcase .quick-action:nth-child(3) .quick-action-icon { width:36px; height:36px; border-radius:12px; color:#2563eb; background:#edf3ff; }
+.dashboard.dashboard-showcase .quick-action strong { font-size:11px; line-height:1.5; }
+.dashboard.dashboard-showcase .workspace-more-formats { margin-bottom:27px; }
+.dashboard.dashboard-showcase .content-toolbar { margin-bottom:19px; }
+.dashboard.dashboard-showcase .project-grid { gap:20px; }
+.dashboard.dashboard-showcase .project-card { border-radius:18px; border-color:#e1e7f0; box-shadow:0 3px 8px #12254b03; }
+.dashboard.dashboard-showcase .project-preview { border-radius:17px 17px 0 0; background:#edf1f8; }
+.dashboard.dashboard-showcase .project-info { padding:13px 12px; }
+.dashboard.dashboard-showcase .project-title { font-size:12px; }
+.dashboard.dashboard-showcase .project-info small { font-size:10px; }
+@media(min-width:761px) and (max-width:1100px) {
+ .dashboard.dashboard-showcase .workspace-hero-copy { width:69%; padding:30px; }
+ .dashboard.dashboard-showcase .workspace-hero h1 { font-size:36px; }
+ .dashboard.dashboard-showcase .workspace-hero-art { left:62%; opacity:.7; }
+ .dashboard.dashboard-showcase .hero-photo-frame { width:174px; height:180px; left:8%; }
+ .dashboard.dashboard-showcase .hero-floating-tools { left:-25px; }
+ .dashboard.dashboard-showcase .hero-floating-tools > span { display:none; }
+ .dashboard.dashboard-showcase .workspace-hero-actions > button { padding-inline:12px; font-size:11px; }
+}
+@media(max-width:760px) {
+ .dashboard.dashboard-showcase .dashboard-header { padding-top:19px; }
+ .dashboard.dashboard-showcase .workspace-hero { min-height:340px; border-radius:21px; margin-bottom:22px; }
+ .dashboard.dashboard-showcase .workspace-hero-copy { width:76%; padding:30px; }
+ .dashboard.dashboard-showcase .workspace-hero h1 { font-size:38px; }
+ .dashboard.dashboard-showcase .workspace-hero-copy > p { max-width:300px; font-size:12px; }
+ .dashboard.dashboard-showcase .workspace-hero-art { left:70%; opacity:.32; }
+ .dashboard.dashboard-showcase .hero-floating-tools > span { display:none; }
+ .dashboard.dashboard-showcase .quick-action { min-height:111px; padding:16px; border-radius:16px; }
+ .dashboard.dashboard-showcase .project-grid { gap:13px; }
+ .dashboard.dashboard-showcase .project-card { border-radius:14px; }
+ .dashboard.dashboard-showcase .project-preview { border-radius:13px 13px 0 0; }
+ .dashboard.dashboard-showcase .project-info { padding:11px 9px; }
+}
+@media(max-width:480px) {
+ .dashboard.dashboard-showcase .workspace-hero { min-height:370px; }
+ .dashboard.dashboard-showcase .workspace-hero-copy { width:100%; padding:28px 23px; }
+ .dashboard.dashboard-showcase .workspace-hero h1 { font-size:36px; max-width:290px; }
+ .dashboard.dashboard-showcase .workspace-hero-copy > p { max-width:280px; margin:17px 0 22px; }
+ .dashboard.dashboard-showcase .workspace-hero-actions { align-items:flex-start; }
+ .dashboard.dashboard-showcase .workspace-hero-actions > button { min-height:41px; padding:10px 12px; font-size:11px; }
+ .dashboard.dashboard-showcase .workspace-hero-art { left:85%; opacity:.12; }
+ .dashboard.dashboard-showcase .quick-action:last-child { grid-column:1 / -1; min-height:72px; flex-direction:row; align-items:center; gap:12px; }
+ .dashboard.dashboard-showcase .quick-action:last-child strong { min-height:0; max-width:calc(100% - 70px); }
+ .dashboard.dashboard-showcase .quick-action:last-child > svg { bottom:27px; }
+ .dashboard.dashboard-showcase .content-tabs { gap:13px; }
+ .dashboard.dashboard-showcase .sort-control { gap:3px; }
+}
