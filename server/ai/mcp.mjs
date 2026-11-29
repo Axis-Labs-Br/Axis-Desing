@@ -1,3 +1,6 @@
+import { segmentReconstruction } from './objectSegmentation.mjs';
+import { reconstructImage } from './reconstruction.mjs';
+import { prepareReconstructionSource, materializeReconstruction } from './reconstructionMaterialize.mjs';
 import { editableCompositionSchema, composeEditableDesign } from './editableComposition.mjs';
 import { renderPreview } from './preview.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -125,5 +128,30 @@ server.registerTool('axis_create_editable_design', {
     previews.push(file);
   }
   return {...exported,previews,layers:doc.pages.map(page=>page.elements.length),instructions:'Importe o .axis no AxisDesign. Textos, formas e imagens são camadas independentes. Imagens raster continuam editáveis como imagens; seu texto interno não é convertido em caixas de texto.'};
+}));
+let reconstructionBusy = false;
+server.registerTool('axis_reconstruct_image', {
+  description: 'Interpretar uma imagem pronta com modelo de visão local e reconstruir uma aproximação editável em .axis: textos, formas e recortes de imagem. Não recupera todas as camadas originais, não separa objetos dentro de fotografias e requer revisão. Sem URLs, caminhos fornecidos pelo cliente ou publicação.',
+  inputSchema:{image:z.string().max(14_000_000),title:z.string().trim().min(1).max(200).default('Imagem reconstruída'),segmentObjects:z.boolean().default(false)},
+},wrap(async (input,extra) => {
+  if (reconstructionBusy) throw new Error('Já existe uma reconstrução MCP em andamento. Aguarde e tente novamente.');
+  if (extra.signal?.aborted) throw new Error('Reconstrução cancelada.');
+  reconstructionBusy = true;
+  try {
+  const source=await prepareReconstructionSource(input.image,input.title);
+  const plan=await reconstructImage(source.input,{signal:extra.signal,owner:'mcp-reconstruct'});
+  if(input.segmentObjects){
+    const segmentation=await segmentReconstruction(source.input,plan.layers,{signal:extra.signal});
+    for(const result of segmentation.masks)plan.layers[result.layerIndex].alphaMask=result.mask;
+    plan.notes.push(...segmentation.notes);
+  }
+  const {document,report}=await materializeReconstruction(source,plan,await getCatalog());
+  const exported=await exportDesigns([document]);
+  const preview=exported.files[0].file.replace(/\.axis$/,'.svg');
+  const reportFile=exported.files[0].file.replace(/\.axis$/,'.report.json');
+  await writeFile(preview,await renderPreview(document),{encoding:'utf8',flag:'wx',mode:0o600});
+  await writeFile(reportFile,JSON.stringify(report,null,2),{encoding:'utf8',flag:'wx',mode:0o600});
+  return {...exported,preview,report:reportFile,coverage:'partial',notes:report.notes,layers:report.layers,instructions:'Importe o .axis e revise a reconstrução. Textos e formas são elementos nativos; recortes raster continuam sendo imagens. A imagem original não é modificada.'};
+  } finally { reconstructionBusy = false; }
 }));
 await server.connect(new StdioServerTransport());

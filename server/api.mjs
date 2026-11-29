@@ -1,3 +1,6 @@
+import { getObjectSegmentationStatus, segmentReconstruction } from './ai/objectSegmentation.mjs';
+import { reconstructionRequestSchema, reconstructionPlanSchema } from './ai/reconstruction.mjs';
+import { reconstructImage } from './ai/reconstruction.mjs';
 import { improveText } from './ai/text.mjs';
 import { generateDesigns, getAiStatus } from './ai/service.mjs';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
@@ -340,6 +343,38 @@ async function handle(req, res, next) {
       return await readVideoForRequest(req, res, url, user, mediaMatch[1]);
     if (!user) return respond(res, 401, { error: 'Entre na sua conta para continuar.' });
     if (url.pathname === '/api/ai/status' && method === 'GET') return respond(res, 200, await getAiStatus());
+    if (url.pathname === '/api/ai/segmentation/status' && method === 'GET') return respond(res, 200, await getObjectSegmentationStatus());
+    if (url.pathname === '/api/ai/segment-image' && method === 'POST') {
+      let originAllowed = true;
+      try { if (req.headers.origin) originAllowed = new URL(req.headers.origin).host === req.headers.host; }
+      catch { originAllowed = false; }
+      if (!originAllowed) return respond(res, 403, { error: 'Origem não permitida.' });
+      if (!req.headers['content-type']?.startsWith('application/json')) return respond(res, 415, { error: 'Envie JSON.' });
+      if (!checkRateLimit(req, 'ai-segment')) return respond(res, 429, { error: 'Aguarde antes de separar outros objetos.' });
+      const raw = await body(req, 6_000_000);
+      const input = reconstructionRequestSchema.safeParse({image:raw.image,width:raw.width,height:raw.height});
+      const plan = reconstructionPlanSchema.safeParse({background:'#ffffff',layers:raw.layers,notes:[]});
+      if (!input.success || !plan.success) return respond(res, 400, {error:'Imagem ou regiões de segmentação inválidas.'});
+      const controller = new AbortController();
+      const cancel = () => { if (!res.writableEnded) controller.abort(); };
+      res.on('close', cancel);
+      try { return respond(res, 200, await segmentReconstruction(input.data, plan.data.layers, {signal:controller.signal})); }
+      finally { res.off('close', cancel); }
+    }
+    if (url.pathname === '/api/ai/reconstruct' && method === 'POST') {
+      let originAllowed = true;
+      try { if (req.headers.origin) originAllowed = new URL(req.headers.origin).host === req.headers.host; }
+      catch { originAllowed = false; }
+      if (!originAllowed) return respond(res, 403, { error: 'Origem não permitida.' });
+      if (!req.headers['content-type']?.startsWith('application/json')) return respond(res, 415, { error: 'Envie JSON.' });
+      if (!checkRateLimit(req, 'ai-reconstruct')) return respond(res, 429, { error: 'Aguarde um minuto antes de reconstruir outra imagem.' });
+      const input = await body(req, 6_000_000);
+      const controller = new AbortController();
+      const cancel = () => { if (!res.writableEnded) controller.abort(); };
+      res.on('close', cancel);
+      try { return respond(res, 200, await reconstructImage(input, {signal:controller.signal, owner:user.id})); }
+      finally { res.off('close', cancel); }
+    }
     if (url.pathname === '/api/ai/text' && method === 'POST') {
       let originAllowed = true;
       try { if (req.headers.origin) originAllowed = new URL(req.headers.origin).host === req.headers.host; }

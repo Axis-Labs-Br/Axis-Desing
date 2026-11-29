@@ -57,6 +57,7 @@ Ferramentas disponíveis:
 - `axis_compose_design`: composição determinística a partir de um plano, sem depender de um modelo específico.
 - `axis_render_preview`: prévia SVG com fontes e elementos incorporados.
 - `axis_create_editable_design`: páginas e camadas livres de texto, formas e imagens, sem Ollama.
+- `axis_reconstruct_image`: interpretar uma imagem pronta com visão no Ollama e exportar uma reconstrução aproximada em camadas, prévia e relatório.
 
 Os arquivos `.axis` e SVG são gravados em `.axis-data/ai-exports/`, com nomes aleatórios. Importe o `.axis` no aplicativo para editar. O MCP não lê sessões de usuários, não publica projetos e não aceita caminhos de gravação fornecidos pelo modelo.
 
@@ -94,7 +95,28 @@ Uma camada de imagem usa `kind: "image"`, uma caixa `x/y/width/height` e exatame
 
 São aceitas até 8 páginas, 80 camadas por página, 30 MB por composição e 10 MB por imagem incorporada, limitada a 40 megapixels. Para impressão A4 vertical, use `width: 2100`, `height: 2970` e `printFormat: "a4"`. As prévias SVG são de conferência; o `.axis` é o arquivo que preserva os objetos do editor.
 
-**Uma imagem pronta não recupera suas camadas originais.** Se a IA gerar um PNG com texto desenhado dentro dele, esse texto continua sendo parte da imagem. O MCP não executa OCR, vetorização automática nem separação semântica de objetos. Para editar o texto depois, gere a arte visual sem texto e envie os textos como camadas separadas.
+**Uma imagem pronta não contém suas camadas originais.** `axis_create_editable_design` não interpreta o conteúdo interno de um PNG. Para criar desde o início com maior fidelidade, gere a arte visual sem texto e envie os textos como camadas separadas. Para uma imagem já pronta, use a reconstrução descrita abaixo; ela pode aproximar a composição, mas exige revisão.
+
+## Reconstruir uma imagem pronta em camadas
+
+`axis_reconstruct_image` recebe uma imagem PNG/JPEG incorporada, solicita a análise a um modelo local com visão e gera um novo `.axis` para revisar:
+
+```json
+{
+  "image": "data:image/png;base64,...",
+  "title": "Minha imagem reconstruída",
+  "segmentObjects": false
+}
+```
+
+O original não é alterado. O MCP não aceita URLs nem caminhos de arquivo do cliente e não publica o resultado. São aceitos até 10 MB e 40 megapixels na imagem de origem. A análise usa uma prévia de até 1600 pixels por lado. Os recortes são extraídos localmente da imagem original, sem usar a prévia reduzida como arquivo de saída. O projeto tem no máximo 40 camadas identificadas, e a exportação continua sujeita ao limite de 30 MB da composição.
+
+A resposta inclui `files` (projeto `.axis`), `preview` (SVG), `report` (JSON), `coverage: "partial"`, `notes` e a lista de camadas. Textos reconhecidos tornam-se caixas de texto nativas; formas simples tornam-se retângulos ou elipses; fotos e ilustrações permanecem recortes raster retangulares que podem ser movidos e redimensionados. O relatório acompanha as aproximações de fonte, leitura e composição.
+
+É necessário um modelo instalado no Ollama que anuncie a capacidade `vision`. `AXIS_VISION_MODEL` escolhe explicitamente o modelo; quando essa variável não está definida, o servidor procura um modelo com visão entre os já instalados. Não há download automático. `AXIS_AI_MODEL` continua controlando a geração textual de designs.
+
+A reconstrução não é recuperação perfeita: letras ilegíveis podem ficar ausentes, fontes e cores são aproximadas, fundos com textura/degradê podem perder detalhes e o conteúdo escondido atrás dos objetos não é recuperado. Não há inpainting ou vetorização de cada objeto dentro de fotografias. A segmentação opcional abaixo pode remover o fundo de uma região, mas não garante separar todos os objetos. Um recorte pode conter vários objetos que permanecem unidos. Compare a prévia com o original antes de usar o projeto; o serviço sempre informa cobertura parcial, mesmo quando o resultado parece próximo.
+
 
 ## Direção de arte do modelo
 
@@ -120,3 +142,27 @@ npx playwright test ai-design.spec.ts ai-text.spec.ts
 ```
 
 Os testes unitários de integração usam respostas controladas do Ollama; os testes de interface não exigem o modelo instalado. Testes reais de geração devem usar o Ollama local.
+
+
+## Recortar objetos com SAM 2 local
+
+A reconstrução pode usar o [SAM 2.1 Hiera Tiny oficial da Meta](https://huggingface.co/facebook/sam2.1-hiera-tiny), sob Apache 2.0, para criar transparência nas camadas de imagem indicadas pelo modelo de visão. O objeto continua uma camada raster, mas pode ser movido sem o fundo do recorte. Não é vetorização, preenchimento generativo nem reconstrução de partes escondidas.
+
+Preparação opcional, no servidor:
+
+```bash
+python -m pip install -r scripts/requirements-segmentation.txt
+python scripts/segment_objects.py --setup
+```
+
+O setup baixa aproximadamente 156 MB de pesos safetensors e configurações da revisão fixa `de431c4043854a71d8101e17995dfe596bf101a5`. Os pesos ficam em `.axis-data/models/sam2-tiny`, fora do Git. A inferência usa exclusivamente arquivos locais e não baixa modelos durante uma solicitação. O programa Python recebe a imagem e as caixas por stdin; não aceita caminhos de imagem do usuário.
+
+- `AXIS_PYTHON`: executável Python do ambiente preparado, padrão `python`.
+- `AXIS_SAM2_PATH`: pasta local dos pesos e configurações.
+- `AXIS_SEGMENTATION_DEVICE`: `cpu` ou `cuda`; sem essa variável, usa CUDA quando disponível e há pelo menos 1,5 GiB livres, caso contrário CPU.
+
+No MCP, informe `segmentObjects: true` em `axis_reconstruct_image`. Se o ambiente não estiver preparado, a chamada retorna erro explícito; não substitui a segmentação por uma falsa separação. São processadas até 16 caixas de imagem, identificadas na etapa de visão, em uma solicitação. Uma segmentação vazia mantém o recorte retangular e registra o fato no relatório. No editor, a operação é opcional e tem prévia antes de criar o novo projeto.
+
+O backend processa uma segmentação por vez, com timeout e cancelamento. GPU ou CPU influenciam o tempo; há apenas processamento local. SAM 2 pode juntar objetos, perder cabelos/transparências e errar a borda. Confira o original, use o pincel de remoção de fundo para refinar e mantenha a reconstrução marcada como parcial.
+
+Nos testes locais, o modelo de visão pequeno reconheceu textos corretamente, mas variou em posições, tamanhos e detecção de elementos. Ele pode omitir objetos; SAM 2 só recebe as caixas identificadas na etapa anterior. A comparação visual e a revisão manual são necessárias.

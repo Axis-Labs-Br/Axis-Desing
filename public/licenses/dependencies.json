@@ -1,5 +1,17 @@
 [
   {
+    "name": "@emnapi/runtime",
+    "version": "1.11.3",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/toyobayashi/emnapi.git"
+    },
+    "notices": [
+      "packages/emnapi__runtime-LICENSE.txt"
+    ]
+  },
+  {
     "name": "@fontsource-variable/dm-sans",
     "version": "5.3.0",
     "license": "OFL-1.1",
@@ -23,6 +35,19 @@
     },
     "notices": [
       "packages/fontsource-variable__manrope-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@img/sharp-wasm32",
+    "version": "0.35.6",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/lovell/sharp.git",
+      "directory": "npm/wasm32"
+    },
+    "notices": [
+      "packages/img__sharp-wasm32-LICENSE.txt"
     ]
   },
   {
@@ -328,6 +353,30 @@
     },
     "notices": [
       "packages/react-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "sharp",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/lovell/sharp.git"
+    },
+    "notices": [
+      "packages/sharp-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "tslib",
+    "version": "2.9.1",
+    "license": "0BSD",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/Microsoft/tslib.git"
+    },
+    "notices": [
+      "packages/tslib-LICENSE.txt.txt"
     ]
   },
   {
@@ -1334,6 +1383,55 @@
     },
     "notices": [
       "packages/scheduler-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "@img/colour",
+    "version": "1.1.0",
+    "license": "MIT",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/lovell/colour.git"
+    },
+    "notices": [
+      "packages/img__colour-LICENSE.md.txt"
+    ]
+  },
+  {
+    "name": "@img/sharp-win32-x64",
+    "version": "0.35.6",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/lovell/sharp.git",
+      "directory": "npm/win32-x64"
+    },
+    "notices": [
+      "packages/img__sharp-win32-x64-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "detect-libc",
+    "version": "2.1.2",
+    "license": "Apache-2.0",
+    "repository": {
+      "type": "git",
+      "url": "git://github.com/lovell/detect-libc.git"
+    },
+    "notices": [
+      "packages/detect-libc-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "semver",
+    "version": "7.8.6",
+    "license": "ISC",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/npm/node-semver.git"
+    },
+    "notices": [
+      "packages/semver-LICENSE.txt"
     ]
   },
   {

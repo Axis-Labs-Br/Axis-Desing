@@ -22,7 +22,7 @@ Do primeiro rascunho à exportação: comece com um modelo, personalize textos e
 - **Impressão A4:** medidas em centímetros, PDF de até 1200 dpi e PNG/JPG com resolução de impressão registrada.
 - **Quadros brancos:** notas, desenhos, mapas de ideias e planejamentos em uma área livre.
 
-O editor inclui fontes, ícones, ilustrações, uploads, recorte de imagens, remoção de fundo com IA, camadas e edição de várias páginas. Você também pode adicionar vídeos, salvar projetos por conta e compartilhar links de visualização.
+O editor inclui fontes, ícones, ilustrações, uploads, recorte de imagens, remoção de fundo com IA, camadas e edição de várias páginas. A ação **Tornar editável** reconstrói textos, formas e regiões de uma imagem em um novo projeto; o recorte opcional de objetos usa SAM 2 local e mantém transparência. A reconstrução é aproximada e requer revisão. Você também pode adicionar vídeos, salvar projetos por conta e compartilhar links de visualização.
 
 Exporte suas criações como PNG, JPG, JPEG XL (`.jxl`), SVG, PDF ou no formato editável `.axis`. JPEG XL também pode ser importado; a biblioteca mantém uma cópia PNG compatível para edição. A importação de documentos varia conforme o formato e os recursos do arquivo original. [Veja as correções e os limites de impressão e imagens](docs/REVISAO_QUALIDADE.md).
 

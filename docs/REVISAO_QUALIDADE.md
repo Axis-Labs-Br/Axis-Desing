@@ -18,7 +18,7 @@ Revisão dos fluxos de imagem, impressão, importação, persistência e composi
 
 A ferramenta `axis_create_editable_design` recebe páginas e camadas independentes de texto, retângulos, elipses e imagens. Aceita imagens PNG/JPEG incorporadas ou recursos do catálogo. Exporta `.axis` e prévias SVG sem depender do Ollama e sem acessar contas ou publicar projetos. Veja exemplos e limites em [AI_DESIGN.md](AI_DESIGN.md).
 
-Uma imagem raster pronta permanece uma camada de imagem. OCR, separação automática de objetos e reconstrução de layouts a partir de screenshots não foram implementados. Para títulos editáveis, o cliente deve enviar os textos em camadas separadas da arte gerada.
+A ferramenta `axis_reconstruct_image` e a ação **Tornar editável** analisam uma imagem por um modelo local de visão, reconhecem textos e formas e geram uma reconstrução parcial. O SAM 2 opcional aplica máscaras de transparência às regiões de objetos detectadas. Fotos e objetos recortados continuam raster: seus detalhes internos não são vetores editáveis. O fundo oculto não é recuperado. Fontes, posições, textos reconhecidos e bordas precisam de revisão; não há garantia de separação de todos os elementos.
 
 ## Validação
 

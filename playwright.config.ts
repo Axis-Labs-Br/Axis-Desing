@@ -9,7 +9,7 @@ const executablePath =
 export default defineConfig({
   globalSetup: './tests/globalSetup.ts',
   testDir: './tests',
-  testMatch: ['embedded-image-quality.spec.ts', 'export-selection-print.spec.ts', 'jpeg-xl.spec.ts', 'jpeg-xl-import.spec.ts', 'raster-print-export.spec.ts', 'upload-resolution.spec.ts', 'background-tools.spec.ts', 'spreadsheet-resize.spec.ts', 'editor-controls.spec.ts', 'ai-text.spec.ts', 'ai-design.spec.ts', 'editor.spec.ts', 'canvas.spec.ts', 'libraries.spec.ts', 'accounts.spec.ts', 'videos.spec.ts', 'whiteboard.spec.ts', 'document-editor.spec.ts', 'projects.spec.ts'],
+  testMatch: ['reconstruction-api.spec.ts', 'image-reconstruction.spec.ts', 'embedded-image-quality.spec.ts', 'export-selection-print.spec.ts', 'jpeg-xl.spec.ts', 'jpeg-xl-import.spec.ts', 'raster-print-export.spec.ts', 'upload-resolution.spec.ts', 'background-tools.spec.ts', 'spreadsheet-resize.spec.ts', 'editor-controls.spec.ts', 'ai-text.spec.ts', 'ai-design.spec.ts', 'editor.spec.ts', 'canvas.spec.ts', 'libraries.spec.ts', 'accounts.spec.ts', 'videos.spec.ts', 'whiteboard.spec.ts', 'document-editor.spec.ts', 'projects.spec.ts'],
   fullyParallel: false,
   workers: 1,
   timeout: 45_000,
