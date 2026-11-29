@@ -232,3 +232,13 @@ describe('untrusted project validation', () => {
     expect(() => parseDocument(doc)).toThrow();
   });
 });
+
+
+it('keeps A4 print sizing across save and duplicate and rejects incompatible canvas dimensions', () => {
+  const doc = createDocument('Impressão', 2100, 2970, undefined, undefined, 'a4');
+  expect(doc.pages[0].background).toBe('#ffffff');
+  expect(doc.pages[0].elements).toHaveLength(0);
+  expect(parseDocument(JSON.parse(JSON.stringify(doc))).printFormat).toBe('a4');
+  expect(duplicateDocument(doc).printFormat).toBe('a4');
+  expect(() => parseDocument({...doc, width: 1080})).toThrow();
+});

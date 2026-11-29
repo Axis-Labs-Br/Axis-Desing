@@ -1,3 +1,5 @@
+import { withPrintResolution } from './rasterResolution';
+import { A4_RASTER_LIMIT, A4_PDF_LIMIT, printStrips } from './printQuality';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Scene } from './Scene';
 import type { DesignDocument, DesignPage } from './model';
@@ -6,10 +8,11 @@ import { embeddedFontCss, mergeFonts, pageFontFaces } from './fontLibrary';
 import dmSansUrl from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import dmSansItalicUrl from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-italic.woff2?url';
 import manropeUrl from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
-import { whiteboardView } from './whiteboard';
+import { exportPhysicalSize, whiteboardView } from './whiteboard';
+import type { RenderDocument } from './whiteboard';
 import { videoAssetPathPattern } from './videoValidation';
 
-export type ExportFormat = 'png' | 'jpg' | 'svg' | 'pdf' | 'axis';
+export type ExportFormat = 'png' | 'jpg' | 'jxl' | 'svg' | 'pdf' | 'axis';
 const dataCache = new Map<string, Promise<string>>();
 async function dataUrl(url: string): Promise<string> {
   if (url.startsWith('data:')) return url;
@@ -86,9 +89,10 @@ export async function rasterPage(
   scale = 1,
   transparent = false,
   embedded: EmbeddedFont[] = [],
+  pixelLimit = 32000000,
 ) {
-  if (width * height * scale * scale > 32000000)
-    throw new Error('Escolha uma escala menor: o limite de exportação é 32 megapixels.');
+  if (width * height * scale * scale > pixelLimit)
+    throw new Error(`Escolha uma resolução menor: o limite de exportação é ${pixelLimit / 1000000} megapixels.`);
   if (Math.max(width, height) * scale > 32767)
     throw new Error('Escolha uma escala menor: a imagem pode ter até 32.767 pixels por lado.');
   const svg = await svgSource(page, width, height, transparent, embedded);
@@ -122,7 +126,7 @@ export function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 export async function exportDocument(
-  doc: DesignDocument,
+  doc: RenderDocument,
   format: ExportFormat,
   pageIndexes: number[],
   scale = 1,
@@ -143,16 +147,46 @@ export async function exportDocument(
     const { jsPDF } = await import('jspdf');
     // PDF pages have a physical size limit, independent of raster resolution.
     const physicalScale = Math.min(1, 18000 / doc.width, 18000 / doc.height);
-    const pdfWidth = doc.width * physicalScale, pdfHeight = doc.height * physicalScale;
+    const printA4 = doc.printFormat === 'a4';
+    const physical = exportPhysicalSize(doc);
+    const pdfWidth = physical ? physical.width : doc.width * physicalScale, pdfHeight = physical ? physical.height : doc.height * physicalScale;
     const pdf = new jsPDF({
-      orientation: doc.width > doc.height ? 'landscape' : 'portrait',
-      unit: 'px',
+      orientation: printA4 ? 'portrait' : doc.width > doc.height ? 'landscape' : 'portrait',
+      unit: physical ? 'mm' : 'px',
       format: [pdfWidth, pdfHeight],
       hotfixes: ['px_scaling'],
+      compress: true,
     });
     for (let i = 0; i < pageIndexes.length; i++) {
       if (i)
-        pdf.addPage([pdfWidth, pdfHeight], doc.width > doc.height ? 'landscape' : 'portrait');
+        pdf.addPage([pdfWidth, pdfHeight], printA4 ? 'portrait' : doc.width > doc.height ? 'landscape' : 'portrait');
+      if (printA4 && doc.width * doc.height * scale * scale > A4_RASTER_LIMIT) {
+        const pixelWidth = Math.round(doc.width * scale), pixelHeight = Math.round(doc.height * scale);
+        if (!Number.isFinite(pixelWidth * pixelHeight) || pixelWidth * pixelHeight > A4_PDF_LIMIT || Math.max(pixelWidth, pixelHeight) > 32767)
+          throw new Error('Escolha uma resolução de até 1200 dpi para o PDF A4.');
+        const source = await svgSource(doc.pages[pageIndexes[i]], doc.width, doc.height, false, doc.fonts);
+        for (const strip of printStrips(pixelWidth, pixelHeight)) {
+          const tile = source.replace(/<svg[^>]*>/, root => root
+            .replace(/viewBox="[^"]*"/, `viewBox="0 ${strip.top / pixelHeight * doc.height} ${doc.width} ${strip.height / pixelHeight * doc.height}"`)
+            .replace(/width="[^"]*"/, `width="${pixelWidth}"`)
+            .replace(/height="[^"]*"/, `height="${strip.height}"`));
+          const url = URL.createObjectURL(new Blob([tile], {type:'image/svg+xml;charset=utf-8'}));
+          const image = new Image();
+          const canvas = document.createElement('canvas');
+          try {
+            image.src = url; await image.decode();
+            canvas.width = pixelWidth; canvas.height = strip.height;
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('Canvas indisponível.');
+            context.drawImage(image, 0, 0, pixelWidth, strip.height);
+            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, strip.top / pixelHeight * pdfHeight, pdfWidth, strip.height / pixelHeight * pdfHeight, undefined, 'FAST');
+          } finally {
+            URL.revokeObjectURL(url); image.src = ''; canvas.width = 0; canvas.height = 0;
+          }
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
+        continue;
+      }
       const canvas = await rasterPage(
         doc.pages[pageIndexes[i]],
         doc.width,
@@ -160,8 +194,11 @@ export async function exportDocument(
         scale,
         false,
         doc.fonts,
+        doc.printFormat === 'a4' ? A4_RASTER_LIMIT : 32000000,
       );
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, pdfHeight);
+      try {
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+      } finally {canvas.width = 0; canvas.height = 0;}
     }
     pdf.save(`${name}.pdf`);
     return;
@@ -184,9 +221,21 @@ export async function exportDocument(
         doc.width,
         doc.height,
         scale,
-        format === 'png' && transparent,
+        (format === 'png' || format === 'jxl') && transparent,
         doc.fonts,
+        doc.printFormat === 'a4' ? A4_RASTER_LIMIT : 32000000,
       );
+      if (format === 'jxl') {
+        const { encodeJxl } = await import('./jpegXL');
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Canvas indisponível.');
+        try {
+          const blob = await encodeJxl(context.getImageData(0,0,canvas.width,canvas.height));
+          download(blob, `${name}${suffix}.jxl`);
+        } finally {canvas.width=0;canvas.height=0;}
+        continue;
+      }
+      try {
       const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(
           (b) => (b ? resolve(b) : reject(new Error('Erro ao gerar imagem.'))),
@@ -194,7 +243,10 @@ export async function exportDocument(
           0.95,
         ),
       );
-      download(blob, `${name}${suffix}.${format}`);
+      const physical = exportPhysicalSize(doc);
+      const dpi = physical ? doc.width * scale / (physical.width / 25.4) : undefined;
+      download(dpi ? await withPrintResolution(blob, dpi) : blob, `${name}${suffix}.${format}`);
+      } finally {canvas.width=0;canvas.height=0;}
     }
   }
 }

@@ -1,3 +1,7 @@
+import { readEmbeddedImage } from './embeddedImage';
+import { useHorizontalWheel } from './useHorizontalWheel';
+import { preserveSelectionWhitespace } from './aiTextSelection';
+import { AiTextDialog } from './AiTextDialog';
 import { RangeInput } from './RangeInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -16,7 +20,7 @@ import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, ChevronDown,
   Download, FilePlus2, FileText, Highlighter, ImagePlus, Italic, List, ListOrdered,
   LoaderCircle, Minus, Move, PenLine, Plus, Quote, Redo2, Strikethrough, Table2,
-  Underline, Undo2, X, WrapText,
+  Underline, Undo2, X, WrapText, Sparkles,
 } from 'lucide-react';
 import type { DesignDocument, DesignElement } from './model';
 import { ElementView, wrapText } from './Scene';
@@ -118,27 +122,6 @@ function countDocumentWords(pages: string[]): number {
   return text ? text.split(/\s+/).length : 0;
 }
 
-function compressImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    const url = URL.createObjectURL(file);
-    image.onload = () => {
-      URL.revokeObjectURL(url);
-      const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      const context = canvas.getContext('2d');
-      if (!context) return reject(new Error('Não foi possível preparar esta imagem.'));
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL('image/jpeg', 0.86));
-    };
-    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível abrir esta imagem.')); };
-    image.src = url;
-  });
-}
 
 async function documentSignatureSource(signature: DesignElement): Promise<string> {
   if (signature.kind === 'image' && signature.src) return signature.src;
@@ -560,6 +543,7 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   account: string;
   onUpload: (uploads: ImageUpload[]) => Promise<void>;
 }) {
+  const toolbarWheelRef = useHorizontalWheel();
   const inputRef = useRef<HTMLInputElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -574,6 +558,31 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   const activePageRef = useRef(0);
   const [activePage, setActivePage] = useState(0);
   const [editor, setEditor] = useState<TiptapEditor | null>(null);
+  const [aiTextTarget,setAiTextTarget]=useState<{ editor: TiptapEditor; from: number; to: number; text: string; snapshot: string } | null>(null);
+  const [aiSelectionAnchor,setAiSelectionAnchor]=useState<{left:number;top:number} | null>(null);
+  const openTextAi=()=>{
+    if(!editor || editor.isDestroyed || editor.state.selection.empty) return;
+    const {from,to}=editor.state.selection;
+    const text=editor.state.doc.textBetween(from,to,'\n');
+    if(!text.trim()) return;
+    if(text.length>8000){toast('Selecione até 8.000 caracteres para usar a IA.');return;}
+    setAiTextTarget({editor,from,to,text,snapshot:JSON.stringify(editor.getJSON())});
+  };
+  useEffect(()=>{
+    if(!editor) return;
+    const refresh=()=>{
+      if(editor.isDestroyed || editor.state.selection.empty || !editor.state.doc.textBetween(editor.state.selection.from,editor.state.selection.to,'\n').trim()){setAiSelectionAnchor(null);return;}
+      try{
+        const start=editor.view.coordsAtPos(editor.state.selection.from);
+        const end=editor.view.coordsAtPos(editor.state.selection.to);
+        if(end.bottom<130 || start.top>window.innerHeight){setAiSelectionAnchor(null);return;}
+        setAiSelectionAnchor({left:Math.max(12,Math.min(window.innerWidth-150,start.left)),top:Math.max(132,Math.min(window.innerHeight-55,start.top-42))});
+      }catch{setAiSelectionAnchor(null);}
+    };
+    editor.on('selectionUpdate',refresh);editor.on('transaction',refresh);
+    window.addEventListener('scroll',refresh,true);window.addEventListener('resize',refresh);refresh();
+    return ()=>{editor.off('selectionUpdate',refresh);editor.off('transaction',refresh);window.removeEventListener('scroll',refresh,true);window.removeEventListener('resize',refresh);};
+  },[editor]);
   const [, setToolbarRevision] = useState(0);
   useEffect(() => {
     if (!editor) return;
@@ -743,10 +752,15 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
 
   const chooseImage = async (file?: File) => {
     if (!editor || !file) return;
-    if (!file.type.startsWith('image/')) { toastRef.current('Escolha uma imagem PNG, JPG, WebP ou GIF.'); return; }
+    const originalName = file.name;
     try {
-      const src = await compressImage(file);
-      editor.chain().focus().setImage({ src, alt: file.name.replace(/\.[^.]+$/, '').slice(0, 180) }).run();
+      const remaining = Math.max(0, 8_000_000 - serializeDocumentPages(pagesRef.current).length - 1024);
+      const {src} = await readEmbeddedImage(file, Math.min(6_000_000, remaining), true);
+      if (editor.isDestroyed || !editorRefs.current.includes(editor)) return;
+      // Other edits may have used the remaining storage while the codec was running.
+      if (serializeDocumentPages(pagesRef.current).length + src.length + 1024 > 8_000_000)
+        throw new Error('O documento atingiu o limite de 8 MB. Use uma imagem menor ou outro documento.');
+      editor.chain().focus().setImage({ src, alt: originalName.replace(/\.[^.]+$/, '').slice(0, 180) }).run();
     } catch (error) { toastRef.current(error instanceof Error ? error.message : 'Não foi possível inserir esta imagem.'); }
   };
 
@@ -795,7 +809,24 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   };
 
   return <div className="document-app">
-    {editor ? <div className="document-toolbar" role="toolbar" aria-label="Formatação do documento" title="Arraste para os lados para ver todas as ferramentas"
+    {aiSelectionAnchor && !aiTextTarget && <button type="button" className="ai-text-trigger ai-document-selection-trigger" aria-label="IA na seleção do documento" style={{position:'fixed',left:aiSelectionAnchor.left,top:aiSelectionAnchor.top,zIndex:150}} onMouseDown={event=>event.preventDefault()} onClick={openTextAi}><Sparkles size={15}/> Pedir à IA</button>}
+    {aiTextTarget && <AiTextDialog text={aiTextTarget.text} onClose={()=>setAiTextTarget(null)} onApply={text=>{
+      const target=aiTextTarget.editor;
+      if(target.isDestroyed || !editorRefs.current.includes(target) || JSON.stringify(target.getJSON())!==aiTextTarget.snapshot)
+        throw new Error('O documento foi alterado. Feche esta janela e selecione o trecho novamente.');
+      const {from,to}=aiTextTarget;
+      const marks=target.state.doc.resolve(from).marks();
+      const replacement=preserveSelectionWhitespace(aiTextTarget.text,text);
+      const content=replacement.split('\n').flatMap((line,index)=>[
+        ...(index?[target.schema.nodes.hardBreak.create()]:[]),
+        ...(line?[target.schema.text(line,marks)]:[]),
+      ]);
+      const transaction=target.state.tr.replaceWith(from,to,content).scrollIntoView();
+      target.view.dispatch(transaction);target.view.focus();
+      toast('Texto atualizado. Use Desfazer para restaurar o trecho anterior.');
+    }}/>}
+
+    {editor ? <div ref={toolbarWheelRef} className="document-toolbar" role="toolbar" aria-label="Formatação do documento" title="Arraste para os lados para ver todas as ferramentas"
       onPointerDown={(event) => {
         toolbarDragged.current = false;
         if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('input,select')) return;
@@ -827,6 +858,7 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
       onClickCapture={(event) => {
         if (toolbarDragged.current) { toolbarDragged.current = false; event.preventDefault(); event.stopPropagation(); }
       }}>
+      <button type="button" className="ai-text-trigger" aria-label="IA para o texto selecionado" disabled={editor.state.selection.empty} onPointerDown={event=>event.stopPropagation()} onMouseDown={event=>event.preventDefault()} onClick={openTextAi}><Sparkles size={15}/> IA</button>
       <label className="document-style-select" title="Estilo do parágrafo"><select aria-label="Estilo do texto" value={editor.isActive('heading', { level: 1 }) ? 'h1' : editor.isActive('heading', { level: 2 }) ? 'h2' : editor.isActive('heading', { level: 3 }) ? 'h3' : 'p'} onChange={(event) => {
         const level = Number(event.target.value.slice(1));
         if (event.target.value === 'p') editor.chain().focus().setParagraph().run();
@@ -872,7 +904,7 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
       {tool('Inserir imagem', false, <ImagePlus size={17} />, () => inputRef.current?.click())}
       {tool('Inserir assinatura', false, <PenLine size={17} />, () => setSignatureOpen(true))}
       {tool('Linha divisória', false, <Minus size={17} />, () => editor.chain().focus().setHorizontalRule().run())}
-      <input ref={inputRef} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { const file = event.target.files?.[0]; void chooseImage(file); event.currentTarget.value = ''; }} />
+      <input ref={inputRef} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/jxl,.jxl" onChange={(event) => { const file = event.target.files?.[0]; void chooseImage(file); event.currentTarget.value = ''; }} />
       <span className="document-toolbar-divider" />
       {tool('Desfazer', false, <Undo2 size={17} />, () => editor.chain().focus().undo().run(), !editor.can().undo())}
       {tool('Refazer', false, <Redo2 size={17} />, () => editor.chain().focus().redo().run(), !editor.can().redo())}

@@ -1,3 +1,5 @@
+import { improveText } from './ai/text.mjs';
+import { generateDesigns, getAiStatus } from './ai/service.mjs';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
@@ -337,6 +339,33 @@ async function handle(req, res, next) {
     if (mediaMatch && method === 'GET')
       return await readVideoForRequest(req, res, url, user, mediaMatch[1]);
     if (!user) return respond(res, 401, { error: 'Entre na sua conta para continuar.' });
+    if (url.pathname === '/api/ai/status' && method === 'GET') return respond(res, 200, await getAiStatus());
+    if (url.pathname === '/api/ai/text' && method === 'POST') {
+      let originAllowed = true;
+      try { if (req.headers.origin) originAllowed = new URL(req.headers.origin).host === req.headers.host; }
+      catch { originAllowed = false; }
+      if (!originAllowed) return respond(res, 403, { error: 'Origem não permitida.' });
+      if (!req.headers['content-type']?.startsWith('application/json')) return respond(res, 415, { error: 'Envie JSON.' });
+      if (!checkRateLimit(req, 'ai-text')) return respond(res, 429, { error: 'Aguarde um minuto antes de editar novamente.' });
+      const input = await body(req, 50000);
+      const controller = new AbortController();
+      const cancel = () => { if (!res.writableEnded) controller.abort(); };
+      res.on('close', cancel);
+      try { return respond(res, 200, await improveText(input, { signal: controller.signal, owner: user.id })); }
+      finally { res.off('close', cancel); }
+    }
+    if (url.pathname === '/api/ai/designs' && method === 'POST') {
+      if (req.headers.origin && req.headers.origin !== new URL(req.headers.origin).protocol + '//' + req.headers.host)
+        return respond(res, 403, { error: 'Origem não permitida.' });
+      if (!req.headers['content-type']?.startsWith('application/json')) return respond(res, 415, { error: 'Envie JSON.' });
+      if (!checkRateLimit(req, 'ai-designs')) return respond(res, 429, { error: 'Aguarde um minuto antes de criar novamente.' });
+      const input = await body(req, 12000);
+      const controller = new AbortController();
+      const cancel = () => { if (!res.writableEnded) controller.abort(); };
+      res.on('close', cancel);
+      try { return respond(res, 200, await generateDesigns(input, { signal: controller.signal, owner: user.id })); }
+      finally { res.off('close', cancel); }
+    }
     if (method === 'GET' && url.pathname === '/api/background-removal/status')
       return respond(res, 200, backgroundRemoval.getStatus());
     if (method === 'POST' && url.pathname === '/api/background-removal') {

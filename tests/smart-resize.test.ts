@@ -39,3 +39,13 @@ describe('smart format copies', () => {
     expect(() => createAdaptedCopy(original, 20, 1000, 'Inválido')).toThrow('Escolha um formato entre 100 e 8.000 px.');
   });
 });
+
+
+it('marks an explicit A4 preset with physical sizing while leaving pixel-only formats unchanged', () => {
+  const source = createDocument('Post', 1080, 1080);
+  const result = createAdaptedCopy(source, 2100, 2970, 'Documento A4', 'a4');
+  expect(result.printFormat).toBe('a4');
+  expect(source.printFormat).toBeUndefined();
+  expect(createAdaptedCopy(result, 1920,1080,'Apresentação').printFormat).toBeUndefined();
+  expect(() => createAdaptedCopy(source,1920,1080,'Inválido','a4')).toThrow();
+});

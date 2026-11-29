@@ -100,7 +100,7 @@
 .sheet-grid-scroller.pan-mode { cursor: grab; user-select: none; }
 .sheet-grid-scroller.pan-mode:active { cursor: grabbing; }
 .sheet-grid { position: relative; width: max-content; min-width: 100%; }
-.sheet-grid-head,.sheet-grid-row { display: grid; grid-template-columns: var(--sheet-gutter-width) repeat(var(--sheet-columns),var(--sheet-cell-width)); width: max-content; }
+.sheet-grid-head,.sheet-grid-row { display: grid; grid-template-columns: var(--sheet-gutter-width) var(--sheet-column-tracks); width: max-content; }
 .sheet-grid-head { position: sticky; z-index: 12; top: 0; height: var(--sheet-header-height); background: #f1f4f8; }
 .sheet-corner,.sheet-column-head,.sheet-row-head { display: grid; place-items: center; color: #758198; border-right: 1px solid #e3e7ed; border-bottom: 1px solid #e3e7ed; font-size: 10px; font-weight: 600; background: #f1f4f8; }
 .sheet-corner { position: sticky; z-index: 7; left: 0; color: #9aa4b4; }
@@ -362,7 +362,7 @@
   .cell-address { width: 62px; }
   .formula-equals { width: 22px; }
   .formula-input { padding: 0 5px; font-size: 11px; }
-  .sheet-grid-head,.sheet-grid-row { grid-template-columns: var(--sheet-gutter-width) repeat(var(--sheet-columns),var(--sheet-cell-width)); }
+  .sheet-grid-head,.sheet-grid-row { grid-template-columns: var(--sheet-gutter-width) var(--sheet-column-tracks); }
   .sheet-template-panel { position: absolute; z-index: 8; inset: 0 auto 0 0; width: min(280px,85vw); min-width: 0; box-shadow: 14px 0 30px #192c4a22; }
   .spreadsheet-bottom-bar { display: grid; grid-template-columns: minmax(0,1fr) auto; }
   .sheet-zoom-controls { grid-column: 1 / -1; justify-content: space-between; width: 100%; border-left: 0; border-top: 1px solid #edf1f6; padding: 4px 12px; }
@@ -381,3 +381,10 @@
   .sheet-bottom-actions > span { display: none; }
   .spreadsheet-statusbar { padding: 0 7px; font-size: 8px; }
 }
+
+.sheet-column-head { position: relative; min-width: 0; }
+.sheet-column-select { display: grid; width: 100%; height: 100%; place-items: center; border: 0; border-radius: 0; color: inherit; font: inherit; background: transparent; }
+.sheet-column-resize { position: absolute; z-index: 2; right: -4px; top: 0; width: 9px; height: 100%; cursor: col-resize; touch-action: none; outline: none; }
+.sheet-column-resize::after { content: ''; position: absolute; inset: 0 3px; background: transparent; }
+.sheet-column-resize:hover::after,.sheet-column-resize:focus-visible::after { background: var(--primary); }
+.sheet-column-resize:focus-visible { box-shadow: inset 0 0 0 1px var(--primary); }

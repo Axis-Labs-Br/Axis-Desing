@@ -23,6 +23,7 @@ import {
   Share2,
   LogOut,
   LoaderCircle,
+  Sparkles,
 } from 'lucide-react';
 import type { DesignDocument, Template } from './model';
 import type { AxisUser } from './accountApi';
@@ -49,7 +50,8 @@ interface Props {
   user: AxisUser;
   onOpen: (doc: ProjectItem) => void;
   onCreate: () => void;
-  onFormat: (width: number, height: number, title: string, mode?: 'whiteboard') => void;
+  onAiCreate: () => void;
+  onFormat: (width: number, height: number, title: string, mode?: 'whiteboard', printFormat?: 'a4') => void;
   onTemplate: (t: Template) => void;
   onDocumentTemplate: (t: RichDocumentTemplate) => void;
   onImport: (file: File) => void;
@@ -76,6 +78,7 @@ export function Dashboard({
   user,
   onOpen,
   onCreate,
+  onAiCreate,
   onFormat,
   onTemplate,
   onDocumentTemplate,
@@ -204,6 +207,7 @@ export function Dashboard({
             <small>Espaço pessoal</small>
           </div>
         </div>
+        <button className="primary create-sidebar" onClick={onAiCreate}><Sparkles size={19}/> Criar com IA</button>
         <button className="primary create-sidebar" onClick={onCreate}>
           <Plus size={19} /> Criar um design
         </button>
@@ -363,14 +367,14 @@ export function Dashboard({
                     <button
                       key={f.name}
                       className="format-card"
-                      onClick={() => onFormat(f.width, f.height, f.name, f.mode)}
+                      onClick={() => onFormat(f.width, f.height, f.name, f.mode, f.printFormat)}
                     >
                       <span className="format-icon">
                         <Icon size={22} strokeWidth={1.7} />
                       </span>
                       <strong>{f.label}</strong>
                       <small>
-                        {f.mode === 'whiteboard' ? 'Espaço para explorar' : `${f.width} × ${f.height} px`}
+                        {f.printFormat ? '21 × 29,7 cm · Folha branca' : f.mode === 'whiteboard' ? 'Espaço para explorar' : `${f.width} × ${f.height} px`}
                       </small>
                     </button>
                   );

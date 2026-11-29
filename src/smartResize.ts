@@ -73,13 +73,16 @@ export function createAdaptedCopy(
   width: number,
   height: number,
   formatName: string,
+  printFormat?: 'a4',
 ): DesignDocument {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 100 || width > 8000 || height < 100 || height > 8000)
     throw new Error('Escolha um formato entre 100 e 8.000 px.');
 
+  if (printFormat && width / height !== 2100 / 2970) throw new Error('O formato de impressão deve manter as proporções A4.');
   const copy = duplicateDocument(source);
   const suffix = ` — ${formatName}`;
   copy.title = `${source.title.slice(0, Math.max(1, 200 - suffix.length))}${suffix}`;
+  copy.printFormat = width / height === 2100 / 2970 ? printFormat ?? source.printFormat : undefined;
   copy.width = width;
   copy.height = height;
   copy.updatedAt = Date.now();

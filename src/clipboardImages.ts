@@ -1,6 +1,6 @@
 export function clipboardImageFile(data: DataTransfer | null): File | null {
   const item = Array.from(data?.items ?? []).find(item => item.type.startsWith('image/'));
-  return item?.getAsFile() ?? Array.from(data?.files ?? []).find(file => file.type.startsWith('image/')) ?? null;
+  return item?.getAsFile() ?? Array.from(data?.files ?? []).find(file => file.type.startsWith('image/') || /\.jxl$/i.test(file.name)) ?? null;
 }
 
 export async function clipboardHtmlImage(html: string): Promise<File | null> {
@@ -11,8 +11,8 @@ export async function clipboardHtmlImage(html: string): Promise<File | null> {
   const response = await fetch(url);
   if (!response.ok) throw new Error('O navegador não liberou essa imagem. Use “Copiar imagem” em vez de copiar o link.');
   const blob = await response.blob();
-  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(blob.type))
-    throw new Error('A imagem copiada precisa ser PNG, JPG, WebP ou GIF.');
+  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/jxl'].includes(blob.type))
+    throw new Error('A imagem copiada precisa ser PNG, JPG, WebP, GIF ou JPEG XL.');
   const extension = blob.type === 'image/jpeg' ? 'jpg' : blob.type.split('/')[1];
   return new File([blob], `imagem-copiada.${extension}`, { type: blob.type });
 }

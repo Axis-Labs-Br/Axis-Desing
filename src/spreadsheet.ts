@@ -1,3 +1,4 @@
+import { columnWidth, columnOffset, clampColumnWidth } from './spreadsheetColumns';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { createDocument } from './model';
 import { createDesignedSpreadsheet, designedSpreadsheetTemplates } from './spreadsheetDesignedTemplates';
@@ -457,15 +458,26 @@ export async function parseSpreadsheetFile(file: File): Promise<SpreadsheetData>
       if (content !== '' || cell.bold || cell.color || cell.background || cell.format) cells[address] = cell;
       if (Object.keys(cells).length > 50000) throw new Error('Cada aba pode conter até 50.000 células.');
     }
-    const drawing = importSpreadsheetDrawing(path, xml, archive, parseXml);
-    return { id: makeId(), name: (node.getAttribute('name') || `Planilha ${index + 1}`).slice(0, 40), cells, ...drawing,
+    const columnWidths: Record<string, number> = {};
+    for (const col of Array.from(xml.getElementsByTagNameNS('*', 'col'))) {
+      const first = Number(col.getAttribute('min')), last = Number(col.getAttribute('max')), width = Number(col.getAttribute('width'));
+      if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last < first || !col.hasAttribute('width') || !Number.isFinite(width) || width <= 0) continue;
+      const pixels = clampColumnWidth(width * 7);
+      for (let index = first - 1; index < Math.min(last, 702); index++) {
+        if (pixels !== 124) columnWidths[index] = pixels;
+        else delete columnWidths[index];
+      }
+    }
+    const drawing = importSpreadsheetDrawing(path, xml, archive, parseXml, columnWidths);
+    return { id: makeId(), name: (node.getAttribute('name') || `Planilha ${index + 1}`).slice(0, 40), cells, ...drawing, ...(Object.keys(columnWidths).length ? {columnWidths} : {}),
       merges: Array.from(xml.getElementsByTagNameNS('*', 'mergeCell')).map((item) => item.getAttribute('ref') ?? '').filter((ref) => !!parseRange(ref)).slice(0, 100),
       freezeTopRow: Number(xml.getElementsByTagNameNS('*', 'pane')[0]?.getAttribute('ySplit')) === 1 };
   });
   return { version: 1, activeSheetId: sheets[0].id, sheets };
 }
 
-function importSpreadsheetDrawing(sheetPath: string, sheetXml: Document, archive: Record<string, Uint8Array>, parseXml: (path: string) => Document | null) {
+function importSpreadsheetDrawing(sheetPath: string, sheetXml: Document, archive: Record<string, Uint8Array>, parseXml: (path: string) => Document | null, columnWidths?: SpreadsheetTab['columnWidths']) {
+  const drawingSheet: SpreadsheetTab = {id: '', name: '', cells: {}, columnWidths};
   const relationsFor = (path: string) => {
     const slash = path.lastIndexOf('/');
     const xml = parseXml(`${path.slice(0, slash)}/_rels/${path.slice(slash + 1)}.rels`);
@@ -482,7 +494,7 @@ function importSpreadsheetDrawing(sheetPath: string, sheetXml: Document, archive
     const from = anchor.getElementsByTagNameNS('*', 'from')[0];
     if (!from) continue;
     const marker = (name: string) => Number(from.getElementsByTagNameNS('*', name)[0]?.textContent ?? 0);
-    const x = Math.max(48, Math.min(100000, 48 + marker('col') * 124 + marker('colOff') / 9525));
+    const x = Math.max(48, Math.min(100000, 48 + columnOffset(drawingSheet, Math.max(0, Math.min(16383, marker('col')))) + marker('colOff') / 9525));
     const y = Math.max(34, Math.min(100000, 34 + marker('row') * 37 + marker('rowOff') / 9525));
     const ext = anchor.getElementsByTagNameNS('*', 'ext')[0];
     const width = Number(ext?.getAttribute('cx') ?? 0) / 9525;
@@ -751,15 +763,22 @@ function spreadsheetChartXml(chart: SpreadsheetChart, sheet: SpreadsheetTab, she
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:date1904 val="0"/><c:lang val="pt-BR"/><c:roundedCorners val="0"/><c:chart>${title}<c:plotArea>${plotLayout}${plot}${axisBlock}${whiteBackground}</c:plotArea>${legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>${whiteBackground}${chartTextProperties()}</c:chartSpace>`;
 }
 
-function chartAnchor(chart: SpreadsheetChart, chartId: number): string {
+function drawingColumnMarker(sheet: SpreadsheetTab, pixels: number) {
+  let column = 0, offset = Math.max(0, pixels);
+  while (column < 16383 && offset >= columnWidth(sheet, column)) {
+    offset -= columnWidth(sheet, column);
+    column++;
+  }
+  return { column, offset };
+}
+function chartAnchor(chart: SpreadsheetChart, chartId: number, sheet: SpreadsheetTab): string {
   const x = Math.max(48, chart.x ?? 160) - 48;
   const y = Math.max(34, chart.y ?? 85) - 34;
-  const excelColumnWidth = 124;
   const excelRowHeight = 37;
   const marker = (px: number, py: number) => {
-    const col = Math.floor(px / excelColumnWidth);
+    const {column: col, offset} = drawingColumnMarker(sheet, px);
     const row = Math.floor(py / excelRowHeight);
-    return `<xdr:col>${col}</xdr:col><xdr:colOff>${Math.round((px - col * excelColumnWidth) * 9525)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${Math.round((py - row * excelRowHeight) * 9525)}</xdr:rowOff>`;
+    return `<xdr:col>${col}</xdr:col><xdr:colOff>${Math.round(offset * 9525)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${Math.round((py - row * excelRowHeight) * 9525)}</xdr:rowOff>`;
   };
   const from = marker(x, y);
   // A physical extent preserves the chart's size even when Excel recalculates cell dimensions.
@@ -767,11 +786,12 @@ function chartAnchor(chart: SpreadsheetChart, chartId: number): string {
   return `<xdr:oneCellAnchor><xdr:from>${from}</xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${chartId + 1}" name="${xmlEscape(chart.title || `Gráfico ${chartId + 1}`)}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId${chartId + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>`;
 }
 
-function spreadsheetImageAnchor(image: SpreadsheetImage, index: number) {
+function spreadsheetImageAnchor(image: SpreadsheetImage, index: number, sheet: SpreadsheetTab) {
   const x = image.x - 48, y = image.y - 34;
-  const col = Math.floor(x / 124), row = Math.floor(y / 37);
+  const {column: col, offset} = drawingColumnMarker(sheet, x);
+  const row = Math.floor(y / 37);
   const cx = Math.round(image.width * 9525), cy = Math.round(image.height * 9525);
-  return `<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${Math.round((x - col * 124) * 9525)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${Math.round((y - row * 37) * 9525)}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${10001 + index}" name="${xmlEscape(image.name)}" descr="${xmlEscape(image.name)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="imageRId${index + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+  return `<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${Math.round(offset * 9525)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${Math.round((y - row * 37) * 9525)}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${10001 + index}" name="${xmlEscape(image.name)}" descr="${xmlEscape(image.name)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="imageRId${index + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
 }
 
 function excelDateNumber(value: string): number | null {
@@ -839,7 +859,7 @@ export function exportSpreadsheetXlsx(data: SpreadsheetData): Uint8Array {
     if (!charts.length && !images.length) return;
     drawingSheets.add(sheetIndex);
     const parts = charts.map((chart) => ({ chart, chartIndex: chartCount++ }));
-    const anchors = parts.map(({ chart, chartIndex }) => chartAnchor(chart, chartIndex)).join('') + images.map(spreadsheetImageAnchor).join('');
+    const anchors = parts.map(({ chart, chartIndex }) => chartAnchor(chart, chartIndex, sheet)).join('') + images.map((image, index) => spreadsheetImageAnchor(image, index, sheet)).join('');
     const imageRelations = images.map((image, index) => {
       const match = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+=*)$/.exec(image.src);
       if (!match) throw new Error(`A imagem “${image.name}” não está em um formato compatível com o Excel.`);
@@ -883,8 +903,17 @@ export function exportSpreadsheetXlsx(data: SpreadsheetData): Uint8Array {
     }).join('')}</row>`).join('');
     const hasDrawing = drawingSheets.has(sheetIndex);
     const drawingMarkup = hasDrawing ? '<drawing r:id="rId1"/>' : '';
+    const cols: string[] = [];
+    let nextColumn = 1;
+    for (const [index, pixels] of Object.entries(sheet.columnWidths ?? {}).sort((a,b) => Number(a[0])-Number(b[0]))) {
+      const column = Number(index) + 1;
+      if (column > nextColumn) cols.push(`<col min="${nextColumn}" max="${column - 1}" width="17.7109375" customWidth="1"/>`);
+      cols.push(`<col min="${column}" max="${column}" width="${Math.floor(pixels / 7 * 256) / 256}" customWidth="1"/>`);
+      nextColumn = column + 1;
+    }
+    if (nextColumn <= 16384) cols.push(`<col min="${nextColumn}" max="16384" width="17.7109375" customWidth="1"/>`);
     const mergeMarkup = sheet.merges?.length ? `<mergeCells count="${sheet.merges.length}">${sheet.merges.map((range) => `<mergeCell ref="${xmlEscape(range)}"/>`).join('')}</mergeCells>` : '';
-    put(`xl/worksheets/sheet${sheetIndex + 1}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0">${sheet.freezeTopRow ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : ''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="27.75" customHeight="1" defaultColWidth="17"/><cols><col min="1" max="16384" width="17.7109375" customWidth="1"/></cols><sheetData>${rows}</sheetData>${mergeMarkup}${drawingMarkup}</worksheet>`);
+    put(`xl/worksheets/sheet${sheetIndex + 1}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0">${sheet.freezeTopRow ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : ''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="27.75" customHeight="1" defaultColWidth="17"/><cols>${cols.join('')}</cols><sheetData>${rows}</sheetData>${mergeMarkup}${drawingMarkup}</worksheet>`);
     if (hasDrawing) put(`xl/worksheets/_rels/sheet${sheetIndex + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${sheetIndex + 1}.xml"/></Relationships>`);
   });
   const xfs = styleValues.map((style) => `<xf numFmtId="${style.numFmtId}" fontId="${style.font}" fillId="${style.fill}" borderId="0" xfId="0" applyAlignment="1"${style.numFmtId ? ' applyNumberFormat="1"' : ''}${style.font ? ' applyFont="1"' : ''}${style.fill ? ' applyFill="1"' : ''}><alignment vertical="center"${style.align ? ` horizontal="${style.align}"` : ''}/></xf>`).join('');

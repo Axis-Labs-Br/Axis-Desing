@@ -1,3 +1,4 @@
+import { premiumEditorialDecks } from './premiumEditorialDecks';
 import { element, uid } from './model';
 import type { DesignElement, DesignPage, Template } from './model';
 import { premiumPresentationTemplates } from './premiumTemplates';
@@ -633,6 +634,7 @@ const proposalPages: DesignPage[] = [
 ];
 
 export const presentationTemplates: Template[] = [
+  ...premiumEditorialDecks,
   ...curatedLaunchTemplates,
   ...editorialPresentationTemplates,
   ...professionalPresentationTemplates,

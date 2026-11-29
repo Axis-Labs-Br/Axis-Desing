@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDocument, element, parseDocument } from '../src/model';
-import { contentBounds, whiteboardView } from '../src/whiteboard';
+import { contentBounds, exportPhysicalSize, whiteboardView } from '../src/whiteboard';
 import { whiteboardTemplates } from '../src/whiteboardTemplates';
 
 describe('whiteboard documents and export framing', () => {
@@ -56,4 +56,18 @@ describe('whiteboard documents and export framing', () => {
       expect(doc.pages[0].elements.every(item => item.kind !== 'image')).toBe(true);
     }
   });
+});
+
+
+it('preserves the real size of A4 artwork in cropped exports without marking the crop as a full A4 sheet',()=>{
+  const doc=createDocument('A4',2100,2970,undefined,undefined,'a4');
+  const item=element('rect',{x:100,y:100,width:500,height:300,strokeWidth:0});
+  doc.pages[0].elements=[item];
+  const view=whiteboardView(doc,{pageIndex:0,ids:[item.id]});
+  expect(view.printFormat).toBeUndefined();
+  expect(view.width).toBe(564);expect(view.height).toBe(364);
+  expect(exportPhysicalSize(view)?.width).toBeCloseTo(56.4);
+  expect(exportPhysicalSize(view)?.height).toBeCloseTo(36.4);
+  expect(item.width/view.width*exportPhysicalSize(view)!.width).toBeCloseTo(50);
+  expect(doc.printFormat).toBe('a4');expect(doc).not.toHaveProperty('exportSizeMm');
 });

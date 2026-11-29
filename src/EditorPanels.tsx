@@ -283,11 +283,13 @@ export function EditorPanel({
     setBusy(true);
     const added: ImageUpload[] = [];
     let rejected = 0;
+    let firstError = '';
     for (const file of Array.from(files).slice(0, 12)) {
       try {
         added.push(await prepareImageUpload(file));
-      } catch {
+      } catch (error) {
         rejected++;
+        firstError ||= error instanceof Error ? error.message : 'Não foi possível abrir a imagem.';
       }
     }
     if (added.length) await onSaveUploads(added);
@@ -297,7 +299,7 @@ export function EditorPanel({
         `${added.length} ${added.length === 1 ? 'imagem pronta' : 'imagens prontas'} para usar.`,
       );
     if (rejected)
-      toast(`${rejected} arquivo(s) não importado(s). Use PNG, JPG, WebP ou GIF até 15 MB.`);
+      toast(`${rejected} arquivo(s) não importado(s). ${firstError}`);
     if (files.length > 12) toast('Importe até 12 imagens por vez.');
     if (fileRef.current) fileRef.current.value = '';
   };
@@ -522,7 +524,7 @@ export function EditorPanel({
               className="panel-hidden-input"
               type="file"
               aria-label="Enviar imagens para uploads"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              accept="image/png,image/jpeg,image/webp,image/gif,image/jxl,.jxl"
               multiple
               onChange={(e: ChangeEvent<HTMLInputElement>) => void receiveFiles(e.target.files)}
             />
@@ -555,7 +557,7 @@ export function EditorPanel({
               <UploadCloud size={31} />
               <strong>{uploads.length ? 'Adicionar mais imagens' : 'Suas ideias começam aqui'}</strong>
               <span>Arraste imagens ou cole com Ctrl+V</span>
-              <small>PNG, JPG, WebP ou GIF · até 15 MB</small>
+              <small>PNG, JPG, WebP, GIF ou JPEG XL · até 15 MB</small>
             </div>
             <h3 className="panel-section-label">
               Suas imagens {uploads.length > 0 && <span>({uploads.length})</span>}
@@ -862,13 +864,13 @@ export function EditorPanel({
                 ref={replaceFileRef}
                 hidden
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/jxl,.jxl"
                 aria-label="Arquivo de imagem para substituir"
                 onChange={(event) => void receiveReplacementFile(event.currentTarget.files?.[0])}
               />
               <UploadCloud size={32} />
               <strong>Escolha uma imagem do seu dispositivo</strong>
-              <span>PNG, JPG, WebP ou GIF · até 15 MB</span>
+              <span>PNG, JPG, WebP, GIF ou JPEG XL · até 15 MB</span>
               <button
                 type="button"
                 className="panel-primary"

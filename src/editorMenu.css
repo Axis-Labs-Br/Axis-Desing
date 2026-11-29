@@ -1,0 +1,199 @@
+.editor .editor-file-menu,
+.editor .editor-selection-menu {
+  z-index: 110;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  max-height: min(620px, calc(100dvh - 100px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid #ded7d4;
+  border-radius: 14px;
+  background: #fffefd;
+  color: #353139;
+  box-shadow:
+    0 14px 42px #30253122,
+    0 2px 8px #30253108;
+}
+.editor .editor-selection-menu {
+  position: fixed;
+  width: 264px;
+}
+.editor .editor-menu-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 11px 14px;
+  border-bottom: 1px solid #eee8e3;
+}
+.editor-menu-context > svg {
+  color: #8b6674;
+  flex: none;
+}
+.editor-menu-context > div {
+  min-width: 0;
+}
+.editor-menu-context strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: #39313a;
+}
+.editor-menu-context small {
+  display: block;
+  max-width: 220px;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #8b7e87;
+}
+.editor .editor-menu-section {
+  padding: 6px 0;
+}
+.editor .editor-menu-section + .editor-menu-section {
+  border-top: 1px solid #eee8e3;
+}
+.editor .editor-menu-heading {
+  display: block;
+  padding: 7px 11px 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+  color: #9a8995;
+}
+.editor .editor-menu-section button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: transparent;
+  color: #4e414b;
+  font-size: 12px;
+  gap: 10px;
+}
+.editor .editor-menu-section button:hover {
+  background: #f5edf1;
+  color: #69394e;
+}
+.editor .editor-menu-section button:focus-visible {
+  outline: 2px solid #b690a2;
+  outline-offset: -2px;
+  background: #f7f0f4;
+}
+.editor .editor-menu-section button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.editor .editor-menu-section button > svg {
+  flex: 0 0 auto;
+  color: #8b7282;
+}
+.editor .editor-menu-section button .editor-menu-label {
+  display: block;
+  margin: 0;
+  font-size: 12px;
+  color: inherit;
+  line-height: 1.35;
+  white-space: normal;
+}
+.editor .editor-menu-label small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: #96828f;
+  font-weight: 400;
+}
+.editor .editor-menu-section kbd {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: 10px;
+  color: #aaa0a8;
+  border: 1px solid #e9e1e6;
+  border-radius: 4px;
+  background: #faf7f9;
+}
+.editor .editor-menu-section .editor-menu-export {
+  background: #f7f1ee;
+}
+.editor .editor-menu-section .editor-menu-danger {
+  color: #a34658;
+}
+.editor .editor-selection-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 0 9px;
+  min-height: 32px;
+  border-right: 1px solid #e6e0dd;
+}
+.editor .editor-selection-group > .toolbar-divider {
+  display: none;
+}
+.editor .editor-transform-group {
+  padding-left: 6px;
+}
+.editor .editor-transform-group .toolbar-hint {
+  font-size: 10px;
+  color: #9b8b96;
+  margin-right: 3px;
+}
+.editor .editor-toolbar .toolbar-element-type {
+  display: none;
+}
+.editor .editor-toolbar .font-picker-trigger {
+  max-width: 144px;
+}
+.editor .editor-toolbar .font-picker-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.editor .editor-toolbar .text-curve-button {
+  padding-inline: 7px;
+  font-size: 11px;
+  gap: 4px;
+}
+.editor .editor-more-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  border: 1px solid #e8dedf;
+  border-radius: 7px;
+  padding: 7px 9px;
+  color: #6b5261;
+  font-size: 11px;
+}
+.editor .editor-more-trigger:hover,
+.editor .editor-more-trigger.active {
+  background: #f3e9ef;
+  border-color: #d8c1cc;
+  color: #743f52;
+}
+@media (max-width: 760px) {
+  .editor .editor-file-menu {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    width: min(300px, calc(100vw - 24px));
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 92px);
+  }
+  .editor .editor-selection-menu {
+    max-height: calc(100dvh - 24px);
+  }
+  .editor .editor-selection-group {
+    padding-inline: 6px;
+  }
+  .editor .editor-toolbar .font-picker-trigger {
+    max-width: 118px;
+  }
+  .editor .editor-menu-section button {
+    min-height: 42px;
+  }
+}

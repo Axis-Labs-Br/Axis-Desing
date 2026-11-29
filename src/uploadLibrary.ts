@@ -1,3 +1,4 @@
+import { normalizeJxlFile } from './jpegXL';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { uid } from './model';
 
@@ -113,9 +114,14 @@ export function useUploadLibrary(account: string, toast: (message: string) => vo
 }
 
 export async function prepareImageUpload(file: File): Promise<ImageUpload> {
-  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 15 * 1024 * 1024)
-    throw new Error('Use PNG, JPG, WebP ou GIF de até 15 MB.');
-  let src = await new Promise<string>((resolve, reject) => {
+  const originalName = file.name || 'Imagem colada';
+  if (file.size > 15 * 1024 * 1024) throw new Error('Use PNG, JPG, WebP, GIF ou JPEG XL de até 15 MB.');
+  // Decode JXL to a browser-safe PNG before normal image loading or persistence.
+  // Keep the original file name in the library, independently of the storage MIME.
+  file = await normalizeJxlFile(file);
+  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type))
+    throw new Error('Use PNG, JPG, WebP, GIF ou JPEG XL de até 15 MB.');
+  const src = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
@@ -128,15 +134,10 @@ export async function prepareImageUpload(file: File): Promise<ImageUpload> {
     img.src = src;
   });
   if (!image.naturalWidth || !image.naturalHeight) throw new Error('Imagem inválida.');
-  const scale = Math.min(1, 3000 / Math.max(image.naturalWidth, image.naturalHeight));
-  const width = Math.max(1, Math.round(image.naturalWidth * scale));
-  const height = Math.max(1, Math.round(image.naturalHeight * scale));
-  if (scale < 1) {
-    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('Não foi possível preparar a imagem.');
-    context.drawImage(image, 0, 0, width, height);
-    src = canvas.toDataURL('image/png');
-  }
-  return { id: uid(), name: (file.name || 'Imagem colada').slice(0, 80), src, width, height };
+  const width = image.naturalWidth, height = image.naturalHeight;
+  if (width * height > 40_000_000 || Math.max(width, height) > 32767)
+    throw new Error('Use uma imagem de até 40 megapixels e 32.767 pixels por lado.');
+  if (src.length > 36 * 1024 * 1024)
+    throw new Error('A imagem convertida ficou muito grande para o projeto. Use uma versão menor.');
+  return { id: uid(), name: originalName.slice(0, 80), src, width, height };
 }

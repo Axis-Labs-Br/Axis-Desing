@@ -1,27 +1,10 @@
+import { readEmbeddedImage } from './embeddedImage';
 import { useSheetObjectGesture } from './useSheetObjectGesture';
 import { Maximize2, Trash2 } from 'lucide-react';
 import type { SpreadsheetImage } from './model';
 
 export async function readSpreadsheetImage(file: File): Promise<{ src: string; width: number; height: number }> {
-  if (!file.type.startsWith('image/')) throw new Error('Escolha uma imagem PNG, JPG, WebP ou GIF.');
-  if (file.size > 15 * 1024 * 1024) throw new Error('Escolha uma imagem de até 15 MB.');
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const factor = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * factor));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * factor));
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('Não foi possível preparar a imagem.');
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    let src = canvas.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .9);
-    if (src.length > 3000000) src = canvas.toDataURL('image/jpeg', .85);
-    if (src.length > 3000000) throw new Error('Esta imagem é muito detalhada. Envie uma versão menor.');
-    return { src, width: canvas.width, height: canvas.height };
-  } finally { URL.revokeObjectURL(url); }
+  return readEmbeddedImage(file, 3_000_000);
 }
 
 export function SpreadsheetImageObject({ image, zoom, selected, onSelect, onChange, onDelete }: {

@@ -1,0 +1,73 @@
+import { expect, test } from '@playwright/test';
+
+test('drags spreadsheet column boundaries at zoom, preserves other columns, supports undo and saves widths', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', {name:'Criar um design',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Criar planilha',exact:true}).click();
+  const sheet = page.locator('.spreadsheet-app.embedded');
+  await expect(sheet).toBeVisible();
+  const a = sheet.locator('[data-address="A1"]'), b = sheet.locator('[data-address="B1"]');
+  const handle = sheet.getByRole('separator',{name:'Largura da coluna A',exact:true});
+  await expect(handle).toHaveAttribute('aria-valuenow','124');
+  await sheet.getByRole('button',{name:'Aumentar zoom da planilha'}).click();
+  await expect(sheet.getByRole('button',{name:'Restaurar zoom da planilha'})).toHaveText('110%');
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2+110,box.y+box.height/2+25,{steps:8});
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-valuenow','224');
+  expect((await a.boundingBox())!.width).toBeCloseTo(224*1.1,0);
+  expect((await b.boundingBox())!.width).toBeCloseTo(124*1.1,0);
+  await handle.press('Control+z');
+  await expect(handle).toHaveAttribute('aria-valuenow','124');
+  await handle.press('Control+Shift+z');
+  await expect(handle).toHaveAttribute('aria-valuenow','224');
+  await handle.press('ArrowRight');
+  await expect(handle).toHaveAttribute('aria-valuenow','229');
+  await handle.press('Home');
+  await expect(handle).toHaveAttribute('aria-valuenow','48');
+  await handle.press('End');
+  await expect(handle).toHaveAttribute('aria-valuenow','1000');
+  await handle.press('Control+z');
+  await expect(handle).toHaveAttribute('aria-valuenow','48');
+  await handle.press('Control+z');
+  await expect(handle).toHaveAttribute('aria-valuenow','229');
+  const cancelBox=(await handle.boundingBox())!;
+  await page.mouse.move(cancelBox.x+cancelBox.width/2,cancelBox.y+cancelBox.height/2);await page.mouse.down();
+  await page.mouse.move(cancelBox.x+cancelBox.width/2+55,cancelBox.y+cancelBox.height/2);
+  await handle.press('Escape');await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-valuenow','229');
+  const id=await page.evaluate(()=>sessionStorage.getItem('axis-active-design'));
+  await expect.poll(async()=>{
+    const response=await page.request.get(`/api/designs/${id}`);
+    const doc=(await response.json()).document;
+    return doc?.spreadsheet?.sheets[0]?.columnWidths?.['0'];
+  }).toBe(229);
+  await page.reload();
+  await expect(handle).toHaveAttribute('aria-valuenow','229');
+  await page.screenshot({path:'.tools/spreadsheet-column-resize.png'});
+});
+
+
+test('round trips resized column widths through a downloaded Excel workbook', async ({page}, testInfo) => {
+  await page.goto('/');
+  await page.getByRole('button',{name:'Criar um design',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Criar planilha',exact:true}).click();
+  const app=page.locator('.spreadsheet-app.embedded');
+  const a=app.getByRole('separator',{name:'Largura da coluna A',exact:true});
+  const b=app.getByRole('separator',{name:'Largura da coluna B',exact:true});
+  await a.press('Home');await a.press('ArrowRight');
+  await b.press('End');await b.press('Shift+ArrowLeft');
+  await expect(a).toHaveAttribute('aria-valuenow','53');
+  await expect(b).toHaveAttribute('aria-valuenow','975');
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Baixar planilha Excel',exact:true}).click();
+  const file=testInfo.outputPath('larguras.xlsx');
+  await (await pending).saveAs(file);
+  await a.press('ArrowRight');
+  await expect(a).toHaveAttribute('aria-valuenow','58');
+  await app.locator('input[accept^=".xlsx"]').setInputFiles(file);
+  await expect(a).toHaveAttribute('aria-valuenow','53');
+  await expect(b).toHaveAttribute('aria-valuenow','975');
+});

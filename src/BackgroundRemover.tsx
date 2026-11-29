@@ -1,3 +1,4 @@
+import './background-refinement.css';
 import { RangeInput } from './RangeInput';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
@@ -39,6 +40,9 @@ const HISTORY_BYTES = 24 * 1024 * 1024;
 type BrushSnapshot = { remove: Uint8Array; restore: Uint8Array };
 
 export function BackgroundRemover({ src, onClose, onApply }: Props) {
+  const previewViewportRef = useRef<HTMLDivElement>(null);
+  const [previewZoom, setPreviewZoom] = useState(1);
+  const [previewFit, setPreviewFit] = useState(1);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sourceRef = useRef<SourceImage | null>(null);
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -56,7 +60,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
   const colorWorkerRef = useRef<Worker | null>(null);
   const requestId = useRef(0);
   const colorRequestId = useRef(0);
-  const modeRef = useRef<'smart' | 'color'>('smart');
+  const modeRef = useRef<'smart' | 'color' | 'manual'>('smart');
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [previewReady, setPreviewReady] = useState(false);
@@ -64,7 +68,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
   const [applyError, setApplyError] = useState('');
   const [mask, setMask] = useState<Uint8Array | null>(null);
   const [manualMask, setManualMask] = useState<Uint8Array | null>(null);
-  const [mode, setMode] = useState<'smart' | 'color'>('smart');
+  const [mode, setMode] = useState<'smart' | 'color' | 'manual'>('smart');
   const [color, setColor] = useState<BackgroundColor | null>(null);
   const [picking, setPicking] = useState(false);
   const [stage, setStage] = useState<'download' | 'model' | 'inference'>('download');
@@ -101,6 +105,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
     setApplying(false);
     setProgress(0);
     setShowOriginal(false);
+    setPreviewZoom(1);
     setHistory({ undo: 0, redo: 0 });
     undoRef.current = [];
     redoRef.current = [];
@@ -211,6 +216,26 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
       manualFrameRef.current = null;
     };
   }, [src]);
+
+  useEffect(() => {
+    const viewport = previewViewportRef.current;
+    if (!viewport || loading) return;
+    const updateFit = () => {
+      const source = sourceRef.current;
+      if (!source) return;
+      const mobile = window.matchMedia('(max-width: 760px)').matches;
+      const availableHeight = Math.min(window.innerHeight * (mobile ? 0.36 : 0.48), 480) - 26;
+      setPreviewFit(Math.min(1, Math.max(1, viewport.clientWidth - 26) / source.width, Math.max(1, availableHeight) / source.height));
+      if (cursorRef.current) cursorRef.current.style.visibility = 'hidden';
+    };
+    const observer = new ResizeObserver(updateFit);
+    observer.observe(viewport);
+    window.addEventListener('resize', updateFit);
+    updateFit();
+    return () => { observer.disconnect(); window.removeEventListener('resize', updateFit); };
+  }, [loading]);
+
+  useEffect(() => { if (cursorRef.current) cursorRef.current.style.visibility = 'hidden'; }, [previewZoom, manualEditing, brushSize]);
 
   useEffect(() => {
     const source = sourceRef.current;
@@ -332,7 +357,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
     const maskContext = maskCanvas.getContext('2d', { willReadFrequently: true });
     if (!maskContext) return;
 
-    if (mode === 'color') {
+    if (mode !== 'smart') {
       if (!manualMask || manualMask.length !== source.width * source.height) {
         maskCanvasRef.current = null;
         baseMaskRef.current = null;
@@ -510,8 +535,8 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
     const rect = event.currentTarget.getBoundingClientRect();
     return source
       ? {
-          x: Math.max(0, Math.min(source.width - 1, ((event.clientX - rect.left) / rect.width) * source.width)),
-          y: Math.max(0, Math.min(source.height - 1, ((event.clientY - rect.top) / rect.height) * source.height)),
+          x: ((event.clientX - rect.left) / rect.width) * source.width,
+          y: ((event.clientY - rect.top) / rect.height) * source.height,
           radius: (brushSize * source.width) / rect.width / 2,
         }
       : null;
@@ -523,6 +548,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
     const point = canvasPoint(event);
     if (!point) return;
     event.preventDefault();
+    event.currentTarget.focus({preventScroll: true});
     event.currentTarget.setPointerCapture(event.pointerId);
     brushPointerRef.current = event.pointerId;
     setDrawing(true);
@@ -617,13 +643,24 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
     >
       <div className="background-remover">
         <div className="background-remover-preview-column">
-        <div className="background-remover-preview checkerboard" data-backdrop={previewBackground} aria-busy={loading || (mode === 'smart' ? processing : colorProcessing)}>
+        <div ref={previewViewportRef} onScroll={() => {if(cursorRef.current) cursorRef.current.style.visibility = 'hidden';}} className="background-remover-preview checkerboard refinement-viewport" data-backdrop={previewBackground} aria-busy={loading || (mode === 'smart' ? processing : colorProcessing)}>
           {loading ? (
             <div className="background-remover-state"><LoaderCircle className="spin" /> Abrindo imagem…</div>
           ) : (
-            <div className="background-remover-canvas-wrap">
+            <div className="background-remover-canvas-wrap" style={sourceRef.current ? {width: sourceRef.current.width * previewFit * previewZoom, height: sourceRef.current.height * previewFit * previewZoom} : undefined}>
             <canvas
               ref={canvasRef}
+              tabIndex={0}
+              onKeyDown={event => {
+                if (event.ctrlKey || event.metaKey) {
+                  if (event.key.toLowerCase() === 'z' || event.key.toLowerCase() === 'y') {
+                    event.preventDefault(); event.stopPropagation();
+                    restoreBrushState(event.shiftKey || event.key.toLowerCase() === 'y' ? 'redo' : 'undo');
+                  }
+                } else if (manualEditing && (event.key === '[' || event.key === ']')) {
+                  event.preventDefault(); setBrushSize(size => Math.max(2, Math.min(120, size + (event.key === ']' ? 2 : -2))));
+                }
+              }}
               aria-label={showOriginal ? 'Imagem original' : 'Prévia do recorte com transparência'}
               className={`${picking ? 'picking' : ''}${manualEditing && !showOriginal && previewReady ? ' painting' : ''}`}
               onClick={pickColor}
@@ -638,6 +675,13 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
             </div>
           )}
         </div>
+        <div className="background-remover-zoom" role="group" aria-label="Ampliação do recorte">
+          <span>Zoom da prévia</span>
+          <button type="button" className="secondary" aria-label="Diminuir zoom do recorte" disabled={previewZoom <= 1 || drawing || applying} onClick={() => setPreviewZoom(value => Math.max(1, value - 0.5))}>−</button>
+          <output aria-label="Zoom do recorte">{Math.round(previewZoom * 100)}%</output>
+          <button type="button" className="secondary" aria-label="Aumentar zoom do recorte" disabled={previewZoom >= 4 || drawing || applying} onClick={() => setPreviewZoom(value => Math.min(4, value + 0.5))}>+</button>
+          <button type="button" className="text-button" disabled={drawing || applying} onClick={() => {setPreviewZoom(1); previewViewportRef.current?.scrollTo(0, 0);}}>Enquadrar imagem</button>
+        </div>
         <div className="background-remover-preview-toolbar">
           <div role="group" aria-label="Fundo da prévia" className="background-remover-backdrops">
             {['transparent', 'white', 'dark'].map((background) => <button key={background} type="button" data-backdrop={background} aria-label={`Prévia com fundo ${background === 'transparent' ? 'transparente' : background === 'white' ? 'branco' : 'escuro'}`} aria-pressed={previewBackground === background} disabled={drawing || applying} onClick={() => setPreviewBackground(background)} />)}
@@ -650,8 +694,15 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
           <div className="background-remover-mode-tabs" role="tablist" aria-label="Modo de remoção de fundo">
             <button type="button" role="tab" aria-selected={mode === 'smart'} className={mode === 'smart' ? 'active' : ''} onClick={() => { setMode('smart'); setError(''); setPicking(false); }}><Sparkles size={14} /> Inteligente</button>
             <button type="button" role="tab" aria-selected={mode === 'color'} className={mode === 'color' ? 'active' : ''} onClick={() => { setMode('color'); setError(''); setPicking(false); }}><Eraser size={14} /> Cor uniforme</button>
+            <button type="button" role="tab" aria-selected={mode === 'manual'} className={mode === 'manual' ? 'active' : ''} disabled={loading} onClick={() => {
+              const source = sourceRef.current;
+              if (!source) return;
+              ++colorRequestId.current;
+              setMode('manual'); setManualMask(new Uint8Array(source.width * source.height).fill(255));
+              setColorProcessing(false); setManualEditing(true); setPicking(false); setShowOriginal(false); setError('');
+            }}><Eraser size={14} /> Só pincel</button>
           </div>
-          <div className="background-remover-heading">{mode === 'smart' ? <><Sparkles size={16} /> Recorte inteligente</> : <><Eraser size={16} /> Recorte por cor</>}</div>
+          <div className="background-remover-heading">{mode === 'smart' ? <><Sparkles size={16} /> Recorte inteligente</> : mode === 'manual' ? <><Eraser size={16} /> Refinamento manual</> : <><Eraser size={16} /> Recorte por cor</>}</div>
           <p className="background-remover-copy">
             {manualEditing
               ? brushAction === 'remove'
@@ -659,7 +710,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
                 : 'Pinte sobre detalhes do objeto que a IA removeu para recuperá-los.'
               : mode === 'smart'
               ? 'A segmentação separa o primeiro plano do fundo por forma e contexto, sem depender de uma cor uniforme.'
-              : picking
+              : mode === 'manual' ? 'Apague e restaure partes da imagem original, sem depender de IA.' : picking
                 ? 'Clique na área do fundo que você quer remover.'
                 : 'Ideal para fundos de cor uniforme. Selecione outra cor caso o fundo tenha tons diferentes.'}
           </p>
@@ -683,13 +734,13 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
             </div>
             {manualEditing && <>
               <label className="background-remover-slider">
-                Tamanho do pincel <strong>{brushSize}px</strong>
+                Tamanho do pincel <strong>{brushSize}px na tela</strong>
                 <RangeInput aria-label="Tamanho do pincel manual" min="2" max="120" value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} />
               </label>
               <label className="background-remover-slider">
                 Dureza do pincel <strong>{hardness}%</strong>
                 <RangeInput aria-label="Dureza do pincel" min="0" max="100" value={hardness} onChange={(event) => setHardness(Number(event.target.value))} />
-                <span>Use uma borda mais suave para retocar cabelos e detalhes delicados.</span>
+                <span>Amplie para retocar detalhes; o círculo mantém o tamanho na tela. Com a imagem focada: [ e ] ajustam o pincel; Ctrl+Z desfaz.</span>
               </label>
               <button type="button" className="text-button background-remover-reset" onClick={resetManualBrush}>
                 <RotateCcw size={14} /> Limpar marcações
@@ -700,7 +751,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
               <button type="button" className="text-button" disabled={!history.redo} onClick={() => restoreBrushState('redo')}><Redo2 size={14} /> Refazer</button>
             </div>
           </div>
-          <label className="background-remover-slider">
+          {mode !== 'manual' && <><label className="background-remover-slider">
             Sensibilidade <strong>{sensitivity}</strong>
             <RangeInput
               aria-label="Sensibilidade do recorte"
@@ -723,7 +774,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
               disabled={mode === 'smart' ? !mask : !manualMask}
             />
             <span>Suaviza cabelos e contornos para reduzir o halo.</span>
-          </label>
+          </label></>}
           <button
             type="button"
             className="text-button background-remover-reset"
@@ -752,7 +803,7 @@ export function BackgroundRemover({ src, onClose, onApply }: Props) {
         </div>
       )}
       <div className="modal-footer">
-        <span className="background-remover-local-note"><Eraser size={14} /> {mode === 'smart' ? processingLocation === 'server' ? 'IA processada no servidor' : 'IA processada neste dispositivo' : 'Recorte por cor processado localmente'}</span>
+        <span className="background-remover-local-note"><Eraser size={14} /> {mode === 'smart' ? processingLocation === 'server' ? 'IA processada no servidor' : 'IA processada neste dispositivo' : mode === 'manual' ? 'Pincel local · sem IA' : 'Recorte por cor processado localmente'}</span>
         <button className="secondary" onClick={onClose}>Cancelar</button>
         <button className="primary" onClick={() => void apply()} disabled={loading || applying || drawing || (mode === 'smart' ? processing : colorProcessing) || !previewReady || !activeMask || Boolean(error)}>
           {applying || (processing && mode === 'smart') ? <LoaderCircle size={16} className="spin" /> : <Eraser size={16} />}

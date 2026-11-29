@@ -1,3 +1,5 @@
+import { PrintGuides } from './PrintGuides';
+import type { PrintGuideSettings } from './PrintGuides';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type {
@@ -36,6 +38,7 @@ interface Props {
   zoom: number;
   onFitZoom: (zoom: number) => void;
   showGrid: boolean;
+  printGuides?: PrintGuideSettings;
   drawingTool: DrawingTool;
   drawColor: string;
   drawWidth: number;
@@ -183,6 +186,7 @@ export function CanvasStage({
   zoom,
   onFitZoom,
   showGrid,
+  printGuides,
   drawingTool,
   drawColor,
   drawWidth,
@@ -1352,7 +1356,7 @@ export function CanvasStage({
           const frame = page.elements.find(item => item.id === id && item.imageFrame && !item.locked && !item.hidden);
           if (preview || !frame || !onFrameImage) return;
           event.preventDefault();
-          const file = Array.from(event.dataTransfer.files).find(file => file.type.startsWith('image/'));
+          const file = Array.from(event.dataTransfer.files).find(file => file.type.startsWith('image/') || /\.jxl$/i.test(file.name));
           if (file) { onSelect([frame.id]); onFrameImage(frame.id, file); return; }
           try {
             const image = JSON.parse(event.dataTransfer.getData('application/x-axis-image'));
@@ -1491,6 +1495,7 @@ export function CanvasStage({
                   pointerEvents="none"
                 />
               )}
+              {doc.printFormat === 'a4' && printGuides && !preview && <PrintGuides width={doc.width} height={doc.height} settings={printGuides} zoom={zoom} />}
               {placement && !preview && <g opacity={0.62} pointerEvents="none">
                 <ElementView e={placementAt(placementPoint ?? { x: doc.width / 2, y: doc.height / 2 })!} />
               </g>}

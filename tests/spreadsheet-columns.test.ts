@@ -1,0 +1,20 @@
+import { expect, it } from 'vitest';
+import { unzipSync,strFromU8 } from 'fflate';
+import { columnOffset,columnWidth,setColumnWidth } from '../src/spreadsheetColumns';
+import { createSpreadsheetDocument,exportSpreadsheetXlsx } from '../src/spreadsheet';
+import { parseDocument } from '../src/model';
+it('keeps independent column widths, cumulative positions and bounds in saved documents and XLSX',()=>{
+ const doc=createSpreadsheetDocument();
+ let sheet=doc.spreadsheet!.sheets[0];
+ sheet=setColumnWidth(sheet,0,224);sheet=setColumnWidth(sheet,2,300);
+ expect(columnOffset(sheet,3)).toBe(648);
+ expect(columnWidth(sheet,1)).toBe(124);
+ expect(setColumnWidth(sheet,1,0).columnWidths!['1']).toBe(48);
+ expect(setColumnWidth(sheet,1,99999).columnWidths!['1']).toBe(1000);
+ doc.spreadsheet!.sheets[0]=sheet;
+ expect(parseDocument(JSON.parse(JSON.stringify(doc))).spreadsheet!.sheets[0].columnWidths).toEqual({'0':224,'2':300});
+ expect(()=>parseDocument({...doc,spreadsheet:{...doc.spreadsheet,sheets:[{...sheet,columnWidths:{'0':-1}}]}})).toThrow();
+ const xml=strFromU8(unzipSync(exportSpreadsheetXlsx(doc.spreadsheet!))['xl/worksheets/sheet1.xml']);
+ expect(xml).toContain('<col min="1" max="1" width="32" customWidth="1"/>');
+ expect(xml).toContain('<col min="2" max="2" width="17.7109375" customWidth="1"/>');
+});

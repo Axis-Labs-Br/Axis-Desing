@@ -1,3 +1,4 @@
+import { columnAtOffset, columnWidth, columnOffset, setColumnWidth, clampColumnWidth, MIN_COLUMN_WIDTH, MAX_COLUMN_WIDTH } from './spreadsheetColumns';
 import { RangeInput } from './RangeInput';
 import { Modal } from './ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -34,11 +35,11 @@ function occupiedWidth(sheet: SpreadsheetTab) {
   let right = 0;
   for (const address of Object.keys(sheet.cells)) {
     const cell = parseAddress(address);
-    if (cell) right = Math.max(right, 48 + (cell.column + 1) * 124);
+    if (cell) right = Math.max(right, 48 + columnOffset(sheet, cell.column + 1));
   }
   for (const merge of sheet.merges ?? []) {
     const range = parseRange(merge);
-    if (range) right = Math.max(right, 48 + (range.end.column + 1) * 124);
+    if (range) right = Math.max(right, 48 + columnOffset(sheet, range.end.column + 1));
   }
   for (const chart of sheet.charts ?? []) right = Math.max(right, (chart.x ?? 160) + (chart.width ?? 480));
   for (const image of sheet.images ?? []) right = Math.max(right, image.x + image.width);
@@ -54,6 +55,8 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [rows, setRows] = useState(60);
+  const resizeColumn = useRef<{id:number; sheetId:string; column:number; startX:number; width:number; zoom:number} | null>(null);
+  const [columnPreview, setColumnPreview] = useState<{sheetId:string; column:number; width:number} | null>(null);
   const [columns, setColumns] = useState(26);
   const [viewport, setViewport] = useState({ top: 0, height: 700 });
   const [saveState, setSaveState] = useState<SaveState>('saved');
@@ -104,6 +107,9 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
   changeCallbackRef.current = onChange;
   const workbook = doc.spreadsheet!;
   const activeSheet = workbook.sheets.find((sheet) => sheet.id === workbook.activeSheetId) ?? workbook.sheets[0];
+  const visualSheet = columnPreview?.sheetId === activeSheet.id ? {...activeSheet, columnWidths: {...activeSheet.columnWidths, [columnPreview.column]: columnPreview.width}} : activeSheet;
+  useEffect(() => { resizeColumn.current = null; setColumnPreview(null); }, [activeSheet.id, zoom]);
+  useEffect(() => { setColumns(value => Math.max(value, ...Object.keys(activeSheet.columnWidths ?? {}).map(index => Number(index) + 1))); }, [activeSheet.id, activeSheet.columnWidths]);
   const mergeRanges = useMemo(() => (activeSheet.merges ?? []).map(parseRange).filter((range): range is NonNullable<typeof range> => !!range), [activeSheet.merges]);
   const mergedAddresses = useMemo(() => {
     const addresses = new Set<string>();
@@ -386,13 +392,13 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
     const z = zoomRef.current;
     const active = selectionEnd ?? selection;
     const top = (34 + active.row * 37) * z;
-    const left = (48 + active.column * 124) * z;
+    const left = (48 + columnOffset(activeSheet, active.column)) * z;
     const inset = (activeSheet.freezeTopRow && selection.row > 0 ? 71 : 34) * z;
     if (top < node.scrollTop + inset) node.scrollTop = Math.max(0, top - inset);
     else if (top + 37 * z > node.scrollTop + node.clientHeight) node.scrollTop = top + 37 * z - node.clientHeight;
     if (left < node.scrollLeft + 48 * z) node.scrollLeft = Math.max(0, left - 48 * z);
-    else if (left + 124 * z > node.scrollLeft + node.clientWidth) node.scrollLeft = left + 124 * z - node.clientWidth;
-  }, [selection, selectionEnd, activeSheet.id, activeSheet.freezeTopRow]);
+    else if (left + columnWidth(activeSheet, active.column) * z > node.scrollLeft + node.clientWidth) node.scrollLeft = left + columnWidth(activeSheet, active.column) * z - node.clientWidth;
+  }, [selection, selectionEnd, activeSheet.id, activeSheet.freezeTopRow, activeSheet.columnWidths]);
 
   const finishExit = async () => {
     let latest = currentDocRef.current;
@@ -478,15 +484,15 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
     if (chartType === 'pie' && data.series[0]?.values.some((value) => value != null && value < 0)) { setChartError('O gráfico de rosca precisa de valores positivos. Use colunas ou linhas para valores negativos.'); return; }
     if (!editingChart && (activeSheet.charts?.length ?? 0) >= 50) { setChartError('Você pode adicionar até 50 gráficos por aba.'); return; }
     const position = parseAddress(chartPosition);
-    if (!position || position.column * 124 + 48 > 100000 || position.row * 37 + 34 > 100000) { setChartError('Informe uma célula válida para posicionar o gráfico, como D1.'); return; }
+    if (!position || columnOffset(activeSheet, position.column) + 48 > 100000 || position.row * 37 + 34 > 100000) { setChartError('Informe uma célula válida para posicionar o gráfico, como D1.'); return; }
     if (Object.keys(chartDraftSheet.cells).length > 50000) { setChartError('Esta aba chegou ao limite de 50.000 células.'); return; }
     const viewport = gridRef.current;
     const chartWidth = Math.max(300, Math.min(520, (viewport?.clientWidth ?? 560) / zoomRef.current - 80));
     const chartHeight = 340;
     const existingChart = activeSheet.charts?.find((item) => item.id === editingChart);
-    const originalPosition = existingChart ? addressOf(Math.max(0, Math.floor(((existingChart.y ?? 85) - 34) / 37)), Math.max(0, Math.floor(((existingChart.x ?? 160) - 48) / 124))) : null;
+    const originalPosition = existingChart ? addressOf(Math.max(0, Math.floor(((existingChart.y ?? 85) - 34) / 37)), columnAtOffset(activeSheet, (existingChart.x ?? 160) - 48)) : null;
     const move = !existingChart || chartPosition.trim().toUpperCase() !== originalPosition;
-    const positionPatch = move ? { x: 48 + position.column * 124, y: 34 + position.row * 37 } : {};
+    const positionPatch = move ? { x: 48 + columnOffset(activeSheet, position.column), y: 34 + position.row * 37 } : {};
     const chart: SpreadsheetChart = {
       width: chartWidth, height: chartHeight,
       ...existingChart,
@@ -519,7 +525,7 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
     setChartValues(chart?.showValues ?? false);
     setChartHeader(chart?.headerRow !== false);
     setChartPosition(chart
-      ? addressOf(Math.max(0, Math.floor(((chart.y ?? 85) - 34) / 37)), Math.max(0, Math.floor(((chart.x ?? 160) - 48) / 124)))
+      ? addressOf(Math.max(0, Math.floor(((chart.y ?? 85) - 34) / 37)), columnAtOffset(activeSheet, (chart.x ?? 160) - 48))
       : selectedAddress);
     if (chart) setChartRange(chart.range);
     else if (selectionEnd) setChartRange(selectedRangeAddress);
@@ -569,7 +575,7 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
     if (editing) commitEdit();
     const targetSheetId = activeSheet.id;
     const targetDocumentId = doc.id;
-    const x = 48 + selection.column * 124, y = 34 + selection.row * 37;
+    const x = 48 + columnOffset(activeSheet, selection.column), y = 34 + selection.row * 37;
     setBusyImage(true);
     try {
       const decoded = await readSpreadsheetImage(file);
@@ -649,7 +655,7 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
   };
 
   const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
-    const image = Array.from(event.clipboardData.files).find((file) => file.type.startsWith('image/'));
+    const image = Array.from(event.clipboardData.files).find((file) => file.type.startsWith('image/') || /\.jxl$/i.test(file.name));
     if (image) { event.preventDefault(); void insertImage(image); return; }
     if (event.target instanceof HTMLInputElement) return;
     const text = event.clipboardData.getData('text/plain');
@@ -725,6 +731,7 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
   };
   const gridStyle = {
     '--sheet-columns': columns,
+    '--sheet-column-tracks': Array.from({length: columns}, (_, column) => `${columnWidth(visualSheet, column) * zoom}px`).join(' '),
     '--sheet-gutter-width': `${48 * zoom}px`,
     '--sheet-cell-width': `${124 * zoom}px`,
     '--sheet-row-height': `${37 * zoom}px`,
@@ -792,7 +799,7 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
         <button className="sheet-tool chart-tool-toggle" onClick={() => chartToolsOpen ? setChartToolsOpen(false) : openChartBuilder()} title="Criar gráfico" aria-haspopup="dialog"><BarChart3 size={17} /><span>Gráfico</span></button>
         <button className={`sheet-tool ${templatesOpen ? 'selected' : ''}`} onClick={() => embedded ? window.dispatchEvent(new Event('axis:open-sheet-templates')) : setTemplatesOpen((value) => !value)} title="Abrir modelos de planilha"><Grid2X2 size={17} /><span>Modelos</span></button>
         <button className="sheet-tool" onClick={() => imageFileRef.current?.click()} title="Inserir imagem na planilha" disabled={busyImage}>{busyImage ? <Loader2 size={17} className="spin" /> : <ImagePlus size={17} />}<span>Imagem</span></button>
-        <input ref={imageFileRef} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => void insertImage(event.target.files?.[0])} />
+        <input ref={imageFileRef} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/jxl,.jxl" onChange={(event) => void insertImage(event.target.files?.[0])} />
         <button className="sheet-tool" onClick={() => fileRef.current?.click()} title="Importar CSV ou Excel" disabled={busyImport}><Upload size={17} /><span>Importar</span></button>
         <button className="sheet-tool" onClick={exportCsv} title="Baixar CSV"><FileSpreadsheet size={17} /><span>CSV</span></button>
         </div>
@@ -819,7 +826,7 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
           setRows((value) => Math.max(value, (range?.end.row ?? address.row) + 1));
           setColumns((value) => Math.max(value, (range?.end.column ?? address.column) + 1));
           event.currentTarget.blur(); gridRef.current?.focus();
-          requestAnimationFrame(() => { if (gridRef.current) { gridRef.current.scrollTop = Math.max(0, address.row * 37 * zoomRef.current - 50); gridRef.current.scrollLeft = Math.max(0, address.column * 124 * zoomRef.current - 50); } });
+          requestAnimationFrame(() => { if (gridRef.current) { gridRef.current.scrollTop = Math.max(0, address.row * 37 * zoomRef.current - 50); gridRef.current.scrollLeft = Math.max(0, columnOffset(activeSheet, address.column) * zoomRef.current - 50); } });
         }} />
         <span className="formula-equals">fx</span>
         <input aria-label="Conteúdo ou fórmula da célula" className="formula-input" value={currentContent} placeholder="Digite um valor ou fórmula, como =SOMA(B2:B8)" onFocus={() => { if (!editing) beginEdit(currentContent, false); }} onChange={(event) => { focusCellEditorRef.current = false; setDraft(event.target.value); setEditing(true); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); commitEdit({ row: selection.row + 1, column: selection.column }); gridRef.current?.focus(); } if (event.key === 'Escape') { setEditing(false); gridRef.current?.focus(); } }} onBlur={() => { if (editing) commitEdit(); }} />
@@ -842,7 +849,45 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
           <div className="sheet-grid" style={gridStyle}>
             <div className="sheet-grid-head">
               <div className="sheet-corner"><Grid2X2 size={13} /></div>
-              {renderedColumns.map((column) => <button key={column} className={`sheet-column-head ${column >= selectedRange.start.column && column <= selectedRange.end.column ? 'active' : ''}`} onClick={() => { commitEdit(); setSelection({ row: 0, column }); setSelectionEnd(null); }}>{columnName(column)}</button>)}
+              {renderedColumns.map((column) => <div key={column} className={`sheet-column-head ${column >= selectedRange.start.column && column <= selectedRange.end.column ? 'active' : ''}`}>
+                <button className="sheet-column-select" onClick={() => { commitEdit(); setSelection({row:0,column}); setSelectionEnd(null); }}>{columnName(column)}</button>
+                <span className="sheet-column-resize" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={`Largura da coluna ${columnName(column)}`} aria-valuemin={MIN_COLUMN_WIDTH} aria-valuemax={MAX_COLUMN_WIDTH} aria-valuenow={columnWidth(visualSheet,column)} aria-valuetext={`${columnWidth(visualSheet,column)} pixels`} title="Arraste para ajustar a largura. Use as setas para ajustes finos."
+                  onClick={event => {event.preventDefault();event.stopPropagation();}}
+                  onPointerDown={event => {
+                    if(event.button !== 0 || resizeColumn.current) return;
+                    event.preventDefault(); event.stopPropagation();
+                    if(editing) commitEdit();
+                    selectionDrag.current=false;
+                    resizeColumn.current={id:event.pointerId,sheetId:activeSheet.id,column,startX:event.clientX,width:columnWidth(activeSheet,column),zoom};
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    event.currentTarget.focus({preventScroll:true});
+                  }}
+                  onPointerMove={event => {
+                    const resize=resizeColumn.current; if(!resize || resize.id!==event.pointerId) return;
+                    event.preventDefault();event.stopPropagation();
+                    setColumnPreview({sheetId:resize.sheetId,column:resize.column,width:clampColumnWidth(resize.width+(event.clientX-resize.startX)/resize.zoom)});
+                  }}
+                  onPointerUp={event => {
+                    const resize=resizeColumn.current; if(!resize || resize.id!==event.pointerId) return;
+                    event.preventDefault();event.stopPropagation();
+                    resizeColumn.current=null;setColumnPreview(null);
+                    if(resize.sheetId===activeSheet.id) {
+                      const width=clampColumnWidth(resize.width+(event.clientX-resize.startX)/resize.zoom);
+                      if(width!==resize.width) updateSheet(sheet => setColumnWidth(sheet,resize.column,width));
+                    }
+                    if(event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                  }}
+                  onPointerCancel={event => {if(resizeColumn.current?.id===event.pointerId){resizeColumn.current=null;setColumnPreview(null);} event.stopPropagation();}}
+                  onLostPointerCapture={() => {resizeColumn.current=null;setColumnPreview(null);}}
+                  onKeyDown={event => {
+                    if(event.key==='Escape'){resizeColumn.current=null;setColumnPreview(null);event.preventDefault();event.stopPropagation();return;}
+                    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+                    event.preventDefault();event.stopPropagation();
+                    const old=columnWidth(activeSheet,column);
+                    const next=event.key==='Home'?MIN_COLUMN_WIDTH:event.key==='End'?MAX_COLUMN_WIDTH:clampColumnWidth(old+(event.key==='ArrowRight'?1:-1)*(event.shiftKey?25:5));
+                    if(next!==old) updateSheet(sheet=>setColumnWidth(sheet,column,next));
+                  }} />
+              </div>)}
             </div>
             {renderedRows.map((row) => <div className={`sheet-grid-row ${row === 0 && activeSheet.freezeTopRow ? 'sheet-frozen-row' : ''}`} key={row} style={row === firstVisibleRow ? { marginTop: (firstVisibleRow - 1) * 37 * zoom } : undefined}>
               <button className={`sheet-row-head ${row >= selectedRange.start.row && row <= selectedRange.end.row ? 'active' : ''}`} onClick={() => { commitEdit(); setSelection({ row, column: 0 }); setSelectionEnd(null); }}>{row + 1}</button>
@@ -850,8 +895,8 @@ export function SpreadsheetEditor({ initial, onSave, onExit, toast, embedded = f
             </div>)}
             <div aria-hidden="true" style={{ height: Math.max(0, rows - lastVisibleRow - 1) * 37 * zoom }} />
             {mergeRanges.map(({ start, end }) => renderCell(start.row, start.column, {
-              position: 'absolute', left: (48 + start.column * 124) * zoom, top: (34 + start.row * 37) * zoom,
-              width: (end.column - start.column + 1) * 124 * zoom, height: (end.row - start.row + 1) * 37 * zoom,
+              position: 'absolute', left: (48 + columnOffset(visualSheet, start.column)) * zoom, top: (34 + start.row * 37) * zoom,
+              width: (columnOffset(visualSheet, end.column + 1) - columnOffset(visualSheet, start.column)) * zoom, height: (end.row - start.row + 1) * 37 * zoom,
             }))}
             {activeSheet.charts?.map(chartFor)}
             {activeSheet.images?.map((image) => <SpreadsheetImageObject key={image.id} image={image} zoom={zoom} selected={selectedImageId === image.id}

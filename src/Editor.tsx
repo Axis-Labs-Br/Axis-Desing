@@ -1,3 +1,8 @@
+import { defaultPrintGuides, PrintGuidesDialog } from './PrintGuides';
+import { PRINT_DPI, A4_RASTER_LIMIT, A4_PDF_LIMIT, a4Scale } from './printQuality';
+import './editorMenu.css';
+import { useHorizontalWheel } from './useHorizontalWheel';
+import { AiTextDialog } from './AiTextDialog';
 import { RangeInput } from './RangeInput';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, SetStateAction } from 'react';
@@ -55,6 +60,8 @@ import {
   Share2,
   Clapperboard,
   Hand,
+  Sparkles,
+  MoreHorizontal,
 } from 'lucide-react';
 import type { DesignDocument, DesignElement, DrawingTool, ElementKind, Template } from './model';
 import { blankPage, clonePage, cloneElements, element, uid } from './model';
@@ -108,6 +115,7 @@ interface Props {
   toast: (message: string) => void;
 }
 export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, onNew, onImport, onShare, accountName, toast }: Props) {
+  const toolbarWheelRef = useHorizontalWheel();
   const uploadLibrary = useUploadLibrary(accountName, toast);
   const { doc, update, checkpoint, undo, redo, canUndo, canRedo, current } = useHistory(initial);
   const board = doc.mode === 'whiteboard';
@@ -128,6 +136,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const activePageId = useRef(page.id);
   activePageId.current = page.id;
   const [selected, setSelectedElements] = useState<string[]>([]);
+  const [aiTextTarget, setAiTextTarget] = useState<{ documentId: string; pageId: string; elementId: string; text: string } | null>(null);
   const [backgroundPageId, setBackgroundPageId] = useState<string | null>(null);
   const backgroundSelected = backgroundPageId === page.id;
   const setSelected = useCallback((ids: SetStateAction<string[]>) => {
@@ -170,6 +179,8 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [drawWidth, setDrawWidth] = useState(5);
   if (panel && panel !== 'tools') lastPanel.current = panel;
   const [zoom, setZoom] = useState(0.4);
+  const [printGuides, setPrintGuides] = useState(() => ({...defaultPrintGuides}));
+  const [printGuidesOpen, setPrintGuidesOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(initial.mode === 'whiteboard');
   const [inspector, setInspector] = useState(false);
   const [curvePanelOpen, setCurvePanelOpen] = useState(false);
@@ -186,6 +197,47 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [exporting, setExporting] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [fileMenu, setFileMenu] = useState(false);
+  const [selectionMenu, setSelectionMenu] = useState<{ top: number; left: number } | null>(null);
+  const fileMenuRef = useRef<HTMLDivElement>(null);
+  const fileMenuTrigger = useRef<HTMLButtonElement>(null);
+  const selectionMenuRef = useRef<HTMLDivElement>(null);
+  const selectionMenuTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!fileMenu && !selectionMenu) return;
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!fileMenuRef.current?.contains(target) && !fileMenuTrigger.current?.contains(target)) setFileMenu(false);
+      if (!selectionMenuRef.current?.contains(target) && !selectionMenuTrigger.current?.contains(target)) setSelectionMenu(null);
+    };
+    const dismiss = (event: KeyboardEvent) => {
+      const activeMenu = selectionMenu ? selectionMenuRef.current : fileMenuRef.current;
+      const trigger = selectionMenu ? selectionMenuTrigger.current : fileMenuTrigger.current;
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        const options = Array.from(activeMenu?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)') ?? []);
+        if (!options.length) return;
+        event.preventDefault(); event.stopPropagation();
+        const index = options.indexOf(document.activeElement as HTMLButtonElement);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : event.key === 'ArrowDown' ? (index + 1) % options.length : (index - 1 + options.length) % options.length;
+        options[next].focus(); return;
+      }
+      if (event.key === 'Tab') { trigger?.focus(); setFileMenu(false); setSelectionMenu(null); return; }
+      if (event.key !== 'Escape') return;
+      event.preventDefault(); event.stopPropagation();
+      if (selectionMenu) selectionMenuTrigger.current?.focus();
+      else fileMenuTrigger.current?.focus();
+      setFileMenu(false); setSelectionMenu(null);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', dismiss, true);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', dismiss, true); };
+  }, [fileMenu, selectionMenu]);
+  useEffect(() => { setSelectionMenu(null); }, [selected.join(','), selectedPageId]);
+  useEffect(() => {
+    const menu = selectionMenu ? selectionMenuRef.current : fileMenu ? fileMenuRef.current : null;
+    menu?.querySelector<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')?.focus();
+  }, [fileMenu, selectionMenu]);
+
+
   const [resize, setResize] = useState(false);
   const [replace, setReplace] = useState<Template | null>(null);
   const [replaceDocumentTemplate, setReplaceDocumentTemplate] = useState<RichDocumentTemplate | null>(null);
@@ -485,13 +537,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   };
   const replaceImageFile = async (file: File, imageId: string | null, successMessage = 'Imagem substituída.') => {
     if (!imageId) return false;
-    if (
-      !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) ||
-      file.size > 15 * 1024 * 1024
-    ) {
-      toast('Escolha uma imagem PNG, JPG, WebP ou GIF de até 15 MB.');
-      return false;
-    }
     try {
       const asset = await prepareImageUpload(file);
       await uploadLibrary.saveUploads([asset]);
@@ -503,13 +548,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   };
   const importPastedImage = async (file: File, imageId = replacePickerOpen ? replaceTargetId : single?.imageFrame && !single.locked ? single.id : null) => {
     const successMessage = imageId ? page.elements.find(item => item.id === imageId)?.imageFrame ? 'Imagem encaixada na moldura.' : 'Imagem substituída.' : 'Imagem adicionada ao design.';
-    if (
-      !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) ||
-      file.size > 15 * 1024 * 1024
-    ) {
-      toast('Escolha uma imagem PNG, JPG, WebP ou GIF de até 15 MB.');
-      return false;
-    }
     if (imageId) {
       const replaced = await replaceImageFile(file, imageId, successMessage);
       if (replaced && replacePickerOpen) closeReplacePicker();
@@ -865,6 +903,20 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
     setReplaceDocumentTemplate(null);
     if (window.innerWidth <= 760) setPanel(null);
   };
+  const exportCurrentProject = () => {
+              if (doc.documentContent) { window.dispatchEvent(new Event('axis:document-export')); return; }
+              if (!doc.spreadsheet) { setExportSelection(null); setExporting(true); return; }
+              try {
+                const blob = new Blob([exportSpreadsheetXlsx(doc.spreadsheet)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const anchor = document.createElement('a');
+                anchor.href = url;
+                anchor.download = `${doc.title.trim().replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) || 'planilha'}.xlsx`;
+                anchor.click();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+              } catch (error) { toast(error instanceof Error ? error.message : 'Não foi possível exportar o Excel.'); }
+
+  };
   return (
     <div className={`editor${canvasEditor ? ' canvas-editor' : ''}${isSlide ? ' slide-editor' : ''}${doc.spreadsheet ? ' spreadsheet-shell' : ''}`} style={mobilePanelHeight === null ? undefined : {
       '--mobile-panel-height': `${mobilePanelHeight}px`,
@@ -884,72 +936,32 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           <div className="editor-header-divider" />
           <div className="file-menu-wrap">
             <button
+              ref={fileMenuTrigger}
               className={`header-text-button ${fileMenu ? 'active' : ''}`}
-              onClick={() => setFileMenu(!fileMenu)}
+              aria-expanded={fileMenu}
+              aria-controls="editor-file-menu"
+              aria-haspopup="menu"
+              title="Criar, salvar e exportar o projeto"
+              onClick={() => { setSelectionMenu(null); setFileMenu(!fileMenu); }}
             >
               Arquivo <ChevronDown size={13} />
             </button>
             {fileMenu && (
-              <div className="dropdown file-menu">
-                <button
-                  onClick={() =>
-                    void persist(current.current)
-                      .then(() => {
-                        setFileMenu(false);
-                        onImport();
-                      })
-                      .catch(() => toast('Salve o projeto atual antes de importar.'))
-                  }
-                >
-                  <Upload size={16} /> Importar documento
-                </button>
-                <button onClick={() => void doNew()}>
-                  <FilePlus2 size={16} />
-                  Criar outro design
-                </button>
-                {!board && !doc.spreadsheet && <button
-                  onClick={() => {
-                    setResize(true);
-                    setFileMenu(false);
-                  }}
-                >
-                  <Maximize size={16} />
-                  Redimensionar
-                </button>}
-                <button
-                  onClick={() =>
-                    void persist(current.current)
-                      .then(() => {
-                        toast('Projeto salvo.');
-                        setFileMenu(false);
-                      })
-                      .catch(() => toast('Erro ao salvar.'))
-                  }
-                >
-                  <Save size={16} />
-                  Salvar agora<span>Ctrl S</span>
-                </button>
-                <button
-                  onClick={() => {
-                    void exportDocument(doc, 'axis', [], 1)
-                      .then(() => toast('Cópia editável exportada.'))
-                      .catch((e) => toast(e.message));
-                    setFileMenu(false);
-                  }}
-                >
-                  <FileDown size={16} />
-                  Salvar cópia .axis
-                </button>
-                <div className="dropdown-line" />
-                <button
-                  onClick={() => {
-                    setHelp(true);
-                    setFileMenu(false);
-                  }}
-                >
-                  <CircleHelp size={16} />
-                  Atalhos de teclado
-                </button>
+              <div ref={fileMenuRef} id="editor-file-menu" className="dropdown file-menu editor-file-menu" role="menu" aria-label="Menu Arquivo">
+                <div className="editor-menu-context"><FileDown size={17}/><div><strong>Seu projeto</strong><small>{doc.title || 'Design sem título'}</small></div></div>
+                <div className="editor-menu-section" role="group" aria-label="Criar e importar">
+                  <span className="editor-menu-heading">PROJETO</span>
+                  <button role="menuitem" onClick={() => void doNew()}><FilePlus2 size={16}/><span className="editor-menu-label">Criar outro design</span></button>
+                  <button role="menuitem" onClick={() => void persist(current.current).then(() => { setFileMenu(false); onImport(); }).catch(() => toast('Salve o projeto atual antes de importar.'))}><Upload size={16}/><span className="editor-menu-label">Importar documento</span></button>
+                  {!board && !doc.spreadsheet && <button role="menuitem" onClick={() => { setResize(true); setFileMenu(false); }}><Maximize size={16}/><span className="editor-menu-label">Redimensionar</span></button>}
+                </div>
+                <div className="editor-menu-section" role="group" aria-label="Salvar e baixar">
+                  <span className="editor-menu-heading">SALVAR E BAIXAR</span>
+                  <button role="menuitem" onClick={() => void persist(current.current).then(() => { toast('Projeto salvo.'); setFileMenu(false); }).catch(() => toast('Erro ao salvar.'))}><Save size={16}/><span className="editor-menu-label">Salvar agora</span><kbd>Ctrl S</kbd></button>
+                  <button role="menuitem" onClick={() => { void exportDocument(doc, 'axis', [], 1).then(() => toast('Cópia editável exportada.')).catch(e => toast(e.message)); setFileMenu(false); }}><FileDown size={16}/><span className="editor-menu-label">Salvar cópia .axis<small>Continue editando em outro dispositivo</small></span></button>
+                  <button role="menuitem" className="editor-menu-export" onClick={() => { setFileMenu(false); exportCurrentProject(); }}><Download size={16}/><span className="editor-menu-label">{doc.documentContent ? 'Exportar documento' : doc.spreadsheet ? 'Baixar planilha Excel' : 'Exportar'}<small>{doc.documentContent ? 'Word ou PDF' : doc.spreadsheet ? 'Arquivo Excel editável' : 'PNG, JPG, PDF e outros formatos'}</small></span></button>
+                </div>
+                <div className="editor-menu-section" role="group" aria-label="Ajuda"><button role="menuitem" onClick={() => { setHelp(true); setFileMenu(false); }}><CircleHelp size={16}/><span className="editor-menu-label">Atalhos de teclado</span><kbd>?</kbd></button></div>
               </div>
             )}
           </div>
@@ -1033,19 +1045,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           <button
             aria-label={doc.documentContent ? 'Exportar documento' : doc.spreadsheet ? 'Baixar planilha Excel' : 'Exportar'}
             className="primary export-button"
-            onClick={() => {
-              if (doc.documentContent) { window.dispatchEvent(new Event('axis:document-export')); return; }
-              if (!doc.spreadsheet) { setExportSelection(null); setExporting(true); return; }
-              try {
-                const blob = new Blob([exportSpreadsheetXlsx(doc.spreadsheet)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-                const url = URL.createObjectURL(blob);
-                const anchor = document.createElement('a');
-                anchor.href = url;
-                anchor.download = `${doc.title.trim().replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) || 'planilha'}.xlsx`;
-                anchor.click();
-                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-              } catch (error) { toast(error instanceof Error ? error.message : 'Não foi possível exportar o Excel.'); }
-            }}
+            onClick={exportCurrentProject}
           >
             <Download size={17} />
             <span>{doc.documentContent ? 'Exportar' : doc.spreadsheet ? 'Baixar Excel' : 'Exportar'}</span>
@@ -1171,7 +1171,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
             onChange={(next) => update(() => next)}
             toast={toast}
           /> : <>
-          <div className="editor-toolbar" role="toolbar" aria-label="Ferramentas da seleção">
+          <div ref={toolbarWheelRef} className="editor-toolbar" role="toolbar" aria-label="Ferramentas da seleção">
             {single?.locked ? (
               <>
                 <Lock size={17} />
@@ -1200,7 +1200,8 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   )}
                 </span>
                 {textSelected && (
-                  <>
+                  <div className="editor-selection-group" role="group" aria-label="Texto e IA">
+                    <button type="button" className="ai-text-trigger" aria-label="IA para o texto selecionado" disabled={!single.text?.trim() || single.text.length > 8000} onClick={() => setAiTextTarget({documentId:doc.id,pageId:page.id,elementId:single.id,text:single.text || ''})}><Sparkles size={15}/> IA</button>
                     <button
                       className="font-picker-trigger"
                       aria-label="Fonte"
@@ -1224,7 +1225,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                         if (!curvePanelOpen && !single.textCurve) setTextCurve(45);
                       }}><Type size={17} /> Curvar texto</button>}
                     <span className="toolbar-divider" />
-                  </>
+                  </div>
                 )}
                 {single.kind !== 'image' && single.kind !== 'video' && (
                   <label className="color-button" title="Cor do elemento">
@@ -1244,7 +1245,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 </label>}
                 {(single.kind === 'vector' || single.kind === 'image') && <GraphicColors key={single.id} element={single} onChange={patch} onError={toast} />}
                 {textSelected && (
-                  <>
+                  <div className="editor-selection-group" role="group" aria-label="Formatação do texto">
                     <IconButton
                       label="Negrito"
                       className={(single.fontWeight ?? 400) >= 600 ? 'active' : ''}
@@ -1280,7 +1281,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                         <Icon size={17} />
                       </IconButton>
                     ))}
-                  </>
+                  </div>
                 )}
                 {single.kind === 'image' && (
                   <>
@@ -1326,22 +1327,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 <IconButton label="Duplicar elemento" onClick={duplicate}>
                   <Copy size={17} />
                 </IconButton>
-                <IconButton
-                  label={single.locked ? 'Desbloquear elemento' : 'Bloquear elemento'}
-                  className={single.locked ? 'active' : ''}
-                  onClick={() =>
-                    changeElements(
-                      page.elements.map((e) =>
-                        e.id === single.id ? { ...e, locked: !e.locked } : e,
-                      ),
-                    )
-                  }
-                >
-                  {single.locked ? <Lock size={17} /> : <Unlock size={17} />}
-                </IconButton>
-                <IconButton label="Excluir elemento" onClick={remove} disabled={single.locked}>
-                  <Trash2 size={17} />
-                </IconButton>
+
               </>
             ) : items.length > 1 ? (
               <>
@@ -1383,8 +1369,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 {backgroundSelected && <span className="toolbar-hint muted">Ctrl+V para colar nesta página</span>}
               </>
             )}
-            {items.some(item => !item.locked && !item.hidden) && <>
-              <span className="toolbar-divider" />
+            {items.some(item => !item.locked && !item.hidden) && <div className="editor-selection-group editor-transform-group" role="group" aria-label="Transformar seleção">
               <span className="toolbar-hint">Inverter</span>
               <IconButton label="Virar horizontalmente" onClick={() => flipSelection('flipX')}
                 aria-pressed={items.filter(item => !item.locked && !item.hidden).every(item => item.flipX)}
@@ -1396,14 +1381,14 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 className={single?.flipY ? 'active' : ''}>
                 <FlipVertical size={18} />
               </IconButton>
-            </>}
+            </div>}
             <div className="toolbar-right">
               <IconButton label="Selecionar fundo da página" className={backgroundSelected ? 'active' : ''}
                 aria-pressed={backgroundSelected} onClick={selectBackground}><Palette size={17} /></IconButton>
               <IconButton label="Colar imagem" onClick={() => void pasteImageFromClipboard()}><ClipboardPaste size={17} /></IconButton>
               {board && <IconButton label="Mover quadro" className={panMode ? 'active' : ''} aria-pressed={panMode}
                 onClick={() => { setPanMode(value => !value); setDrawingTool('select'); setPlacement(null); }}><Hand size={17} /></IconButton>}
-              {selected.length > 0 && <IconButton label="Exportar seleção" onClick={() => { setExportSelection([...selected]); setExporting(true); }}><Download size={17} /></IconButton>}
+
               {items.length > 0 && (
                 <button
                   className={`text-button position-button ${inspector && single && !single.locked ? 'active' : ''}`}
@@ -1416,13 +1401,12 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   <span>Ajustar</span>
                 </button>
               )}
-              <IconButton
-                label="Mostrar grade"
-                className={showGrid ? 'active' : ''}
-                onClick={() => setShowGrid(!showGrid)}
-              >
-                <Grid2X2 size={17} />
-              </IconButton>
+              <button ref={selectionMenuTrigger} type="button" className={`text-button editor-more-trigger ${selectionMenu ? 'active' : ''}`} aria-label="Mais ações da seleção" aria-expanded={!!selectionMenu} aria-controls="editor-selection-menu" aria-haspopup="menu" title="Mais ações da seleção" onClick={event => {
+                if (selectionMenu) { setSelectionMenu(null); return; }
+                const bounds = event.currentTarget.getBoundingClientRect();
+                setFileMenu(false);
+                setSelectionMenu({ top: Math.min(bounds.bottom + 8, window.innerHeight - 330), left: Math.max(12, Math.min(bounds.right - 264, window.innerWidth - 276)) });
+              }}><MoreHorizontal size={18}/><span>Mais</span></button>
             </div>
           </div>
           {curvePanelOpen && single?.kind === 'text' && !single.note && !single.locked && (
@@ -1469,6 +1453,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               zoom={zoom}
               onFitZoom={setZoom}
               showGrid={showGrid}
+              printGuides={printGuides}
               drawingTool={drawingTool}
               drawColor={drawColor}
               drawWidth={drawWidth}
@@ -1521,6 +1506,17 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                     />
                   </label>
                 )}
+                {doc.printFormat === 'a4' && <>
+                  <h4>Medidas na folha A4 (cm)</h4>
+                  <p style={{fontSize: 12, lineHeight: 1.5}}>Folha de 21 × 29,7 cm. As medidas independem do zoom. Para imprimir, exporte em PDF e escolha tamanho real (100%).</p>
+                  <div className="properties-grid">
+                    <NumberField label="X (cm)" value={single.x / doc.width * 21} min={-320} max={320} step={0.01} onChange={n => patch({x: n / 21 * doc.width})}/>
+                    <NumberField label="Y (cm)" value={single.y / doc.height * 29.7} min={-320} max={320} step={0.01} onChange={n => patch({y: n / 29.7 * doc.height})}/>
+                    <NumberField label="Largura (cm)" value={single.width / doc.width * 21} min={0.01} max={320} step={0.01} onChange={n => patch({width: n / 21 * doc.width})}/>
+                    <NumberField label="Altura (cm)" value={single.height / doc.height * 29.7} min={0.01} max={320} step={0.01} onChange={n => patch({height: n / 29.7 * doc.height})}/>
+                  </div>
+                  <p style={{fontSize: 12}}>Em imagens, as medidas correspondem à caixa do elemento; áreas transparentes também contam.</p>
+                </>}
                 <h4>Posição e tamanho</h4>
                 <div className="properties-grid">
                   <NumberField
@@ -1721,8 +1717,9 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 Página {index + 1} de {doc.pages.length}
               </span>
               <span className="footer-dimensions">
-                {board ? 'Quadro · Espaço + arrastar para navegar' : `${doc.width} × ${doc.height} px`}
+                {doc.printFormat === 'a4' ? 'A4 · 21 × 29,7 cm · Impressão' : board ? 'Quadro · Espaço + arrastar para navegar' : `${doc.width} × ${doc.height} px`}
               </span>
+              {doc.printFormat === 'a4' && <button type="button" className="text-button" aria-label="Guias de impressão" onClick={() => setPrintGuidesOpen(true)}><Grid2X2 size={15} /> Guias de impressão</button>}
               <button type="button" className="text-button page-strip-toggle" aria-pressed={showPages}
                 onClick={() => setPagesVisible(!showPages)}>
                 <LayoutTemplate size={15} /> Páginas
@@ -1760,6 +1757,26 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           </>}
         </div>
       </div>
+      {aiTextTarget && <AiTextDialog key={`${aiTextTarget.pageId}:${aiTextTarget.elementId}`} text={aiTextTarget.text} onClose={() => setAiTextTarget(null)} onApply={text => {
+        update(d => {
+          const targetPage=d.pages.find(p=>p.id===aiTextTarget.pageId);
+          const target=targetPage?.elements.find(e=>e.id===aiTextTarget.elementId);
+          if(d.id!==aiTextTarget.documentId || !target || target.kind!=='text' || target.locked || target.text!==aiTextTarget.text)
+            throw new Error('O texto original foi alterado. Feche esta janela e selecione o texto novamente.');
+          return {...d,pages:d.pages.map(p=>p.id===targetPage!.id?{...p,elements:p.elements.map(e=>e.id===target.id?fitTextElement({...e,text,textWidth:undefined}):e)}:p)};
+        });
+        toast('Texto atualizado. Você pode desfazer a alteração.');
+      }}/>}
+      {selectionMenu && <div ref={selectionMenuRef} id="editor-selection-menu" className="dropdown editor-selection-menu" style={{top:Math.max(12, selectionMenu.top),left:selectionMenu.left}} role="menu" aria-label="Mais ações da seleção">
+        {single && <div className="editor-menu-section" role="group" aria-label="Elemento"><span className="editor-menu-heading">ELEMENTO</span>
+          <button role="menuitem" onClick={() => { changeElements(page.elements.map(element => element.id === single.id ? {...element,locked:!element.locked} : element)); setSelectionMenu(null); }}><Lock size={16}/><span className="editor-menu-label">{single.locked ? 'Desbloquear elemento' : 'Bloquear elemento'}</span></button>
+          <button role="menuitem" className="editor-menu-danger" disabled={single.locked} onClick={() => { remove(); setSelectionMenu(null); }}><Trash2 size={16}/><span className="editor-menu-label">Excluir elemento</span><kbd>Del</kbd></button>
+        </div>}
+        <div className="editor-menu-section" role="group" aria-label="Página e exportação"><span className="editor-menu-heading">PÁGINA E EXPORTAÇÃO</span>
+          <button role="menuitemcheckbox" aria-checked={showGrid} onClick={() => { setShowGrid(!showGrid); setSelectionMenu(null); }}><Grid2X2 size={16}/><span className="editor-menu-label">Mostrar grade</span>{showGrid && <CheckCircle2 size={14}/>}</button>
+          {selected.length > 0 && <button role="menuitem" onClick={() => { setExportSelection([...selected]); setExporting(true); setSelectionMenu(null); }}><Download size={16}/><span className="editor-menu-label">Exportar seleção</span></button>}
+        </div>
+      </div>}
       {fontPicker && single && (
         <FontPicker
           value={single.fontFamily ?? 'DM Sans'}
@@ -1823,12 +1840,13 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           toast={toast}
         />
       )}
+      {printGuidesOpen && doc.printFormat === 'a4' && <PrintGuidesDialog settings={printGuides} onChange={setPrintGuides} onClose={() => setPrintGuidesOpen(false)} />}
       {resize && (
         <ResizeDialog
           doc={doc}
           onClose={() => setResize(false)}
-          onCreateCopy={async (width, height, formatName) => {
-            const copy = createAdaptedCopy(doc, width, height, formatName);
+          onCreateCopy={async (width, height, formatName, printFormat) => {
+            const copy = createAdaptedCopy(doc, width, height, formatName, printFormat);
             await onCreateCopy(copy);
             toast(`Cópia adaptada para ${formatName} salva em Meus projetos.`);
           }}
@@ -1838,6 +1856,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               sy = h / doc.height;
             update((d) => ({
               ...d,
+              printFormat: w / h === 2100 / 2970 ? d.printFormat : undefined,
               width: w,
               height: h,
               pages: scale
@@ -2020,15 +2039,20 @@ function ExportDialog({
   onClose: () => void;
   toast: (s: string) => void;
 }) {
-  const [format, setFormat] = useState<ExportFormat>('png');
+  const [format, setFormat] = useState<ExportFormat>(doc.printFormat === 'a4' ? 'pdf' : 'png');
   const [scope, setScope] = useState(initialSelection ? 'selection' : 'content');
   const exportingSelection = scope === 'selection' && format !== 'axis';
   const output = useMemo(() => whiteboardView(doc, exportingSelection ? { pageIndex, ids: selectedIds } : undefined), [doc, exportingSelection, pageIndex, selectedIds]);
   const outputPageIndex = exportingSelection ? 0 : pageIndex;
-  const [scale, setScale] = useState(doc.width * doc.height > 32000000 ? 0.5 : 1);
-  const resolutionLimit = Math.max(Math.sqrt(output.width * output.height / 32000000), output.width / 32767, output.height / 32767);
+  const [scale, setScale] = useState(doc.printFormat === 'a4' ? a4Scale(300, doc.width) : doc.width * doc.height > 32000000 ? 0.5 : 1);
+  const printOutput = output.printFormat === 'a4';
+  const resolutionLimit = Math.max(Math.sqrt(output.width * output.height / (printOutput ? format === 'pdf' ? A4_PDF_LIMIT : A4_RASTER_LIMIT : 32000000)), output.width / 32767, output.height / 32767);
   const safeScale = Math.min(1, 1 / 2 ** Math.max(0, Math.ceil(Math.log2(resolutionLimit))));
   useEffect(() => { if (resolutionLimit * scale > 1) setScale(safeScale); }, [resolutionLimit, scale, safeScale]);
+  useEffect(() => {
+    if (printOutput && !PRINT_DPI.some(dpi => Math.abs(scale - a4Scale(dpi, output.width)) < 0.000001))
+      setScale(a4Scale(300, output.width));
+  }, [printOutput, output.width, scale]);
   const [all, setAll] = useState(false);
   const [transparent, setTransparent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -2084,17 +2108,20 @@ function ExportDialog({
         >
           <option value="png">PNG — imagem em alta qualidade</option>
           <option value="jpg">JPG — arquivo leve para compartilhar</option>
+          <option value="jxl">JPEG XL — imagem em formato .jxl</option>
           <option value="svg">SVG — vetor para edição e ampliação</option>
           <option value="pdf">PDF — documento com múltiplas páginas</option>
           <option value="axis">AXIS — projeto editável com imagens incluídas</option>
         </select>
       </label>
+      {doc.printFormat === 'a4' && format === 'jxl' && <p className="field-hint">JPEG XL mantém a resolução em pixels. Confira o tamanho em centímetros ao imprimir pelo programa que abrir o arquivo; para preservar o tamanho da folha automaticamente, prefira PDF.</p>}
+      {doc.printFormat === 'a4' && format === 'pdf' && !exportingSelection && <p>PDF A4 · 21 × 29,7 cm. Imprima em tamanho real (100%), sem ajustar à página.</p>}
       {format !== 'axis' && (doc.mode === 'whiteboard' || selectedIds.length > 0) && <div className="export-pages">
         <span className="field-label">Área de exportação</span>
         <label><input type="radio" name="export-area" checked={scope === 'content'} onChange={() => setScope('content')} />{doc.mode === 'whiteboard' ? 'Todo o conteúdo do quadro' : 'Página inteira'}</label>
         <label><input type="radio" name="export-area" checked={scope === 'selection'} disabled={!selectedIds.length} onChange={() => setScope('selection')} />Somente a seleção <small>({selectedIds.length} elementos)</small></label>
       </div>}
-      {['png', 'jpg', 'pdf'].includes(format) && (
+      {['png', 'jpg', 'jxl', 'pdf'].includes(format) && (
         <label className="field-label">
           Resolução
           <select
@@ -2103,19 +2130,20 @@ function ExportDialog({
             value={scale}
             onChange={(e) => setScale(Number(e.target.value))}
           >
-            {[...new Set([safeScale, 0.25, 0.5, 1, 2, 3])].sort((a, b) => a - b).map((value) => (
+            {[...new Set(printOutput ? PRINT_DPI.map(dpi => a4Scale(dpi, output.width)) : [safeScale, scale, 0.25, 0.5, 1, 2, 3])].sort((a, b) => a - b).map((value) => (
               <option
                 key={value}
                 value={value}
                 disabled={resolutionLimit * value > 1}
               >
-                {value}× — {Math.round(output.width * value)} × {Math.round(output.height * value)} px
-                {resolutionLimit * value > 1 ? ' (acima do limite)' : ''}
+                {printOutput ? `${Math.round(value * output.width / (210 / 25.4))} dpi${Math.abs(value - a4Scale(300, output.width)) < 0.0001 ? ' · Recomendada' : Math.abs(value - a4Scale(1200, output.width)) < 0.0001 ? ' · Máxima (PDF)' : Math.abs(value - a4Scale(600, output.width)) < 0.0001 ? ' · Alta' : ' · Rascunho'}` : `${value}×`} — {Math.round(output.width * value)} × {Math.round(output.height * value)} px
+                {resolutionLimit * value > 1 ? printOutput && value > a4Scale(600, output.width) ? ' (disponível em PDF)' : ' (acima do limite)' : ''}
               </option>
             ))}
           </select>
         </label>
       )}
+      {printOutput && ['png', 'jpg', 'jxl', 'pdf'].includes(format) && <p className="field-hint">300 dpi é uma boa opção para fotos e impressão. 600 e 1200 dpi geram arquivos maiores e favorecem detalhes finos; não recuperam detalhes de uma foto pequena. 1200 dpi está disponível em PDF. Na impressora, selecione o papel fotográfico compatível e a qualidade Alta ou Melhor.</p>}
       {format !== 'axis' && !exportingSelection && doc.pages.length > 1 && (
         <div className="export-pages">
           <span className="field-label">Páginas</span>
@@ -2129,7 +2157,7 @@ function ExportDialog({
           </label>
         </div>
       )}
-      {(format === 'png' || format === 'svg') && (
+      {(format === 'png' || format === 'jxl' || format === 'svg') && (
         <label className="checkbox-field">
           <input
             type="checkbox"
@@ -2139,7 +2167,7 @@ function ExportDialog({
           Fundo transparente
         </label>
       )}
-      {all && ['png', 'jpg', 'svg'].includes(format) && (
+      {all && ['png', 'jpg', 'jxl', 'svg'].includes(format) && (
         <p className="field-hint">
           Cada página será baixada como um arquivo separado. Seu navegador pode pedir para permitir
           vários downloads.
@@ -2254,7 +2282,7 @@ const resizeFormats = [
   { id: 'post', name: 'Post quadrado', detail: 'Instagram · Feed', width: 1080, height: 1080 },
   { id: 'story', name: 'Story e Reels', detail: 'Instagram · TikTok', width: 1080, height: 1920 },
   { id: 'presentation', name: 'Apresentação', detail: 'Slides · 16:9', width: 1920, height: 1080 },
-  { id: 'document', name: 'Documento A4', detail: 'Impressão · Retrato', width: 2480, height: 3508 },
+  { id: 'document', name: 'Documento A4', detail: 'Impressão · Retrato', width: 2100, height: 2970, printFormat: 'a4' as const },
   { id: 'youtube', name: 'Miniatura de vídeo', detail: 'YouTube · 16:9', width: 1280, height: 720 },
 ];
 
@@ -2267,7 +2295,7 @@ function ResizeDialog({
 }: {
   doc: DesignDocument;
   onClose: () => void;
-  onCreateCopy: (width: number, height: number, formatName: string) => Promise<void>;
+  onCreateCopy: (width: number, height: number, formatName: string, printFormat?: 'a4') => Promise<void>;
   toast: (message: string) => void;
   onResize: (w: number, h: number, scale: boolean) => void;
 }) {
@@ -2281,7 +2309,7 @@ function ResizeDialog({
   const createCopy = async () => {
     setCopyBusy(true);
     try {
-      await onCreateCopy(format.width, format.height, format.name);
+      await onCreateCopy(format.width, format.height, format.name, 'printFormat' in format ? format.printFormat : undefined);
       onClose();
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Não foi possível criar a cópia adaptada.');
