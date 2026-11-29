@@ -131,3 +131,21 @@
 }
 
 .print-image-quality { display:grid; gap:7px; padding:12px; margin:12px 0; background:#eef4ff; border:1px solid #dbe7ff; border-radius:12px; color:#24416c; font-size:12px; line-height:1.5; } .print-image-quality small { color:#526780; }
+
+/* Keep every desktop rail entry reachable without compressing its icon/label. */
+@media (min-width:721px) {
+  .editor .editor-rail { gap:8px; padding:12px 6px; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:#b8c9e5 transparent; }
+  .editor .editor-rail > button { flex:0 0 auto; min-height:64px; gap:6px; padding:8px 4px; }
+  .editor .editor-rail > button small { line-height:1.3; }
+}
+.editor .editor-more-trigger { color:var(--primary); background:#f5f8ff; border-color:#cddcff; border-radius:10px; }
+.editor .editor-more-trigger:hover,
+.editor .editor-more-trigger.active { color:var(--primary-hover); background:var(--primary-soft); border-color:#a7c0ff; }
+.editor .panel-chips[aria-label="Categorias de modelos"] { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#aac2ed #edf3ff; padding:2px 2px 9px; gap:7px; scroll-snap-type:x proximity; }
+.editor .panel-chips[aria-label="Categorias de modelos"] > button { flex:0 0 auto; min-height:36px; scroll-snap-align:start; }
+.editor .panel-chips[aria-label="Categorias de modelos"]::-webkit-scrollbar { height:5px; }
+.editor .panel-chips[aria-label="Categorias de modelos"]::-webkit-scrollbar-track { background:#edf3ff; border-radius:8px; }
+.editor .panel-chips[aria-label="Categorias de modelos"]::-webkit-scrollbar-thumb { background:#aac2ed; border-radius:8px; }
+@media (max-width:720px) {
+  .editor .panel-chips[aria-label="Categorias de modelos"] > button { min-height:44px; }
+}

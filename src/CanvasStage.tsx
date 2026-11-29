@@ -31,6 +31,8 @@ interface Props {
   onCheckpoint: () => void;
   onCopyElements: (ids: string[]) => void;
   onPasteImage?: () => void;
+  onTemplateDrop?: (id: string) => void;
+  onImageDrop?: (source: File | {src:string;name:string}, position: {x:number;y:number}) => void;
   onFrameImage?: (id: string, source: File | { src: string; name: string }) => void;
   onEditFrame?: (id: string) => void;
   onDuplicateElements: (ids: string[]) => void;
@@ -180,6 +182,8 @@ export function CanvasStage({
   onCopyElements,
   onPasteImage,
   onFrameImage,
+  onTemplateDrop,
+  onImageDrop,
   onEditFrame,
   onDuplicateElements,
   onDeleteElements,
@@ -1343,28 +1347,38 @@ export function CanvasStage({
           if (!(event.target as Element).closest('.stage-text-editor')) openContextMenu(event);
         }}
         onDragOver={event => {
-          const id = (event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
-          const frame = page.elements.find(item => item.id === id && item.imageFrame && !item.locked && !item.hidden);
-          if (!preview && frame && onFrameImage && (event.dataTransfer.types.includes('Files') || event.dataTransfer.types.includes('application/x-axis-image'))) {
-            event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDropFrameId(frame.id);
-          } else setDropFrameId(null);
+          if(preview)return;
+          const types=event.dataTransfer.types;
+          const isTemplate=types.includes('application/x-axis-template') && onTemplateDrop;
+          const isImage=(types.includes('Files') || types.includes('application/x-axis-image')) && (onFrameImage || onImageDrop);
+          if(!isTemplate && !isImage){setDropFrameId(null);return;}
+          event.preventDefault();event.dataTransfer.dropEffect='copy';
+          const id=(event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
+          const frame=page.elements.find(item=>item.id===id && item.imageFrame && !item.locked && !item.hidden);
+          setDropFrameId(!isTemplate && frame ? frame.id : null);
         }}
         onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropFrameId(null); }}
         onDrop={event => {
           setDropFrameId(null);
-          const id = (event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
-          const frame = page.elements.find(item => item.id === id && item.imageFrame && !item.locked && !item.hidden);
-          if (preview || !frame || !onFrameImage) return;
-          event.preventDefault();
-          const file = Array.from(event.dataTransfer.files).find(file => file.type.startsWith('image/') || /\.jxl$/i.test(file.name));
-          if (file) { onSelect([frame.id]); onFrameImage(frame.id, file); return; }
+          if(preview)return;
+          const templateId=event.dataTransfer.getData('application/x-axis-template');
+          if(templateId && onTemplateDrop){event.preventDefault();onTemplateDrop(templateId.slice(0,200));return;}
+          const id=(event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
+          const frame=page.elements.find(item=>item.id===id && item.imageFrame && !item.locked && !item.hidden);
+          const receive=(source:File | {src:string;name:string})=>{
+            event.preventDefault();
+            if(frame && onFrameImage){onSelect([frame.id]);onFrameImage(frame.id,source);}
+            else onImageDrop?.(source,point(event));
+          };
+          const file=Array.from(event.dataTransfer.files).find(file=>file.type.startsWith('image/') || /\.jxl$/i.test(file.name));
+          if(file){receive(file);return;}
           try {
-            const image = JSON.parse(event.dataTransfer.getData('application/x-axis-image'));
-            if (typeof image.src === 'string' && typeof image.name === 'string' &&
-              (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(image.src) || /^\/photos\/[a-z-]+\.jpg$/.test(image.src))) {
-              onSelect([frame.id]); onFrameImage(frame.id, image);
-            }
-          } catch { /* Other drag payloads are not image assets. */ }
+            const payload=event.dataTransfer.getData('application/x-axis-image');
+            if(payload.length>36*1024*1024)return;
+            const image=JSON.parse(payload);
+            if(typeof image.src==='string' && typeof image.name==='string' &&
+              (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(image.src) || /^\/photos\/[a-z-]+\.jpg$/.test(image.src)))receive({src:image.src,name:image.name.slice(0,200)});
+          } catch { /* Unrecognized drag payloads do not modify the project. */ }
         }}
       >
         <div

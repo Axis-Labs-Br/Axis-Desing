@@ -76,3 +76,28 @@
  .create-design-modal .modal-heading { padding:18px 20px; }
  .create-design-modal .creation-scroll-body { padding:18px 20px 24px; }
 }
+
+/* Custom dimensions: distinct fields, quick ratios and a clear action row. */
+.create-design-modal .custom-size-form { background:#fff; padding:22px; gap:20px; }
+.create-design-modal .creation-custom-heading strong { font-size:16px; color:#172b4d; }
+.create-design-modal .creation-custom-heading > div { display:grid; gap:5px; }
+.create-design-modal .creation-custom-heading small { font-size:12px; }
+.creation-unit-badge { padding:7px 10px; background:#eef4ff; border-radius:9px; color:#2855a1; font-size:11px; }
+.creation-size-presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.creation-size-presets button { display:grid; gap:4px; min-height:58px; padding:10px; text-align:left; border:1px solid #dfe7f2; border-radius:11px; background:#fff; color:#24416a; font-size:12px; }
+.creation-size-presets button small { font-size:10px; color:#6b7e99; }
+.creation-size-presets button[aria-pressed=true] { border-color:var(--primary); background:var(--primary-soft); color:var(--primary); }
+.create-design-modal .dimension-fields { grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr); gap:14px; }
+.create-design-modal .custom-size-form .text-input { min-height:46px; font-size:14px; background:#f9fbff; }
+.create-design-modal .custom-size-form .field-label { font-size:12px; }
+.creation-custom-footer { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-top:16px; border-top:1px solid #edf1f7; }
+.creation-custom-footer .field-hint { max-width:360px; }
+.creation-custom-footer .primary { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border-radius:12px; white-space:nowrap; }
+@media(max-width:640px) {
+ .create-design-modal .custom-size-form { padding:16px; }
+ .creation-custom-footer { flex-direction:column; align-items:stretch; gap:12px; }
+ .creation-custom-footer .primary { width:100%; }
+ .create-design-modal .custom-size-form .text-input { font-size:16px; }
+ .creation-size-presets button { padding:9px 6px; font-size:11px; }
+ .creation-size-presets button small { font-size:9px; }
+}

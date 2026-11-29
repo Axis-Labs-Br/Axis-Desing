@@ -1395,3 +1395,39 @@ test.describe('continuous touch drawing', () => {
     await client.detach();
   });
 });
+
+test('dragging a model onto the page preserves replacement confirmation and native elements', async ({page}) => {
+  await fixture(page,[element('keep-me',100,100,160,100)]);
+  const preservedId=await page.getByTestId('design-canvas').locator('[data-element-id]').first().getAttribute('data-element-id');
+  await page.getByRole('navigation',{name:'Ferramentas do editor'}).getByRole('button',{name:'Modelos',exact:true}).click();
+  const model=page.locator('.panel-template[title^="Aplicar modelo"]').filter({hasNot:page.locator('small').filter({hasText:'páginas'})}).first();
+  await expect(model).toBeVisible();
+  const canvas=page.getByTestId('design-canvas');
+  await model.dragTo(canvas);
+  const confirmation=page.getByRole('dialog',{name:'Usar este modelo na página?'});
+  await expect(confirmation).toBeVisible();
+  await expect(canvas.locator(`[data-element-id="${preservedId}"]`)).toHaveCount(1);
+  await confirmation.getByRole('button',{name:'Cancelar',exact:true}).click();
+  await expect(canvas.locator(`[data-element-id="${preservedId}"]`)).toHaveCount(1);
+  await model.dragTo(canvas);
+  await confirmation.getByRole('button',{name:'Aplicar modelo',exact:true}).click();
+  await expect(canvas.locator(`[data-element-id="${preservedId}"]`)).toHaveCount(0);
+  await expect.poll(()=>canvas.locator('[data-element-id]').count()).toBeGreaterThan(1);
+  await expect(canvas.locator('[data-kind="text"]').first()).toBeVisible();
+});
+
+test('photos and image files can be dropped onto a plain page without a frame', async ({page}) => {
+  await fixture(page,[]);
+  await page.getByRole('navigation',{name:'Ferramentas do editor'}).getByRole('button',{name:'Fotos',exact:true}).click();
+  const canvas=page.getByTestId('design-canvas');
+  await page.locator('.panel-photo-grid > button').first().dragTo(canvas);
+  await expect(canvas.locator('[data-kind="image"]')).toHaveCount(1);
+  await canvas.evaluate(async node=>{
+    const bytes=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),c=>c.charCodeAt(0));
+    const transfer=new DataTransfer();transfer.items.add(new File([bytes],'drop.png',{type:'image/png'}));
+    const rect=node.getBoundingClientRect();
+    node.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:transfer,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2}));
+    node.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:transfer,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2}));
+  });
+  await expect(canvas.locator('[data-kind="image"]')).toHaveCount(2);
+});

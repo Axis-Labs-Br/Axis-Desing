@@ -14,6 +14,7 @@ test('creation studio distinguishes A4 centimetres from valid custom pixel sizes
  await width.fill('640.5');await expect(create).toBeDisabled();
  await width.fill('640');await height.fill('480');await expect(create).toBeEnabled();
  await expect(modal.locator('#custom-dimensions-hint')).toContainText('640 × 480 px');
+ await create.scrollIntoViewIfNeeded();
  await page.screenshot({path:'.tools/creation-studio-desktop.png',fullPage:true});
  await create.click();
  await expect(page.getByTestId('design-canvas')).toHaveAttribute('viewBox','0 0 640 480');

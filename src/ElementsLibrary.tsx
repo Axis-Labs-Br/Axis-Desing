@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, Star, ChevronDown, LoaderCircle, Shapes, Palette } from 'lucide-react';
 import { element, palettes } from './model';
 import type { DesignElement, ElementKind } from './model';
@@ -158,6 +159,36 @@ function loadCatalog() {
       catalogPromise = null;
       throw error;
     }));
+}
+function ElementCategoryPicker({value, options, onChange}: {value:string; options:string[]; onChange:(value:string)=>void}) {
+  const id=useId(), trigger=useRef<HTMLButtonElement>(null), list=useRef<HTMLDivElement>(null);
+  const [position,setPosition]=useState<{top:number;left:number;width:number;height:number}|null>(null);
+  const [active,setActive]=useState(0);
+  const close=(restore=false)=>{setPosition(null);if(restore)trigger.current?.focus();};
+  const open=()=>{
+    const rect=trigger.current?.getBoundingClientRect();if(!rect)return;
+    const edge=12,gap=6,below=window.innerHeight-rect.bottom-edge-gap,above=rect.top-edge-gap;
+    const height=Math.min(280,Math.max(80,below>=160?below:above));
+    setActive(Math.max(0,options.indexOf(value)));
+    setPosition({top:below>=160?rect.bottom+gap:Math.max(edge,rect.top-gap-height),left:Math.max(edge,Math.min(rect.left,window.innerWidth-rect.width-edge)),width:Math.min(rect.width,window.innerWidth-2*edge),height});
+  };
+  useEffect(()=>{
+    if(!position)return;
+    const outside=(e:PointerEvent)=>{if(!trigger.current?.contains(e.target as Node)&&!list.current?.contains(e.target as Node))setPosition(null);};
+    const resize=()=>setPosition(null);
+    const scroll=(e:Event)=>{if(!list.current?.contains(e.target as Node))setPosition(null);};
+    document.addEventListener('pointerdown',outside);window.addEventListener('resize',resize);window.addEventListener('scroll',scroll,true);
+    return()=>{document.removeEventListener('pointerdown',outside);window.removeEventListener('resize',resize);window.removeEventListener('scroll',scroll,true);};
+  },[position]);
+  useEffect(()=>{if(position)list.current?.querySelector<HTMLElement>('[data-active="true"]')?.scrollIntoView({block:'nearest'});},[position,active]);
+  return <div className="element-category-select"><button ref={trigger} type="button" className="element-category-trigger" role="combobox" aria-label="Categoria de elementos" aria-expanded={!!position} aria-controls={id} aria-haspopup="listbox" aria-activedescendant={position?`${id}-${active}`:undefined} onClick={()=>position?close():open()} onKeyDown={e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!position)open();else setActive(i=>(i+(e.key==='ArrowDown'?1:-1)+options.length)%options.length);}
+    else if(e.key==='Home'&&position){e.preventDefault();setActive(0);}
+    else if(e.key==='End'&&position){e.preventDefault();setActive(options.length-1);}
+    else if(e.key==='Escape'&&position){e.preventDefault();e.stopPropagation();close(true);}
+    else if((e.key==='Enter'||e.key===' ')&&position){e.preventDefault();onChange(options[active]);close(true);}
+    else if(e.key==='Tab')close();
+  }}><span>{value}</span><ChevronDown size={16}/></button>{position&&createPortal(<div ref={list} id={id} role="listbox" aria-label="Categorias de elementos" className="element-category-options" style={{position:'fixed',top:position.top,left:position.left,width:position.width,maxHeight:position.height}}>{options.map((item,i)=><div key={item} id={`${id}-${i}`} role="option" aria-selected={item===value} data-active={i===active} onMouseEnter={()=>setActive(i)} onPointerDown={e=>{if(e.pointerType==='mouse')e.preventDefault();}} onClick={()=>{onChange(item);close(true);}}>{item}<span aria-hidden="true">{item===value?'✓':''}</span></div>)}</div>,document.body)}</div>;
 }
 export function ElementsLibrary({
   width,
@@ -334,18 +365,7 @@ export function ElementsLibrary({
         )}
       </div>
       {(tab === 'Todos' || tab === 'Ícones' || tab === 'Apresentação') && (
-        <label className="element-category-select">
-          <select
-            aria-label="Categoria de elementos"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option>Todas as categorias</option>
-            {categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
+        <ElementCategoryPicker value={category} options={['Todas as categorias', ...categories]} onChange={setCategory} />
       )}
       {tab === 'Molduras' && <FrameLibrary width={width} height={height} query={query}
         compact={false} onAdd={onAdd} onBrowse={() => { setTab('Molduras'); setCategory('Todas as categorias'); }} />}

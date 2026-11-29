@@ -38,6 +38,13 @@ import { prepareImageUpload } from './uploadLibrary';
 import type { ImageUpload } from './uploadLibrary';
 import { VideoPanel } from './VideoPanel';
 
+// Only templates actively dragged from this editor can be resolved on the canvas.
+let draggedTemplate: { id: string; template: Template; openSeparately: boolean } | null = null;
+export function takeDraggedTemplate(id: string) {
+  if (!draggedTemplate || draggedTemplate.id !== id) return null;
+  const result = draggedTemplate; draggedTemplate = null; return result;
+}
+
 export type PanelId = 'design' | 'elements' | 'text' | 'forms' | 'tools' | 'uploads' | 'videos' | 'photos' | 'brand' | 'layers';
 interface Props {
   panel: PanelId;
@@ -397,6 +404,13 @@ export function EditorPanel({
                   <button
                     key={t.id}
                     className="panel-template"
+                    draggable
+                    onDragStart={event => {
+                      draggedTemplate = {id:t.id,template:doc.mode === 'whiteboard' || openSeparately ? t : scaleTemplate(t,doc.width,doc.height),openSeparately};
+                      event.dataTransfer.effectAllowed='copy';
+                      event.dataTransfer.setData('application/x-axis-template',t.id);
+                    }}
+                    onDragEnd={() => { draggedTemplate=null; }}
                     onClick={() => openSeparately ? onOpenTemplate(t) : onApplyTemplate(doc.mode === 'whiteboard' ? t : scaleTemplate(t, doc.width, doc.height))}
                     title={openSeparately ? `Criar apresentação com ${t.title}` : `Aplicar modelo ${t.title}`}
                   >

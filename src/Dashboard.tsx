@@ -1,5 +1,6 @@
 import './dashboard-showcase.css';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useHorizontalWheel } from './useHorizontalWheel';
 import {
   Search,
   Plus,
@@ -10,6 +11,9 @@ import {
   Trash2,
   ArrowUpRight,
   SlidersHorizontal,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   MoreHorizontal,
   Copy,
   Pencil,
@@ -101,6 +105,16 @@ export function Dashboard({
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Todos');
   const [sort, setSort] = useState('recent');
+  const categoryArea = useRef<HTMLDivElement | null>(null);
+  const categoryWheel = useHorizontalWheel<HTMLDivElement>();
+  const categoryAreaRef = useCallback((node: HTMLDivElement | null) => {
+    categoryArea.current = node;
+    categoryWheel(node);
+  }, [categoryWheel]);
+  const scrollCategories = (direction: number) => {
+    const area = categoryArea.current;
+    if (area) area.scrollBy({ left: direction * Math.max(180, area.clientWidth * .65), behavior: 'auto' });
+  };
   const [menu, setMenu] = useState<string | null>(null);
   const menuAnchor = useRef<DOMRect | null>(null);
   useEffect(() => {
@@ -477,6 +491,7 @@ export function Dashboard({
                     <option value="old">Mais antigos</option>
                     <option value="name">Nome A–Z</option>
                   </select>
+                  <ChevronDown size={13} className="sort-chevron" aria-hidden="true"/>
                 </label>
               </div>
             )}
@@ -485,16 +500,20 @@ export function Dashboard({
           {section === 'templates' || (section === 'home' && category === 'Modelos') ? (
             <>
               {section === 'templates' && (
-                <div className="category-chips">
+                <div className="category-filter-rail">
+                <div className="category-chips" ref={categoryAreaRef} role="group" aria-label="Categorias de modelos">
                   {templateCategories.map((c) => (
                     <button
                       className={category === c ? 'active' : ''}
+                      aria-pressed={category === c}
                       key={c}
                       onClick={() => setCategory(c)}
                     >
                       {c}
                     </button>
                   ))}
+                </div>
+                <div className="category-scroll-actions"><button type="button" aria-label="Categorias anteriores" title="Categorias anteriores" onClick={()=>scrollCategories(-1)}><ChevronLeft size={15}/></button><button type="button" aria-label="Próximas categorias" title="Próximas categorias" onClick={()=>scrollCategories(1)}><ChevronRight size={15}/></button></div>
                 </div>
               )}
               {templateList.length > 0 && <>

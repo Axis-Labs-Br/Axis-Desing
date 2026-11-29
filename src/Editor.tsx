@@ -78,7 +78,7 @@ import { CanvasStage } from './CanvasStage';
 import { PageStrip } from './PageStrip';
 import { reorderPages } from './pageOrder';
 import type { PagePlacement } from './pageOrder';
-import { EditorPanel } from './EditorPanels';
+import { EditorPanel, takeDraggedTemplate } from './EditorPanels';
 import { SpreadsheetTemplates } from './SpreadsheetTemplates';
 import type { PanelId } from './EditorPanels';
 import { IconButton, Logo, Modal } from './ui';
@@ -548,7 +548,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
       return false;
     }
   };
-  const importPastedImage = async (file: File, imageId = replacePickerOpen ? replaceTargetId : single?.imageFrame && !single.locked ? single.id : null) => {
+  const importPastedImage = async (file: File, imageId = replacePickerOpen ? replaceTargetId : single?.imageFrame && !single.locked ? single.id : null, dropPoint?: {x:number;y:number}) => {
     const successMessage = imageId ? page.elements.find(item => item.id === imageId)?.imageFrame ? 'Imagem encaixada na moldura.' : 'Imagem substituída.' : 'Imagem adicionada ao design.';
     if (imageId) {
       const replaced = await replaceImageFile(file, imageId, successMessage);
@@ -574,10 +574,10 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           name: file.name || `Imagem colada.${extension}`,
           width,
           height,
-          x: (doc.width - width) / 2,
-          y: (doc.height - height) / 2,
+          x: dropPoint ? board ? dropPoint.x-width/2 : Math.max(0,Math.min(doc.width-width,dropPoint.x-width/2)) : (doc.width-width)/2,
+          y: dropPoint ? board ? dropPoint.y-height/2 : Math.max(0,Math.min(doc.height-height,dropPoint.y-height/2)) : (doc.height-height)/2,
         }),
-      ]);
+      ], !!dropPoint);
       toast(successMessage);
       return true;
     } catch (error) {
@@ -1442,6 +1442,28 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               onCheckpoint={checkpoint}
               onCopyElements={copyElements}
               onPasteImage={() => void pasteImageFromClipboard()}
+              onTemplateDrop={id => {
+                const dropped=takeDraggedTemplate(id);
+                if(!dropped)return;
+                if(dropped.openSeparately){void persist(current.current).then(()=>onOpenTemplate(dropped.template)).catch(()=>toast('Não foi possível salvar o projeto atual.'));return;}
+                const t=dropped.template;
+                if(!board && page.elements.length && (t.pages?.length ?? 1)<=1)setReplace(t);
+                else applyTemplate(t);
+              }}
+              onImageDrop={(source,position) => {
+                if(source instanceof File){void importPastedImage(source,null,position);return;}
+                const image=new window.Image();
+                image.onload=()=>{
+                  const scale=Math.min(doc.width*.72/image.naturalWidth,doc.height*.72/image.naturalHeight,1);
+                  const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+                  if(!width || !height)return;
+                  addMany([element('image',{src:source.src,name:source.name,width,height,
+                    x:board?position.x-width/2:Math.max(0,Math.min(doc.width-width,position.x-width/2)),
+                    y:board?position.y-height/2:Math.max(0,Math.min(doc.height-height,position.y-height/2)),
+                  })],true);
+                };
+                image.onerror=()=>toast('Não foi possível abrir a imagem arrastada.');image.src=source.src;
+              }}
               onFrameImage={(id, source) => {
                 if (source instanceof File) void importPastedImage(source, id);
                 else void replaceImageSource(source.src, source.name, id, 'Imagem encaixada na moldura.');

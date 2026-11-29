@@ -9,7 +9,7 @@ const executablePath =
 export default defineConfig({
   globalSetup: './tests/globalSetup.ts',
   testDir: './tests',
-  testMatch: ['print-image-quality.spec.ts', 'creation-studio.spec.ts', 'premium-workspace.spec.ts', 'home-image-import.spec.ts', 'personal-fonts.spec.ts', 'dashboard-showcase.spec.ts', 'embedded-image-quality.spec.ts', 'export-selection-print.spec.ts', 'jpeg-xl.spec.ts', 'jpeg-xl-import.spec.ts', 'raster-print-export.spec.ts', 'upload-resolution.spec.ts', 'background-tools.spec.ts', 'spreadsheet-resize.spec.ts', 'editor-controls.spec.ts', 'ai-text.spec.ts', 'editor.spec.ts', 'canvas.spec.ts', 'libraries.spec.ts', 'accounts.spec.ts', 'videos.spec.ts', 'whiteboard.spec.ts', 'document-editor.spec.ts', 'projects.spec.ts'],
+  testMatch: ['reviewed-controls.spec.ts', 'print-image-quality.spec.ts', 'creation-studio.spec.ts', 'premium-workspace.spec.ts', 'home-image-import.spec.ts', 'personal-fonts.spec.ts', 'dashboard-showcase.spec.ts', 'embedded-image-quality.spec.ts', 'export-selection-print.spec.ts', 'jpeg-xl.spec.ts', 'jpeg-xl-import.spec.ts', 'raster-print-export.spec.ts', 'upload-resolution.spec.ts', 'background-tools.spec.ts', 'spreadsheet-resize.spec.ts', 'editor-controls.spec.ts', 'ai-text.spec.ts', 'editor.spec.ts', 'canvas.spec.ts', 'libraries.spec.ts', 'accounts.spec.ts', 'videos.spec.ts', 'whiteboard.spec.ts', 'document-editor.spec.ts', 'projects.spec.ts'],
   fullyParallel: false,
   workers: 1,
   timeout: 45_000,

@@ -537,7 +537,8 @@ function WorkspaceApp() {
                   );
               }}
             >
-              <div className="creation-custom-heading"><strong>Suas próprias dimensões</strong><small>Design digital · pixels</small></div>
+              <div className="creation-custom-heading"><div><strong>Tamanho personalizado</strong><small>Defina as dimensões da sua próxima criação.</small></div><span className="creation-unit-badge">Unidade · px</span></div>
+              <div className="creation-size-presets" role="group" aria-label="Proporções rápidas">{[{label:'Quadrado',w:1080,h:1080},{label:'Vertical',w:1080,h:1920},{label:'Horizontal',w:1920,h:1080}].map(size=><button key={size.label} type="button" aria-pressed={Number(width)===size.w&&Number(height)===size.h} onClick={()=>{setWidth(String(size.w));setHeight(String(size.h));}}>{size.label}<small>{size.w} × {size.h}</small></button>)}</div>
               <label className="field-label">
                 Nome do design
                 <input
@@ -584,11 +585,12 @@ function WorkspaceApp() {
                     onChange={(e) => setHeight(e.target.value)}
                   />
                 </label>
-                <button className="primary" disabled={!validDimensions}>
-                  Criar design <ArrowUpRight size={16} />
-                </button>
+
               </div>
+              <div className="creation-custom-footer">
               <small id="custom-dimensions-hint" className={`field-hint ${!validDimensions ? 'creation-dimension-error' : ''}`} aria-live="polite">{validDimensions ? `${Number(width).toLocaleString('pt-BR')} × ${Number(height).toLocaleString('pt-BR')} px · Use o formato A4 para medidas de impressão em centímetros.` : 'Use números inteiros entre 100 e 8.000 px em cada dimensão.'}</small>
+              <button className="primary" disabled={!validDimensions}>Criar design <ArrowUpRight size={16} /></button>
+              </div>
             </form>
           )}
           <div className="create-import">
