@@ -65,4 +65,14 @@
 @media(prefers-reduced-motion:reduce) { .create-design-modal .create-formats > button { transition:none; } }
 
 /* Keep the title and close action available while browsing formats on small screens. */
-.create-design-modal .modal-heading { position: sticky; top: 0; z-index: 4; background: #fff; }
+/* Header stays outside the scrolling content rather than covering format cards. */
+.modal.create-design-modal { display:flex; flex-direction:column; overflow:hidden; padding:0; }
+.create-design-modal .modal-heading { position:static; flex:0 0 auto; margin:0; padding:24px 30px; background:#fff; }
+.create-design-modal .modal-heading > .icon-button { flex-shrink:0; }
+.create-design-modal .creation-scroll-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:24px 30px 30px; scrollbar-width:none; }
+.create-design-modal .creation-scroll-body::-webkit-scrollbar { display:none; }
+@media(max-width:640px) {
+ .modal.create-design-modal { padding:0; }
+ .create-design-modal .modal-heading { padding:18px 20px; }
+ .create-design-modal .creation-scroll-body { padding:18px 20px 24px; }
+}

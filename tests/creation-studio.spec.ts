@@ -30,3 +30,17 @@ test('creation studio fits a mobile viewport with custom dimensions expanded',as
  expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(390);
  expect(await modal.evaluate(node=>node.scrollWidth-node.clientWidth)).toBeLessThanOrEqual(1);
 });
+for(const width of [390,1440]) test(`creation header stays separate from scrolling cards at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:800});await page.goto('/');
+ await page.getByRole('button',{name:'Começar um novo design',exact:true}).click();
+ const modal=page.getByRole('dialog',{name:'Criar design',exact:true});
+ const heading=modal.locator('.modal-heading'),body=modal.locator('.creation-scroll-body');
+ const before=(await heading.boundingBox())!;
+ await body.evaluate(node=>{node.scrollTop=400});
+ expect(await body.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
+ const after=(await heading.boundingBox())!,content=(await body.boundingBox())!;
+ expect(after.y).toBeCloseTo(before.y,1);
+ expect(content.y).toBeGreaterThanOrEqual(after.y+after.height-1);
+ await expect(modal.getByRole('button',{name:'Fechar janela',exact:true})).toBeInViewport();
+ await page.screenshot({path:`.tools/creation-header-fixed-${width}.png`});
+});

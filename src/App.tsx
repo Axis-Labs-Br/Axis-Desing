@@ -465,6 +465,7 @@ function WorkspaceApp() {
             setCustom(false);
           }}
         >
+          <div className="creation-scroll-body">
           <div className="creation-section-heading"><div><span>COMECE PELO FORMATO</span><h3>O que vamos criar?</h3></div><small>{formats.length + 2} formatos</small></div>
           <div className="create-formats">
             {formats.map((f) => {
@@ -622,6 +623,7 @@ function WorkspaceApp() {
                 }}
               />
             </label>
+          </div>
           </div>
         </Modal>
       )}
