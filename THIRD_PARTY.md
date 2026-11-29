@@ -57,14 +57,13 @@ Os modelos em `src/templates.ts`, a identidade Axis Design e a implementação d
 - `public/photos/archive-book-of-hours.jpg` — [Book of Hours, Gilles Hardouyn, 1518–21](https://www.metmuseum.org/art/collection/search/468941). The Metropolitan Museum of Art, Open Access, domínio público.
 - `public/photos/archive-cuneiform.jpg` — [Cuneiform tablet: school exercise tablet](https://www.metmuseum.org/art/collection/search/321985). The Metropolitan Museum of Art, Open Access, domínio público.
 
-## Criação com IA e MCP
+## Assistência de texto e MCP
 
 A integração usa `@modelcontextprotocol/sdk` e `zod`, sob licença MIT. Metadados e avisos das dependências estão em `public/licenses/dependencies.json` e `public/licenses/packages/`. O Ollama e os pesos do Gemma são instalados separadamente na máquina do servidor; não são distribuídos neste repositório.
 
 
-## Reconstrução de imagem e segmentação opcional
 
-O recorte local de objetos usa opcionalmente [SAM 2.1 Hiera Tiny da Meta](https://huggingface.co/facebook/sam2.1-hiera-tiny), publicado sob Apache 2.0. Os pesos safetensors da revisão `de431c4043854a71d8101e17995dfe596bf101a5` são baixados somente pelo setup explícito e não são incluídos no repositório. A inferência usa PyTorch e Transformers no ambiente Python do servidor. O processamento de recortes do MCP usa [sharp](https://sharp.pixelplumbing.com/), com avisos disponíveis em `public/licenses/`.
+
 
 ## Biblioteca de fotografias Commons
 

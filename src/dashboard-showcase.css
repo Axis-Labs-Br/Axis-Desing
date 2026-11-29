@@ -44,28 +44,6 @@
 .dashboard.dashboard-showcase .nav-item.active { color: #1254f3; background: #e7eeff; font-weight: 700; }
 .dashboard.dashboard-showcase .sidebar-divider { display: none; }
 .dashboard.dashboard-showcase .sidebar-bottom { margin-top: auto; padding-top: 36px; }
-.dashboard.dashboard-showcase .sidebar-studio-card {
-  margin-bottom: 16px;
-  padding: 18px 16px;
-  border: 1px solid #e9edf6;
-  border-radius: 16px;
-  background: linear-gradient(135deg,#f1f5ff,#f8f7fc);
-}
-.dashboard.dashboard-showcase .sidebar-studio-card > svg { color: #3b67ed; margin-bottom: 9px; }
-.dashboard.dashboard-showcase .sidebar-studio-card strong { display: block; color: #16223d; font-size: 13px; line-height: 1.4; }
-.dashboard.dashboard-showcase .sidebar-studio-card p { color: #6c7690; font-size: 11px; line-height: 1.6; margin: 7px 0 13px; }
-.dashboard.dashboard-showcase .sidebar-studio-card button {
-  min-height: 34px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 9px;
-  padding: 8px 12px;
-  background: #122243;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 650;
-}
 .dashboard.dashboard-showcase .help-link { min-height: 36px; height: 36px; padding-inline: 9px; font-size: 11px; }
 .dashboard.dashboard-showcase .profile { padding: 14px 3px 0; margin-top: 10px; border-top: 1px solid #e9edf6; }
 .dashboard.dashboard-showcase .profile .avatar { width: 35px; height: 35px; color: #243352; background: #e8ecf5; }
@@ -159,7 +137,7 @@
 .dashboard.dashboard-showcase .hero-palette > i:nth-child(3) { background: #c5cee9; }
 .dashboard.dashboard-showcase .hero-palette > i:nth-child(4) { background: #3c4a6d; }
 .dashboard.dashboard-showcase .hero-cursor { position: absolute; right: 12%; bottom: 54px; width: 39px; height: 39px; color: #172642; fill: #172642; stroke: #fff; stroke-width: 1.6; filter: drop-shadow(0 2px 3px #12316742); transform: rotate(-9deg); }
-.dashboard.dashboard-showcase .workspace-quick-actions { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 14px; margin-bottom: 13px; }
+.dashboard.dashboard-showcase .workspace-quick-actions { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; margin-bottom: 13px; }
 .dashboard.dashboard-showcase .quick-action { position: relative; min-width: 0; min-height: 110px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 15px 15px 18px; text-align: left; border: 1px solid #e1e7f4; border-radius: 15px; background: linear-gradient(135deg,#fff,#f4f6fd); color: #1d2942; transition: border-color .16s,box-shadow .16s,transform .16s; }
 .dashboard.dashboard-showcase .quick-action:hover { transform: translateY(-2px); border-color: #adc1fa; box-shadow: 0 7px 16px #234a9410; }
 .dashboard.dashboard-showcase .quick-action-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: #e4edff; color: #155cf0; }
@@ -331,10 +309,9 @@
  .dashboard.dashboard-showcase .sidebar nav{position:absolute;inset:5px 7px max(5px,env(safe-area-inset-bottom));height:auto;margin:0;align-items:center;}
 }
 
-.modal.create-design-modal,.modal.ai-design-dialog{border-radius:24px;scrollbar-width:none;}
-.modal.create-design-modal::-webkit-scrollbar,.modal.ai-design-dialog::-webkit-scrollbar{display:none;}
+.modal.create-design-modal{border-radius:24px;scrollbar-width:none;}
+.modal.create-design-modal::-webkit-scrollbar{display:none;}
 .modal.create-design-modal .create-formats button{border-radius:16px;}
-.modal.ai-design-dialog .ai-prompt-box{border-radius:20px;}
 
 /* Project actions stay inside the viewport and flip above the trigger when needed. */
 .dashboard.dashboard-showcase .project-menu {

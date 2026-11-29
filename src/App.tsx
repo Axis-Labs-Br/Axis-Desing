@@ -16,7 +16,6 @@ import type { ImportResult } from './import/documents';
 import { createSpreadsheetDocument } from './spreadsheet';
 import { createRichDocument } from './documentTemplates';
 import type { RichDocumentTemplate } from './documentTemplates';
-const AiDesignDialog = lazy(() => import('./AiDesignDialog').then(module => ({ default: module.AiDesignDialog })));
 const loadEditor = () => import('./Editor');
 const Editor = lazy(() => loadEditor().then((module) => ({ default: module.Editor })));
 const Dashboard = lazy(() => import('./Dashboard').then((module) => ({ default: module.Dashboard })));
@@ -59,7 +58,6 @@ function WorkspaceApp() {
   const [fatal, setFatal] = useState('');
   const [shareTarget, setShareTarget] = useState<DesignDocument | null>(null);
   const [create, setCreate] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
   const [message, setMessage] = useState('');
@@ -286,7 +284,6 @@ function WorkspaceApp() {
       setProjects([]);
       setActive(null);
       setShareTarget(null);
-      setAiOpen(false);
       setLoading(false);
     } catch {
       toast('Não foi possível sair agora. Tente novamente.');
@@ -415,7 +412,6 @@ function WorkspaceApp() {
           }}
           user={user}
           onOpen={(project) => void openProject(project)}
-          onAiCreate={() => setAiOpen(true)}
           onCreate={() => setCreate(true)}
           onFormat={(w, h, t, mode, printFormat) => void openNew(createDocument(t, w, h, undefined, mode, printFormat))}
           onTemplate={fromTemplate}
@@ -444,13 +440,6 @@ function WorkspaceApp() {
           toast={toast}
         /></Suspense>
       )}
-      {aiOpen && user && <Suspense fallback={<LoadingScreen label="Abrindo criação com IA" />}><AiDesignDialog key={user.id} onClose={() => setAiOpen(false)} onOpen={async doc => {
-        const ownerId = user.id;
-        const { document: saved } = await saveDesign({ ...doc, visibility: 'private' });
-        if (userIdRef.current !== ownerId) throw new Error('Conta alterada.');
-        setProjects(previous => [...previous.filter(item => item.id !== saved.id), saved]);
-        setActive(saved);
-      }} /></Suspense>}
       {shareTarget && (
         <ShareDialog
           document={shareTarget}
@@ -475,7 +464,6 @@ function WorkspaceApp() {
             setCustom(false);
           }}
         >
-          <button className="primary" style={{ marginBottom: 20, padding: '14px 20px', borderRadius: 12 }} onClick={() => { setCreate(false); setAiOpen(true); }}>Criar com IA</button>
           <div className="create-formats">
             {formats.map((f) => {
               const Icon = formatIcons[f.icon];

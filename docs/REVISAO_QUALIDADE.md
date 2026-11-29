@@ -18,7 +18,6 @@ Revisão dos fluxos de imagem, impressão, importação, persistência e composi
 
 A ferramenta `axis_create_editable_design` recebe páginas e camadas independentes de texto, retângulos, elipses e imagens. Aceita imagens PNG/JPEG incorporadas ou recursos do catálogo. Exporta `.axis` e prévias SVG sem depender do Ollama e sem acessar contas ou publicar projetos. Veja exemplos e limites em [AI_DESIGN.md](AI_DESIGN.md).
 
-A ferramenta `axis_reconstruct_image` e a ação **Tornar editável** analisam uma imagem por um modelo local de visão, reconhecem textos e formas e geram uma reconstrução parcial. O SAM 2 opcional aplica máscaras de transparência às regiões de objetos detectadas. Fotos e objetos recortados continuam raster: seus detalhes internos não são vetores editáveis. O fundo oculto não é recuperado. Fontes, posições, textos reconhecidos e bordas precisam de revisão; não há garantia de separação de todos os elementos.
 
 ## Validação
 
@@ -34,12 +33,11 @@ A impressão exige tamanho real/100% para manter as medidas. O driver, o papel, 
 ## Atualização de interface e bibliotecas
 
 - Home adaptada para computador/celular, ações reais de criação e busca por Ctrl+K; arquivos `.axis` têm importação identificada separadamente.
-- Imagem importada na home pode seguir para **Separar em camadas**, sem criar um formato antes. O projeto tem o tamanho personalizado da imagem original. O SAM é usado automaticamente quando pronto.
-- Coordenadas de reconstrução que cruzam a borda são limitadas à área visível, preservando as outras camadas.
 - Remoção de fundo: modal maior, zoom por roda, mão/Espaço para arrastar e pincéis que podem ser desativados. Mover a imagem não pinta a máscara.
-- Cantos da seleção de texto escalam a fonte; alças laterais reorganizam linhas e ajustam a altura. Escalas de fonte e geometria respeitam os limites do projeto.
 - Biblioteca **Minhas fontes** local ao dispositivo, separada do catálogo e incorporada ao projeto ao usar uma fonte.
-- Criação usa `gemma3:1b`, exemplos curtos e campo que cresce até o limite antes de rolar. Não há alça de redimensionamento manual.
 - 600 fotografias Commons distintas adicionais, registradas em `public/photos/stock-catalog.json`, e 30 ilustrações vetoriais originais sem fundo em `public/elements/objects.json`. Créditos/licenças das fotos devem ser mantidos no uso dos recursos.
 - Revisadas capas de Balanço trimestral, Nexus e Atlas, preservando páginas internas. Adicionados dois conjuntos profissionais de seis páginas.
-- SAM residente: processo/modelo reutilizado; o teste local de duas inferências mediu 2308 ms e 125 ms após aquecimento. Cancelamento encerra o processo e permite inicialização posterior.
+
+## Remoção de recursos experimentais
+
+Removidos a criação automática de posts por IA local e o mecanismo de reconstrução de imagens em camadas/SAM, incluindo interfaces e endpoints. Permanecem importação normal, camadas nativas do editor, remoção de fundo, composição manual por MCP e assistência de texto selecionado.

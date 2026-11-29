@@ -1,4 +1,3 @@
-import { ImageReconstructionDialog } from './ImageReconstructionDialog';
 import { defaultPrintGuides, PrintGuidesDialog } from './PrintGuides';
 import { PRINT_DPI, A4_RASTER_LIMIT, A4_PDF_LIMIT, a4Scale } from './printQuality';
 import './editorMenu.css';
@@ -169,7 +168,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [mobilePanelHeight, setMobilePanelHeight] = useState<number | null>(null);
   const [replacePickerOpen, setReplacePickerOpen] = useState(false);
   const [replaceTargetId, setReplaceTargetId] = useState<string | null>(null);
-  const [reconstructionSource, setReconstructionSource] = useState<string | null>(null);
   const [backgroundRemoverOpen, setBackgroundRemoverOpen] = useState(false);
   const [imageAdjustmentsOpen, setImageAdjustmentsOpen] = useState(false);
   const [frameCropId, setFrameCropId] = useState<string | null>(null);
@@ -1307,7 +1305,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                     >
                       <SlidersHorizontal size={17} />
                     </IconButton>
-                    <button type="button" className="text-button" disabled={!single.src} onClick={() => setReconstructionSource(single.src ?? null)}><Sparkles size={16} /> Tornar editável</button>
                     <IconButton
                       label="Remover fundo"
                       disabled={!single.src}
@@ -1807,10 +1804,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           }}
         />
       )}
-      {reconstructionSource && <ImageReconstructionDialog src={reconstructionSource} onClose={() => setReconstructionSource(null)} onApply={async (document) => {
-        try { await onCreateCopy(document); setReconstructionSource(null); toast('Reconstrução salva em Meus projetos. O projeto original foi preservado.'); return true; }
-        catch (error) { toast(error instanceof Error ? error.message : 'Não foi possível salvar a reconstrução.'); return false; }
-      }} />}
       {backgroundRemoverOpen && single?.kind === 'image' && (
         <BackgroundRemover
           src={single.src ?? ''}

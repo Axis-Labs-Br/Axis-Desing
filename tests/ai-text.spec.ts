@@ -96,7 +96,7 @@ test('document AI replaces only the selected word and preserves surrounding cont
 });
 test('text AI endpoint requires authentication', async ({ playwright }) => {
   const api = await playwright.request.newContext({
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: String(test.info().project.use.baseURL),
     storageState: { cookies: [], origins: [] },
   });
   const response = await api.post('/api/ai/text', {
@@ -105,3 +105,4 @@ test('text AI endpoint requires authentication', async ({ playwright }) => {
   expect(response.status()).toBe(401);
   await api.dispose();
 });
+

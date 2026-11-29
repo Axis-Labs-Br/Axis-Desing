@@ -1,6 +1,0 @@
-# Optional local SAM 2 inference dependencies. Select a PyTorch CUDA build suitable for your device.
-torch>=2.5,<3
-transformers>=4.57,<5
-Pillow>=10
-numpy>=1.26
-huggingface-hub>=0.34,<1

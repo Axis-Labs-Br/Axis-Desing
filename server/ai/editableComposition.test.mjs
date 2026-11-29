@@ -40,6 +40,7 @@ test('stdio MCP exports an editable project and all page previews without Ollama
  try{
   await client.connect(transport);
   const tools=await client.listTools();assert(tools.tools.some(t=>t.name==='axis_create_editable_design'));
+  for(const removed of ['axis_ai_status','axis_generate_designs','axis_reconstruct_image'])assert(!tools.tools.some(t=>t.name===removed),`${removed} must stay removed`);
   const reply=await client.callTool({name:'axis_create_editable_design',arguments:{...request,pages:[request.pages[0],request.pages[0]]}});
   assert(!reply.isError,JSON.stringify(reply));
   const output=JSON.parse(reply.content[0].text);cleanup.push(output.files[0].file,...output.previews);

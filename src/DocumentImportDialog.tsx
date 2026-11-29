@@ -9,7 +9,6 @@ import {
   X,
 } from 'lucide-react';
 import { Modal } from './ui';
-import { ImageReconstructionDialog } from './ImageReconstructionDialog';
 import type { ImportOptions, ImportProgress, ImportResult } from './import/documents';
 import './document-import.css';
 
@@ -35,7 +34,6 @@ export function DocumentImportDialog({
   const [error, setError] = useState('');
   const [result, setResult] = useState<ImportResult | null>(null);
   const [progress, setProgress] = useState<ImportProgress | null>(null);
-  const [reconstruct, setReconstruct] = useState(false);
   const running = useRef<AbortController | null>(null);
   useEffect(() => () => { running.current?.abort(); }, []);
   const close = () => {
@@ -70,24 +68,6 @@ export function DocumentImportDialog({
       if (!controller.signal.aborted) setBusy(false);
     }
   };
-  const imageSource = result?.document.pages[0]?.elements.find(layer => layer.kind === 'image')?.src;
-  const isImage = file && /\.(png|jpe?g|webp|gif|jxl)$/i.test(file.name);
-  if (reconstruct && imageSource) return <ImageReconstructionDialog
-    src={imageSource}
-    onClose={() => setReconstruct(false)}
-    onApply={async document => {
-      const layers = document.pages.flatMap(page => page.elements);
-      return onOpen({
-        document, warnings: [],
-        details: {
-          pages: document.pages.length,
-          editableText: layers.filter(layer => layer.kind === 'text').length,
-          images: layers.filter(layer => layer.kind === 'image').length,
-          shapes: layers.filter(layer => layer.kind === 'rect' || layer.kind === 'ellipse').length,
-        },
-      });
-    }}
-  />;
   return (
     <Modal
       wide
@@ -206,7 +186,6 @@ export function DocumentImportDialog({
           </button>
           {result ? (
             <>
-            {isImage && imageSource && <button className="secondary" onClick={() => setReconstruct(true)}>Separar em camadas</button>}
             <button className="primary" onClick={() => onOpen(result)}>
               Abrir no editor <FileUp size={16} />
             </button>

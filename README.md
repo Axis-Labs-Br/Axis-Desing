@@ -22,7 +22,7 @@ Do primeiro rascunho à exportação: comece com um modelo, personalize textos e
 - **Impressão A4:** medidas em centímetros, PDF de até 1200 dpi e PNG/JPG com resolução de impressão registrada.
 - **Quadros brancos:** notas, desenhos, mapas de ideias e planejamentos em uma área livre.
 
-O editor inclui mais de 600 fotografias locais com créditos, fontes, ícones, ilustrações, uploads, recorte de imagens, remoção de fundo com IA, camadas e edição de várias páginas. A ação **Tornar editável** reconstrói textos, formas e regiões de uma imagem em um novo projeto; o recorte opcional de objetos usa SAM 2 local e mantém transparência. A reconstrução é aproximada e requer revisão. Você também pode adicionar vídeos, salvar projetos por conta e compartilhar links de visualização.
+O editor inclui mais de 600 fotografias locais com créditos, fontes, ícones, ilustrações, uploads, recorte de imagens, remoção de fundo com IA, camadas e edição de várias páginas. Você também pode adicionar vídeos, salvar projetos por conta e compartilhar links de visualização.
 
 Exporte suas criações como PNG, JPG, JPEG XL (`.jxl`), SVG, PDF ou no formato editável `.axis`. JPEG XL também pode ser importado; a biblioteca mantém uma cópia PNG compatível para edição. A importação de documentos varia conforme o formato e os recursos do arquivo original. [Veja as correções e os limites de impressão e imagens](docs/REVISAO_QUALIDADE.md).
 
@@ -53,9 +53,9 @@ Prefere baixar sem Git? Use o [Download ZIP](https://github.com/Axis-Labs-Br/Axi
 
 Contas e projetos ficam na pasta local `.axis-data/`, que não é enviada ao GitHub. Cada instalação começa com seus próprios dados. Para compartilhar links pela internet, a aplicação e a API precisam estar hospedadas em um servidor acessível.
 
-## Criar com IA
+## Integração com IA
 
-Descreva uma ideia e receba três propostas editáveis, com 1 a 8 páginas, fontes, formas e elementos da biblioteca. A criação usa **Gemma 3 1B via Ollama**, com execução no seu servidor. Inclui ferramentas **MCP** para outras IAs criarem projetos `.axis` com textos, imagens e formas em camadas. Imagens prontas em PNG/JPG continuam sendo uma camada de imagem; recuperar textos e objetos exige reconstruir a composição. [Veja como configurar](docs/AI_DESIGN.md).
+O editor mantém a assistência para melhorar textos selecionados. A integração MCP permite montar documentos `.axis` com textos, formas e imagens editáveis independentes. A criação automática de posts com modelos locais e a separação de imagens em camadas com SAM foram removidas. [Configuração e limites](docs/AI_DESIGN.md).
 
 ## Como foi feito
 

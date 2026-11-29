@@ -59,7 +59,6 @@ interface Props {
   user: AxisUser;
   onOpen: (doc: ProjectItem) => void;
   onCreate: () => void;
-  onAiCreate: () => void;
   onFormat: (width: number, height: number, title: string, mode?: 'whiteboard', printFormat?: 'a4') => void;
   onTemplate: (t: Template) => void;
   onDocumentTemplate: (t: RichDocumentTemplate) => void;
@@ -87,7 +86,6 @@ export function Dashboard({
   user,
   onOpen,
   onCreate,
-  onAiCreate,
   onFormat,
   onTemplate,
   onDocumentTemplate,
@@ -252,7 +250,6 @@ export function Dashboard({
         </nav>
         <div className="sidebar-divider" />
         <div className="sidebar-bottom">
-          <div className="sidebar-studio-card"><span><Sparkles size={21}/></span><strong>Sua próxima grande ideia.</strong><p>Transforme um começo em algo que vale compartilhar.</p><button type="button" onClick={onAiCreate}>Experimentar IA <ArrowRight size={15}/></button></div>
           <button className="nav-item help-link" onClick={() => setHelp(true)}>
             <CircleHelp size={18} /> Ajuda e atalhos
           </button>
@@ -381,7 +378,6 @@ export function Dashboard({
                   <p>Seu espaço para transformar ideias em design.</p>
                   <div className="workspace-hero-actions">
                     <button type="button" className="primary" aria-label="Começar um novo design" onClick={onCreate}><Plus size={19}/> Criar um design</button>
-                    <button type="button" className="secondary" onClick={onAiCreate}><Sparkles size={18}/> Criar com IA</button>
                   </div>
                 </div>
                 <div className="workspace-hero-art" aria-hidden="true">
@@ -396,7 +392,6 @@ export function Dashboard({
                 {[
                   {label:'Design personalizado',icon:FilePlus2,action:onCreate},
                   {label:'Explorar modelos',icon:LayoutTemplate,action:()=>navigate('templates')},
-                  {label:'Design com IA',icon:Sparkles,action:onAiCreate},
                   {label:'Criar apresentação',icon:Presentation,action:()=>onFormat(1920,1080,'Apresentação')},
                   {label:'Impressão A4',icon:Printer,action:()=>onFormat(2100,2970,'Documento para impressão A4',undefined,'a4')},
                   {label:'Importar imagem ou documento',icon:Upload,action:onImportDocument},
