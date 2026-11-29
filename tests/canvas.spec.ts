@@ -1364,24 +1364,3 @@ test.describe('mobile canvas navigation', () => {
     await client.detach();
   });
 });
-
-
-test('text corners scale font and side handles reflow height without clipping', async ({page}) => {
-  await fixture(page,[element('resize-text',120,120,300,48,{kind:'text',text:'Design com texto que acompanha a caixa',fontSize:24,fontFamily:'DM Sans'})]);
-  const text=page.getByTestId('design-canvas').locator('[data-kind="text"]');
-  await text.click();
-  const corner=(await page.getByTestId('resize-se').boundingBox())!;
-  const old=await geometry(text);
-  await drag(page,{x:corner.x+corner.width/2,y:corner.y+corner.height/2},{x:corner.x+corner.width/2+100,y:corner.y+corner.height/2+30});
-  const font=Number(await text.locator('text').first().getAttribute('font-size'));
-  const grown=await geometry(text);
-  expect(font).toBeGreaterThan(24);
-  expect(font/24).toBeCloseTo(grown.width/old.width,1);
-  const side=(await page.getByTestId('resize-e').boundingBox())!;
-  await drag(page,{x:side.x+side.width/2,y:side.y+side.height/2},{x:side.x+side.width/2-160,y:side.y+side.height/2});
-  expect(Number(await text.locator('text').first().getAttribute('font-size'))).toBeCloseTo(font,5);
-  const reflow=await geometry(text);
-  const lines=await text.locator('text tspan').count();
-  expect(lines).toBeGreaterThan(1);
-  expect(reflow.height).toBeGreaterThanOrEqual(lines*font*1.2-0.1);
-});

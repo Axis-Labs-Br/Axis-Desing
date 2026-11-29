@@ -12,7 +12,7 @@ import { ClipboardPaste, Copy, CopyPlus, Download, Trash2, X } from 'lucide-reac
 import type { CornerName, DesignDocument, DesignElement, DrawingTool } from './model';
 import { element } from './model';
 import { isCornerRoundingEnabled, resolveCornerRadii, roundedRectPath, skewTransform, skewVector, unskewVector } from './elementGeometry';
-import { ElementView, fitTextElement, wrapText, noteHeight, notePadding } from './Scene';
+import { ElementView, fitTextElement, noteHeight, notePadding } from './Scene';
 import { smoothStroke } from './drawingAssets';
 import { snapAlignment } from './alignmentGuides';
 import type { AlignmentBox, AlignmentGuide, AlignmentGuides } from './alignmentGuides';
@@ -1057,8 +1057,7 @@ export function CanvasStage({
         south = h.includes('s');
       let width = Math.max(2, e.width + (east ? local.x : west ? -local.x : 0));
       let height = Math.max(2, e.height + (south ? local.y : north ? -local.y : 0));
-      const scaleText = e.kind === 'text' && ((east || west) && (north || south) || !!e.textCurve);
-      if (event.shiftKey || scaleText) {
+      if (event.shiftKey || (e.kind === 'text' && !!e.textCurve)) {
         const ratio = e.width / e.height;
         if ((east || west) && !(north || south)) height = width / ratio;
         else if ((north || south) && !(east || west)) width = height * ratio;
@@ -1069,26 +1068,10 @@ export function CanvasStage({
         width = e.width * scale;
         height = e.height * scale;
       }
-      let textScale = scaleText ? width / e.width : 1;
-      if (scaleText) {
-        const font = e.fontSize ?? 48;
-        textScale = Math.max(1 / font, Math.min(4000 / font, 32000 / e.width, 32000 / e.height, textScale));
-        width = e.width * textScale; height = e.height * textScale;
-      }
-      const textProperties = e.kind === 'text' ? {
-        fontSize: (e.fontSize ?? 48) * textScale,
-        ...(e.letterSpacing == null ? {} : { letterSpacing: Math.max(-1000, Math.min(1000, e.letterSpacing * textScale)) }),
-        ...(e.textWidth == null ? {} : { textWidth: scaleText ? e.textWidth * textScale : undefined }),
-      } : {};
-      if (e.kind === 'text' && !e.textCurve) {
-        const resizedText = { ...e, ...textProperties, width };
-        const contentHeight = wrapText(resizedText).length * (resizedText.fontSize ?? 48) * (e.lineHeight ?? 1.2);
-        height = scaleText ? Math.max(height, contentHeight) : contentHeight;
-      }
       const offset = rotate(
         skewVector({
           x: ((east ? 1 : west ? -1 : 0) * (width - e.width)) / 2,
-          y: ((south || (e.kind === 'text' && !north) ? 1 : north ? -1 : 0) * (height - e.height)) / 2,
+          y: ((south ? 1 : north ? -1 : 0) * (height - e.height)) / 2,
         }, e.skewX ?? 0, e.skewY ?? 0),
         e.rotation,
       );
@@ -1097,7 +1080,10 @@ export function CanvasStage({
       changeDuringGesture(
         g,
         g.base.map((item) => (item.id === e.id ? fitTextElement({ ...item, x, y, width, height,
-          ...textProperties,
+          ...(e.kind === 'text' && e.textCurve ? {
+            fontSize: (e.fontSize ?? 48) * width / e.width,
+            ...(e.letterSpacing == null ? {} : { letterSpacing: e.letterSpacing * width / e.width }),
+          } : {}),
           ...(item.note && (north || south) ? { note: { ...item.note, minHeight: height } } : {}),
         }) : item)),
       );
