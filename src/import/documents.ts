@@ -1246,6 +1246,8 @@ function importOdt(file: File) {
 }
 
 async function importImage(file: File) {
+  const { normalizeJxlFile } = await import('../jpegXL');
+  file = await normalizeJxlFile(file);
   const blobUrl = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -1333,7 +1335,7 @@ export async function importDocument(
   if (extension === '.pptx') return importPptx(file);
   if (extension === '.odt') return importOdt(file);
   if (['.txt', '.md', '.markdown', '.html', '.htm'].includes(extension)) return importText(file);
-  if (['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(extension)) return importImage(file);
+  if (['.png', '.jpg', '.jpeg', '.webp', '.gif', '.jxl'].includes(extension)) return importImage(file);
   if (extension === '.svg') {
     const safe = DOMPurify.sanitize(await file.text(), {
       USE_PROFILES: { svg: true, svgFilters: true },

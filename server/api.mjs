@@ -1,4 +1,4 @@
-import { getObjectSegmentationStatus, segmentReconstruction } from './ai/objectSegmentation.mjs';
+import { getObjectSegmentationStatus, segmentReconstruction, initializeObjectSegmentation, shutdownObjectSegmentation } from './ai/objectSegmentation.mjs';
 import { reconstructionRequestSchema, reconstructionPlanSchema } from './ai/reconstruction.mjs';
 import { reconstructImage } from './ai/reconstruction.mjs';
 import { improveText } from './ai/text.mjs';
@@ -601,9 +601,13 @@ export function axisApi() {
   return {
     name: 'axis-account-api',
     configureServer(server) {
+      void initializeObjectSegmentation().catch(() => {});
+      server.httpServer?.once('close', () => shutdownObjectSegmentation());
       server.middlewares.use((req, res, next) => void handle(req, res, next));
     },
     configurePreviewServer(server) {
+      void initializeObjectSegmentation().catch(() => {});
+      server.httpServer?.once('close', () => shutdownObjectSegmentation());
       server.middlewares.use((req, res, next) => void handle(req, res, next));
     },
   };

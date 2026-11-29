@@ -42,18 +42,31 @@ test('rejects malformed or mismatched image input before sending it to Ollama',a
  }finally{globalThis.fetch=original;}
 });
 
-test('rejects fabricated fonts, out of image boxes, unsupported fields and malformed model output',async()=>{
+test('rejects fabricated fonts, unsupported fields and malformed model output',async()=>{
  const original=globalThis.fetch;
  try{
   const font=structuredClone(plan);font.layers[0].fontFamily='Not installed';
-  const outside=structuredClone(plan);outside.layers[0].x=900;
   const unsafe=structuredClone(plan);unsafe.layers[1].src='https://example.com/image.png';
-  for(const response of [font,outside,unsafe]){
+  for(const response of [font,unsafe]){
    globalThis.fetch=mockVision(()=>Response.json({message:{content:JSON.stringify(response)}}));
    await assert.rejects(reconstructImage(input),error=>error.status===502);
   }
   globalThis.fetch=mockVision(()=>Response.json({message:{content:'not JSON'}}));
   await assert.rejects(reconstructImage(input),error=>error.status===502);
+ }finally{globalThis.fetch=original;}
+});
+
+test('clips normalized boxes crossing the edge and keeps other visible layers',async()=>{
+ const original=globalThis.fetch;
+ const outside=structuredClone(plan);outside.layers[0].x=900;
+ outside.layers.push({...outside.layers[1],x:1000});
+ globalThis.fetch=mockVision(()=>Response.json({message:{content:JSON.stringify(outside)}}));
+ try {
+  const result=await reconstructImage(input);
+  assert.equal(result.layers.length,2);
+  assert.equal(result.layers[0].width,100);
+  assert.deepEqual(result.layers[1],plan.layers[1]);
+  assert(result.notes.some(note=>note.includes('ajustadas')));
  }finally{globalThis.fetch=original;}
 });
 

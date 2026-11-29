@@ -3,6 +3,7 @@ export interface EmbeddedFont {
   weight: string;
   style: 'normal' | 'italic';
   data: string;
+  source?: 'imported';
 }
 export interface CatalogFont {
   id: string;

@@ -17,7 +17,7 @@ test('creates previews, reports malformed output and opens an editable private p
 }) => {
   await page.route('**/api/ai/status', (route) =>
     route.fulfill({
-      json: { available: true, model: 'gemma4:e2b', message: 'Tudo pronto para criar.' },
+      json: { available: true, model: 'gemma3:1b', message: 'Tudo pronto para criar.' },
     }),
   );
   let requests = 0;
@@ -48,6 +48,14 @@ test('creates previews, reports malformed output and opens an editable private p
   await dialog
     .getByLabel('O que vamos criar?')
     .fill('Post para uma cafeteria artesanal com tons de café.');
+  const brief = dialog.getByLabel('O que vamos criar?');
+  const initialHeight = await brief.evaluate((field) => field.clientHeight);
+  await brief.fill(Array.from({ length: 18 }, (_, i) => `Linha ${i + 1}: ideias para a cafeteria.`).join('\n'));
+  await expect.poll(() => brief.evaluate((field) => field.clientHeight)).toBeGreaterThan(initialHeight);
+  expect(await brief.evaluate((field) => field.clientHeight)).toBeLessThanOrEqual(180);
+  expect(await brief.evaluate((field) => getComputedStyle(field).resize)).toBe('none');
+  expect(await brief.evaluate((field) => field.scrollHeight > field.clientHeight)).toBe(true);
+  await brief.fill('Post para uma cafeteria artesanal com tons de café.');
   await page.screenshot({path:'.tools/ai-creation-compact.png'});
   await dialog.getByRole('button',{name:'Configurar formato, páginas e estilo'}).click();
   await dialog.getByLabel('Quantidade de páginas').selectOption('3');
@@ -78,7 +86,7 @@ test('creates previews, reports malformed output and opens an editable private p
 });
 test('requires authentication before invoking model endpoints', async ({ playwright }) => {
   const request = await playwright.request.newContext({
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: String(test.info().project.use.baseURL),
     storageState: { cookies: [], origins: [] },
   });
   const response = await request.post('/api/ai/designs', { data: { prompt: 'Um post de teste' } });

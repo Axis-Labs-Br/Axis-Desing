@@ -136,15 +136,16 @@ function readFavorites(): string[] {
 }
 function loadCatalog() {
   return (catalogPromise ??= Promise.all(
-    ['/elements/lucide.json', '/elements/graphics.json', '/elements/creative.json', '/elements/illustrations.json', '/elements/axis-iimage.json'].map((url) =>
+    ['/elements/lucide.json', '/elements/graphics.json', '/elements/creative.json', '/elements/illustrations.json', '/elements/axis-iimage.json', '/elements/objects.json'].map((url) =>
       fetch(url).then((r) => {
         if (!r.ok) throw new Error('Catálogo indisponível.');
         return r.json() as Promise<CatalogElement[]>;
       }),
     ),
   )
-    .then(([icons, graphics, creative, illustrations, bank]) => [
+    .then(([icons, graphics, creative, illustrations, bank, objects]) => [
       ...illustrations.slice(0, 12).map((e) => ({ ...e, source: 'graphic' as const })),
+      ...objects,
       ...bank,
       ...editorialElements,
       ...decorativeAssets.map(e => ({ ...e, source: 'graphic' as const })),

@@ -132,7 +132,8 @@ test('explicit headline is preserved and unrelated stock images are excluded fro
   globalThis.fetch = async (_url, options) => {
     const body = JSON.parse(options.body);
     assert(body.messages[0].content.includes('Contexto recuperado'));
-    assert(body.messages[0].content.includes('photo-editorial-architecture'));
+    const context = body.messages[0].content.split('## Contexto recuperado')[1].split('\n\n')[1];
+    assert(JSON.parse(context).assets.some(asset => asset.kind === 'photo' && /arquitet|architecture/i.test(asset.name)));
     assert(!body.messages[0].content.includes('fluent-mouse'));
     return Response.json({ message: { content: JSON.stringify({ designs: [plan, plan, plan] }) } });
   };

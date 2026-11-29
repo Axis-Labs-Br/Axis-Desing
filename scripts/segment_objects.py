@@ -14,6 +14,28 @@ REVISION = 'de431c4043854a71d8101e17995dfe596bf101a5'
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODEL_PATH = pathlib.Path(os.environ.get('AXIS_SAM2_PATH', ROOT / '.axis-data' / 'models' / 'sam2-tiny'))
 FILES = ['config.json', 'model.safetensors', 'preprocessor_config.json', 'processor_config.json']
+_runtime = None
+
+def load_runtime():
+    global _runtime
+    if _runtime is not None:
+        return _runtime
+    if not status()['available']:
+        raise ValueError(status()['message'])
+    import torch
+    from transformers import Sam2Model, Sam2Processor
+    automatic_cuda = torch.cuda.is_available() and torch.cuda.mem_get_info()[0] >= 1_610_612_736
+    device = os.environ.get('AXIS_SEGMENTATION_DEVICE', 'cuda' if automatic_cuda else 'cpu')
+    if device not in ['cuda', 'cpu']:
+        raise ValueError('AXIS_SEGMENTATION_DEVICE deve ser cpu ou cuda.')
+    processor = Sam2Processor.from_pretrained(str(MODEL_PATH), local_files_only=True)
+    model = Sam2Model.from_pretrained(str(MODEL_PATH), local_files_only=True).to(device).eval()
+    _runtime = (processor, model, device)
+    return _runtime
+
+def warmup():
+    _, _, device = load_runtime()
+    return {**status(), 'ready': True, 'device': device, 'pid': os.getpid()}
 
 def status():
     installed = all((MODEL_PATH / name).is_file() for name in FILES)
@@ -31,7 +53,6 @@ def infer(request):
     import numpy as np
     import torch
     from PIL import Image
-    from transformers import Sam2Model, Sam2Processor
     encoded = request.get('image', '')
     if not isinstance(encoded, str) or not encoded.startswith(('data:image/png;base64,', 'data:image/jpeg;base64,')):
         raise ValueError('Envie uma imagem PNG ou JPEG incorporada.')
@@ -47,12 +68,7 @@ def infer(request):
         raise ValueError('Segmente no máximo 16 objetos por vez.')
     if not boxes:
         return {'masks': [], 'notes': ['Nenhuma camada de imagem foi indicada para segmentação.']}
-    automatic_cuda = torch.cuda.is_available() and torch.cuda.mem_get_info()[0] >= 1_610_612_736
-    device = os.environ.get('AXIS_SEGMENTATION_DEVICE', 'cuda' if automatic_cuda else 'cpu')
-    if device not in ['cuda', 'cpu']:
-        raise ValueError('AXIS_SEGMENTATION_DEVICE deve ser cpu ou cuda.')
-    processor = Sam2Processor.from_pretrained(str(MODEL_PATH), local_files_only=True)
-    model = Sam2Model.from_pretrained(str(MODEL_PATH), local_files_only=True).to(device).eval()
+    processor, model, device = load_runtime()
     pixel_inputs = processor(images=image, return_tensors='pt').to(device)
     masks = []
     notes = ['SAM 2 separa o objeto indicado pela caixa, mas pode juntar objetos próximos ou perder detalhes. Revise cada recorte. O fundo oculto não é reconstruído.']
@@ -81,10 +97,33 @@ def infer(request):
             buffer = io.BytesIO()
             rgba.save(buffer, format='PNG', optimize=True)
             masks.append({'layerIndex': item['layerIndex'], 'mask': 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii'), 'score': float(outputs.iou_scores[0, 0, best].item())})
-    return {'masks': masks, 'notes': notes, 'model': REPO, 'device': device}
+    return {'masks': masks, 'notes': notes, 'model': REPO, 'device': device, 'pid': os.getpid()}
+
+def serve():
+    # Only JSON replies go to stdout; framework diagnostics remain on stderr.
+    while True:
+        line = sys.stdin.buffer.readline(7_000_002)
+        if not line:
+            return
+        request_id = None
+        try:
+            if len(line) > 7_000_001 or not line.endswith(b'\n'):
+                raise ValueError('Solicitação muito grande.')
+            request = json.loads(line)
+            request_id = request.get('id')
+            with contextlib.redirect_stdout(sys.stderr):
+                action = request.get('action')
+                result = warmup() if action == 'warmup' else status() if action == 'status' else infer(request['input'])
+            reply = {'id': request_id, 'result': result}
+        except Exception as error:
+            reply = {'id': request_id, 'error': str(error)}
+        print(json.dumps(reply, ensure_ascii=False), flush=True)
 
 if __name__ == '__main__':
     try:
+        if '--serve' in sys.argv:
+            serve()
+            sys.exit(0)
         if '--setup' in sys.argv:
             result = setup()
         elif '--status' in sys.argv:

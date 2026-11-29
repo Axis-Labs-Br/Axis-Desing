@@ -1,10 +1,10 @@
 # Criação com IA e MCP
 
-O AxisDesign usa o Ollama com `gemma4:e2b` para transformar um briefing em três composições editáveis. Prioriza fontes locais, formas, paletas e ilustrações da biblioteca. Não gera fotografias nem busca imagens na internet.
+O AxisDesign usa o Ollama com `gemma3:1b` para transformar um briefing em três composições editáveis. Prioriza fontes locais, formas, paletas e ilustrações da biblioteca. Não gera fotografias nem busca imagens na internet.
 
 ## Usar no editor
 
-1. Instale o Ollama e execute `ollama pull gemma4:e2b` caso ainda não tenha o modelo.
+1. Instale o Ollama e execute `ollama pull gemma3:1b` caso ainda não tenha o modelo.
 2. Mantenha o Ollama em execução na mesma máquina do servidor AxisDesign.
 3. Execute `npm run dev`, entre na sua conta e escolha **Criar → Criar com IA**.
 4. Escreva a ideia no campo arredondado e envie pela seta ou com Enter. Use Shift+Enter para quebrar linha. Abra as configurações para escolher formato, direção visual e quantidade de páginas (1 a 8).
@@ -26,7 +26,7 @@ A busca indexa ícones vetoriais, fotografias locais, ilustrações, formas e ou
 
 Variáveis opcionais, definidas no processo do servidor:
 
-- `AXIS_AI_MODEL`: padrão `gemma4:e2b`.
+- `AXIS_AI_MODEL`: padrão `gemma3:1b`.
 - `AXIS_OLLAMA_URL`: padrão `http://127.0.0.1:11434`.
 
 O navegador nunca escolhe o endereço do Ollama. Em uma instalação remota, o modelo roda na máquina do servidor; não no computador de quem visita a página. O briefing ou o texto selecionado e a instrução são enviados ao Ollama configurado. O modelo não recebe contas, senhas nem outros projetos.
@@ -166,3 +166,12 @@ No MCP, informe `segmentObjects: true` em `axis_reconstruct_image`. Se o ambient
 O backend processa uma segmentação por vez, com timeout e cancelamento. GPU ou CPU influenciam o tempo; há apenas processamento local. SAM 2 pode juntar objetos, perder cabelos/transparências e errar a borda. Confira o original, use o pincel de remoção de fundo para refinar e mantenha a reconstrução marcada como parcial.
 
 Nos testes locais, o modelo de visão pequeno reconheceu textos corretamente, mas variou em posições, tamanhos e detecção de elementos. Ele pode omitir objetos; SAM 2 só recebe as caixas identificadas na etapa anterior. A comparação visual e a revisão manual são necessárias.
+
+
+## Fluxo pela tela inicial
+
+Em **Importar documento**, escolha uma imagem e prepare a prévia. Use **Separar em camadas** para reconstruir textos, formas e objetos em um projeto do tamanho da imagem, sem criar um post antes. A importação comum continua disponível. O SAM 2 é utilizado automaticamente quando o ambiente local está pronto.
+
+O SAM 2 permanece residente em um processo Python dedicado, reutilizando modelo e processador entre imagens. O servidor aquece esse processo ao iniciar; cancelar uma segmentação encerra o processo e a próxima operação o reinicializa. O script `node scripts/check_sam_resident.mjs` verifica duas inferências, transparência e cancelamento/reinício. Em teste local, a segunda inferência levou cerca de 125 ms após o aquecimento; outros computadores e imagens podem ter tempos diferentes.
+
+Gemma 3 1B é o modelo padrão para criar designs. A reconstrução de imagens seleciona um modelo **com visão** disponível localmente; o Gemma 3 1B instalado não substitui essa capacidade e o Qwen3.5 2B pode ser usado separadamente. Fontes pessoais são importadas na seção **Minhas fontes** e guardadas neste dispositivo, com incorporação ao projeto ao serem utilizadas.

@@ -249,7 +249,7 @@ export async function importFont(file: File): Promise<EmbeddedFont> {
     r.onerror = () => reject(r.error);
     r.readAsDataURL(file);
   });
-  const face: EmbeddedFont = { family, weight: '400', style: 'normal', data };
+  const face: EmbeddedFont = { family, weight: '400', style: 'normal', data, source: 'imported' };
   try {
     await register(face);
   } catch {

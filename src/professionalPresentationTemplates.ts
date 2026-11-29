@@ -46,14 +46,14 @@ function cover(theme: Theme): DesignPage {
     art = [photo(theme.photo, 96, 128, 670, 824), rect(96, 128, 670, 4, theme.accent), label(theme, 'ENSAIO  /  01', 800, 157, 900, { fill: theme.muted })];
     x = 800; width = 1000; y = 300; size = 83; subtitleY = 620;
   } else if (theme.style === 'digital') {
-    background = theme.ink;
+    background = theme.paper;
     art = [photo(theme.photo, 1070, 0, 850, 1080), rect(1070, 0, 850, 1080, '#101923', { opacity: .22 }), rect(96, 844, 850, 2, theme.accent, { opacity: .65 })];
-    ink = '#f3f5f7'; width = 870; y = 315; size = 80; subtitleY = 635;
+    ink = '#f3f5f7'; width = 900; y = 306; size = 76; subtitleY = 628;
   } else if (theme.style === 'consulting') {
     art = [photo(theme.photo, 1280, 0, 640, 1080), rect(96, 168, 92, 5, theme.accent), label(theme, 'MÉTODO  /  PRÁTICA', 96, 120, 1000, { fill: theme.muted })];
     width = 1020; y = 310; size = 93; subtitleY = 692;
   } else if (theme.style === 'education') {
-    art = [photo(theme.photo, 1160, 88, 664, 566), photo(theme.photoSecondary, 1450, 686, 374, 264), rect(1160, 88, 664, 5, theme.accent)];
+    art = [photo('deck-desk', 1160, 88, 664, 566), photo(theme.photoSecondary, 1450, 686, 374, 264), rect(1160, 88, 664, 5, theme.accent)];
     width = 990; y = 310; size = 84; subtitleY = 638;
   } else if (theme.style === 'nature') {
     art = [photo(theme.photo, 0, 0, 900, 1080), rect(900, 0, 1020, 1080, theme.paper), label(theme, 'ORIGEM  /  IMPACTO', 1010, 150, 790, { fill: theme.muted })];
@@ -148,3 +148,19 @@ function buildDeck(theme: Theme): Template {
 }
 
 export const professionalPresentationTemplates: Template[] = themes.map(buildDeck);
+
+// Six-page additions use the established editorial system and keep existing decks intact.
+const focusedThemes: Theme[] = [
+  { ...themes[1], id: 'architecture', name: 'Estrutura · Proposta de arquitetura', cover: 'Luz, matéria\ne permanência.', eyebrow: 'ESTRUTURA / ARQUITETURA & ESPAÇOS', subtitle: 'Uma proposta para espaços que acolhem a vida e resistem ao tempo.', sector: 'Arquitetura', photo: 'editorial-architecture', photoSecondary: 'deck-architecture', accent: '#75563d', paper: '#f5f1e8', soft: '#e9dfd0', ink: '#302d28', muted: '#696257', chapters: ['O lugar e suas possibilidades', 'Uma linguagem para habitar', 'Do conceito à construção'], principles: ['Luz natural', 'Materiais duráveis', 'Escala humana'] },
+  { ...themes[0], id: 'research', name: 'Prisma · Pesquisa e insights', cover: 'Evidências para\nmelhores escolhas.', eyebrow: 'PRISMA / PESQUISA & ESTRATÉGIA', subtitle: 'Das perguntas certas a decisões que fazem sentido. Um estudo para orientar o próximo passo.', sector: 'Pesquisa', photo: 'deck-desk', photoSecondary: 'deck-workspace', accent: '#386c78', paper: '#f2f7f6', soft: '#e2eeeb', ink: '#18343c', muted: '#526c72', chapters: ['A pergunta que orienta', 'O que os sinais revelam', 'Da descoberta à decisão'], principles: ['Escuta e observação', 'Síntese com contexto', 'Recomendações claras'] },
+];
+for (const theme of focusedThemes) {
+  const deck = buildDeck(theme);
+  deck.pages = [0, 1, 2, 3, 5, 7].map((source, index) => {
+    const selected = deck.pages![source];
+    return { ...selected, elements: selected.elements.map((item) => item.kind === 'text' && item.text?.match(/^\d{2} \/ 08$/)
+      ? { ...item, text: `${String(index + 1).padStart(2, '0')} / 06` } : item) };
+  });
+  deck.page = deck.pages[0];
+  professionalPresentationTemplates.push(deck);
+}

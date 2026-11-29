@@ -25,6 +25,8 @@ import { element, uid } from './model';
 import type { DesignDocument, DesignElement, ElementKind, Template } from './model';
 import { templates, formTemplates, photos } from './templates';
 import { presentationTemplates } from './presentationTemplates';
+import { PersonalFonts } from './FontPicker';
+import type { EmbeddedFont } from './fontTypes';
 import { ensureFont } from './fontLibrary';
 import { Scene, Shape } from './Scene';
 import './panels.css';
@@ -46,6 +48,7 @@ interface Props {
   pageIndex: number;
   selected: string[];
   onAdd: (element: DesignElement) => void;
+  onAddFont?: (face: EmbeddedFont) => void;
   onAddMany: (elements: DesignElement[]) => void;
   onApplyTemplate: (template: Template) => void;
   onOpenTemplate: (template: Template) => void;
@@ -145,6 +148,7 @@ export function EditorPanel({
   selected,
   onAdd,
   onAddMany,
+  onAddFont,
   onApplyTemplate,
   onOpenTemplate,
   onSelect,
@@ -174,6 +178,7 @@ export function EditorPanel({
   const [, refreshFontPreviews] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceFileRef = useRef<HTMLInputElement>(null);
+  const [photoLimit, setPhotoLimit] = useState(72);
   const [replaceTab, setReplaceTab] = useState<'uploads' | 'photos' | 'upload'>('uploads');
   const page = doc.pages[pageIndex] ?? doc.pages[0];
   const replacementFrame = selected.length === 1 ? page.elements.find(item => item.id === selected[0] && item.imageFrame) : undefined;
@@ -435,6 +440,10 @@ export function EditorPanel({
                 Corpo
               </button>
             </div>
+            <PersonalFonts onChoose={(face) => {
+              onAddFont?.(face);
+              addText('Seu texto aqui', 0.055, 400, face.family);
+            }} />
             <h3 className="panel-section-label">Composições de texto</h3>
             <p className="panel-help">Tipografia, proporções e detalhes prontos para editar. A composição entra como aparece na prévia.</p>
             {search('Buscar estilos de texto')}
@@ -491,6 +500,7 @@ export function EditorPanel({
             <div className="panel-photo-grid">
               {photos
                 .filter((p) => matches(`${p.title} ${p.author} ${p.id}`, query))
+                .slice(0, photoLimit)
                 .map((p) => (
                   <button
                     key={p.id}
@@ -507,6 +517,8 @@ export function EditorPanel({
                   </button>
                 ))}
             </div>
+            {photos.filter(p => matches(`${p.title} ${p.author} ${p.id}`, query)).length > photoLimit && <button type="button" className="secondary" onClick={() => setPhotoLimit(value => value + 72)}>Carregar mais fotos</button>}
+            <p className="field-hint">{photos.length} fotos disponíveis. <a href="/photos/stock-catalog.json" target="_blank" rel="noreferrer">Créditos e licenças</a></p>
             {!photos.some((p) => matches(`${p.title} ${p.author} ${p.id}`, query)) &&
               empty('Nenhuma foto encontrada. Tente natureza, casa ou retrato.')}
             <p className="panel-footnote">

@@ -346,10 +346,12 @@ function WorkspaceApp() {
           ? `Documento aberto. ${count} observação${count === 1 ? '' : 'ões'} sobre a importação.`
           : 'Documento aberto no editor.',
       );
+      return true;
     } catch {
       toast(
         'Não foi possível salvar o documento importado. Libere espaço no navegador e tente novamente.',
       );
+      return false;
     }
   };
   const validDimensions =
@@ -626,7 +628,7 @@ function WorkspaceApp() {
             setImportOpen(false);
             setImportFile(null);
           }}
-          onOpen={(result) => void finishImport(result)}
+          onOpen={finishImport}
         />
       )}
       {message && (

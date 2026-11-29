@@ -28,7 +28,7 @@ const text = (value: string, x: number, y: number, width: number, size: number, 
     fontWeight: 500, lineHeight: 1.12, fill, ...extra,
   });
 const image = (c: Collection, x: number, y: number, width: number, height: number) =>
-  element('image', { name: 'Fotografia · substitua pela sua', src: `/photos/${c.photo}.jpg`, x, y, width, height });
+  element('image', { name: 'Fotografia · substitua pela sua', src: `/photos/${c.id === 'learn' ? 'deck-desk' : c.photo}.jpg`, x, y, width, height });
 const page = (name: string, background: string, elements: DesignElement[]): DesignPage => ({ id: uid(), name, background, elements });
 
 function cover(c: Collection, variant: number): DesignPage {
@@ -80,8 +80,8 @@ export const studioTemplates: Template[] = collections.flatMap((c, index) => {
     text('SUA MARCA / SEU PRÓXIMO CAPÍTULO', 72, 1812, 936, 18, '#ffffff', { letterSpacing: 2, textAlign: 'center' }),
   ]);
   const video = page('Capa de vídeo', c.ink, [image(c, 738, 0, 542, 720), box(0, 0, 746, 720, c.ink), box(738, 0, 8, 720, c.accent),
-    text(c.label, 52, 52, 638, 16, c.light, { letterSpacing: 2 }), text(c.headline, 48, 191, 660, 72, '#ffffff', { fontWeight: 800, letterSpacing: -3 }),
-    box(52, 480, 90, 5, c.light), text(c.body, 52, 526, 630, 23, '#ffffff', { height: 104 }), text('ASSISTA AGORA  ↗', 52, 654, 630, 17, c.light, { fontWeight: 800 })]);
+    text(c.label, 52, 52, 638, 16, c.light, { letterSpacing: 2 }), text(c.headline, 48, 191, 646, c.id === 'atlas' ? 62 : 68, '#ffffff', { height: 250, fontWeight: 800, letterSpacing: -2, lineHeight: 1.1 }),
+    box(52, 480, 90, 5, c.light), text(c.body, 52, 526, 620, 23, '#ffffff', { height: 104, lineHeight: 1.35 }), text('ASSISTA AGORA  ↗', 52, 654, 630, 17, c.light, { fontWeight: 800 })]);
   const pages = carousel(c, index);
   return [make('post', 'Post de campanha', 'Redes sociais', 1080, 1080, square),
     make('story', 'Story de lançamento', 'Stories', 1080, 1920, story),

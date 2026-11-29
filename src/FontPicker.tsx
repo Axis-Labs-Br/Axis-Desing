@@ -22,6 +22,7 @@ const categories = [
   { id: 'display', label: 'Destaque' },
   { id: 'handwriting', label: 'Manuscritas' },
   { id: 'monospace', label: 'Monoespaçadas' },
+  { id: 'mine', label: 'Minhas fontes' },
   { id: 'saved', label: 'No dispositivo' },
   { id: 'favorites', label: 'Favoritas' },
 ];
@@ -140,6 +141,7 @@ export function FontPicker({
         (f) =>
           normalize(f.family).includes(normalize(query)) &&
           (category === 'all' ||
+            (category === 'mine' && saved.some((face) => face.family === f.family && face.source === 'imported')) ||
             (category === 'saved' && savedNames.has(f.family)) ||
             (category === 'favorites' && favorites.includes(f.family)) ||
             f.category === category),
@@ -270,6 +272,7 @@ export function FontPicker({
                 selected={value === font.family}
                 favorite={favorites.includes(font.family)}
                 embedded={embedded}
+                imported={saved.some((face) => face.family === font.family && face.source === 'imported')}
                 busy={!!busy}
                 choosing={busy === font.family}
                 onChoose={() => void choose(font.family)}
@@ -313,6 +316,7 @@ function FontRow({
   embedded,
   busy,
   choosing,
+  imported,
   onChoose,
   onFavorite,
 }: {
@@ -323,6 +327,7 @@ function FontRow({
   embedded: EmbeddedFont[];
   busy: boolean;
   choosing: boolean;
+  imported: boolean;
   onChoose: () => void;
   onFavorite: () => void;
 }) {
@@ -370,8 +375,10 @@ function FontRow({
               </>
             ) : failed ? (
               'Baixar ao selecionar'
+            ) : imported ? (
+              'Minha fonte · neste dispositivo'
             ) : font.category === 'custom' ? (
-              'Sua fonte'
+              'Fonte do dispositivo'
             ) : (
               font.category.replace('sans-serif', 'sem serifa').replace('handwriting', 'manuscrita')
             )}
@@ -400,3 +407,45 @@ function FontRow({
     </div>
   );
 }
+
+export function PersonalFonts({ onChoose }: { onChoose: (face: EmbeddedFont) => void }) {
+  const [faces, setFaces] = useState<EmbeddedFont[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => void savedFontFaces().then((all) => {
+      if (active) setFaces(all.filter((face) => face.source === 'imported'));
+    }).catch(() => { if (active) setError('Não foi possível abrir suas fontes neste dispositivo.'); });
+    refresh();
+    window.addEventListener('axis-font-library-change', refresh);
+    return () => { active = false; window.removeEventListener('axis-font-library-change', refresh); };
+  }, []);
+  return <section className="personal-fonts" aria-label="Minhas fontes">
+    <h3 className="panel-section-label">Minhas fontes</h3>
+    <p className="panel-help">Importe suas fontes neste dispositivo. Elas acompanham os textos no projeto.</p>
+    <button className="panel-secondary" disabled={busy} onClick={() => input.current?.click()}>
+      {busy ? <LoaderCircle size={16} className="spin" /> : <Upload size={16} />} Importar fonte
+    </button>
+    <input ref={input} hidden type="file" accept=".woff2,.woff,.ttf,.otf" onChange={async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      setBusy(true); setError('');
+      try { await importFont(file); }
+      catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível importar a fonte.'); }
+      finally { setBusy(false); if (input.current) input.current.value = ''; }
+    }} />
+    <div className="personal-font-list">{[...new Map(faces.map((face) => [face.family, face])).values()].map((face) =>
+      <button key={face.family} disabled={busy} style={{fontFamily: `"${face.family}"`}} onClick={async () => {
+        setBusy(true); setError('');
+        try { await ensureFont(face.family, 400, 'normal', faces); onChoose(face); }
+        catch (err) { setError(err instanceof Error ? err.message : 'Fonte indisponível.'); }
+        finally { setBusy(false); }
+      }}><span>{face.family}</span><PlusFontIcon /></button>
+    )}</div>
+    {!faces.length && <p className="panel-help">WOFF2, WOFF, TTF ou OTF · até 10 MB.</p>}
+    {error && <p className="error-message" role="alert">{error}</p>}
+  </section>;
+}
+function PlusFontIcon() { return <Type size={15} aria-hidden="true" />; }

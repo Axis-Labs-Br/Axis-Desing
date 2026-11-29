@@ -89,12 +89,15 @@ Fontes permitidas: ${JSON.stringify(catalog.fonts)}. Escolha a fonte local mais 
     if(signal?.aborted)throw new AiError('Reconstrução cancelada.',499);
     let plan;
     try {plan=reconstructionPlanSchema.parse(JSON.parse(response.message?.content));}catch{throw new AiError('O modelo não retornou camadas válidas. Tente uma imagem com menos elementos ou texto maior.',502);}
+    let clipped=0;
+    plan.layers=plan.layers.filter(item=>item.x<1000 && item.y<1000);
+    if(!plan.layers.length)throw new AiError('O modelo não retornou camadas dentro da imagem. Tente novamente.',502);
     for(const item of plan.layers){
-      if(item.x+item.width>1000.01||item.y+item.height>1000.01)throw new AiError('O modelo posicionou uma camada fora da imagem. Tente novamente.',502);
-      // Tolerate floating-point boundary noise without silently clipping meaningful content.
+      if(item.x+item.width>1000 || item.y+item.height>1000)clipped++;
       item.width=Math.min(item.width,1000-item.x);item.height=Math.min(item.height,1000-item.y);
       if(item.kind==='text'&&!catalog.fonts.includes(item.fontFamily))throw new AiError('O modelo escolheu uma fonte indisponível. Tente novamente.',502);
     }
+    if(clipped)plan.notes.push('As caixas que ultrapassavam a borda foram ajustadas aos limites da imagem.');
     return {model,title:input.title,width:input.width,height:input.height,...plan,notes:[limitation,...plan.notes],coverage:'partial'};
   } finally {active.delete(owner);}
 }

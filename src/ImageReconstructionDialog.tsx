@@ -16,7 +16,6 @@ export function ImageReconstructionDialog({src,onClose,onApply}: {
   const [busy,setBusy]=useState(false);
   const [opening,setOpening]=useState(false);
   const [phase,setPhase]=useState('');
-  const [segment,setSegment]=useState(false);
   const [segmentationStatus,setSegmentationStatus]=useState<{available:boolean;message:string}|null>(null);
   const [error,setError]=useState('');
   const [result,setResult]=useState<{document:DesignDocument;plan:ReconstructionPlan}|null>(null);
@@ -24,7 +23,7 @@ export function ImageReconstructionDialog({src,onClose,onApply}: {
   const mounted=useRef(true);
   useEffect(()=>{
     mounted.current=true;
-    setResult(null);setError('');setSegment(false);setSegmentationStatus(null);
+    setResult(null);setError('');setSegmentationStatus(null);
     const statusRequest=new AbortController();
     fetch('/api/ai/segmentation/status',{credentials:'same-origin',signal:statusRequest.signal})
       .then(async response=>{if(!response.ok)throw new Error('Status indisponível.');return response.json();})
@@ -46,7 +45,7 @@ export function ImageReconstructionDialog({src,onClose,onApply}: {
       if(!response.ok)throw new Error(data.error || 'Não foi possível analisar a imagem.');
       const plan=data as ReconstructionPlan;
       if(controller.signal.aborted)return;
-      if(segment && segmentationStatus?.available) {
+      if(segmentationStatus?.available) {
         setPhase('Separando os objetos com SAM 2…');
         const segmentationResponse=await fetch('/api/ai/segment-image',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...prepared,layers:plan.layers}),signal:controller.signal});
         const segmentation=await segmentationResponse.json();
@@ -109,9 +108,7 @@ export function ImageReconstructionDialog({src,onClose,onApply}: {
   return <Modal title="Transformar imagem em camadas" subtitle="Reconstrução assistida por IA. Confira a prévia antes de criar um novo projeto." onClose={close} wide className="image-reconstruction-modal">
     <div className="image-reconstruction">
       <section className="image-reconstruction-segmentation">
-        <label className="checkbox-field"><input type="checkbox" checked={segment} disabled={busy || opening || !segmentationStatus?.available} onChange={event=>{setSegment(event.target.checked);setResult(null);setError('');}} />Separar objetos com SAM 2</label>
-        <p className="field-hint">{segmentationStatus?.message || 'Verificando segmentação opcional no servidor…'}</p>
-        {segment && <p className="field-hint">Objetos identificados recebem máscaras de transparência. O processamento pode demorar mais e o fundo oculto não é reconstruído.</p>}
+        <p className="field-hint" role="status">{segmentationStatus ? (segmentationStatus.available ? 'SAM 2 ativo · separação automática de objetos' : 'SAM 2 indisponível · usando recortes da imagem') : 'Verificando SAM 2…'}</p>
       </section>
       <div className="image-reconstruction-comparison">
         <figure><figcaption>Imagem original</figcaption><div className="image-reconstruction-art checkerboard"><img src={src} alt="Imagem original para reconstrução" /></div></figure>
@@ -125,11 +122,10 @@ export function ImageReconstructionDialog({src,onClose,onApply}: {
         {result.plan.model && <small>Modelo: {result.plan.model}</small>}
         {Array.isArray(result.plan.notes) && result.plan.notes.length>0 && <ul>{result.plan.notes.slice(0,10).map((note,index)=><li key={index}>{String(note).slice(0,600)}</li>)}</ul>}
       </section>}
-      <p className="image-reconstruction-limit">Textos reconhecidos e formas simples viram objetos nativos. Sem segmentação, fotos e ilustrações viram recortes retangulares. Com SAM 2, os objetos identificados podem virar imagens com transparência para mover e redimensionar separadamente; cada objeto ainda é raster, não vetor. O modelo pode omitir elementos. Fontes, posições e fundo são aproximações e podem precisar de ajuste. Não há recuperação garantida de todos os elementos nem do fundo escondido atrás deles.</p>
-      <p className="field-hint">A análise usa a imagem selecionada e o modelo visual configurado no servidor. Ao aplicar, uma cópia separada é criada; a imagem original permanece no projeto atual.</p>
+      <p className="image-reconstruction-limit">Textos e formas viram camadas editáveis; objetos usam transparência quando o SAM 2 está disponível. Confira a prévia: fontes e fundo podem precisar de ajustes.</p>
       {error && <p className="image-reconstruction-error" role="alert">{error}</p>}
       <div className="modal-footer"><button type="button" className="secondary" disabled={opening} onClick={close}>{busy?'Cancelar análise':'Cancelar'}</button>
-        <button type="button" className={result?'secondary':'primary'} disabled={busy || opening} onClick={()=>void analyze()}>{busy?<LoaderCircle className="spin" size={16}/>:<ScanLine size={16}/>} {result?'Analisar novamente':'Analisar imagem'}</button>
+        <button type="button" className={result?'secondary':'primary'} disabled={busy || opening || !segmentationStatus} onClick={()=>void analyze()}>{busy?<LoaderCircle className="spin" size={16}/>:<ScanLine size={16}/>} {result?'Analisar novamente':'Analisar imagem'}</button>
         {result && <button type="button" className="primary" disabled={busy || opening} onClick={()=>void apply()}>{opening?<LoaderCircle className="spin" size={16}/>:<Layers size={16}/>} Criar projeto editável</button>}
       </div>
     </div>

@@ -65,3 +65,7 @@ A integração usa `@modelcontextprotocol/sdk` e `zod`, sob licença MIT. Metada
 ## Reconstrução de imagem e segmentação opcional
 
 O recorte local de objetos usa opcionalmente [SAM 2.1 Hiera Tiny da Meta](https://huggingface.co/facebook/sam2.1-hiera-tiny), publicado sob Apache 2.0. Os pesos safetensors da revisão `de431c4043854a71d8101e17995dfe596bf101a5` são baixados somente pelo setup explícito e não são incluídos no repositório. A inferência usa PyTorch e Transformers no ambiente Python do servidor. O processamento de recortes do MCP usa [sharp](https://sharp.pixelplumbing.com/), com avisos disponíveis em `public/licenses/`.
+
+## Biblioteca de fotografias Commons
+
+600 fotografias distintas com origem, autor, licença e link da licença em `public/photos/stock-catalog.json`. As imagens são miniaturas locais do Wikimedia Commons, sob domínio público, CC0, CC BY ou CC BY-SA conforme cada registro. Mantenha os créditos e a licença do registro ao redistribuir a fotografia. O script `scripts/collect-stock-photos.py` registra as atribuições e não usa APIs com chaves privadas.

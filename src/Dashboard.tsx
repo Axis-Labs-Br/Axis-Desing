@@ -1,3 +1,4 @@
+import './dashboard-showcase.css';
 import { useEffect, useRef, useState } from 'react';
 import {
   Search,
@@ -24,6 +25,14 @@ import {
   LogOut,
   LoaderCircle,
   Sparkles,
+  ArrowRight,
+  Type,
+  Image as ImageIcon,
+  Layers,
+  MousePointer2,
+  Presentation,
+  FilePlus2,
+  Printer,
 } from 'lucide-react';
 import type { DesignDocument, Template } from './model';
 import type { AxisUser } from './accountApi';
@@ -109,6 +118,16 @@ export function Dashboard({
   const showingTemplates = section === 'templates' || (section === 'home' && category === 'Modelos');
   useEffect(() => { setProjectLimit(24); }, [section, search, sort]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault(); searchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, []);
   const [, refreshTemplateFonts] = useState(0);
   useEffect(() => {
     if (!showingTemplates || catalog) return;
@@ -187,7 +206,7 @@ export function Dashboard({
   };
   return (
     <div
-      className="dashboard"
+      className="dashboard dashboard-showcase"
       onClick={() => {
         if (menu) setMenu(null);
       }}
@@ -199,17 +218,6 @@ export function Dashboard({
           aria-label="Axis Design início"
         >
           <Logo />
-        </button>
-        <div className="workspace-card">
-          <div className="workspace-avatar">{user.username.slice(0, 1).toUpperCase()}</div>
-          <div>
-            <strong>{user.username}</strong>
-            <small>Espaço pessoal</small>
-          </div>
-        </div>
-        <button className="primary create-sidebar" onClick={onAiCreate}><Sparkles size={19}/> Criar com IA</button>
-        <button className="primary create-sidebar" onClick={onCreate}>
-          <Plus size={19} /> Criar um design
         </button>
         <nav aria-label="Navegação principal">
           {nav.map(({ id, label, icon: Icon }) => (
@@ -233,6 +241,7 @@ export function Dashboard({
         </nav>
         <div className="sidebar-divider" />
         <div className="sidebar-bottom">
+          <div className="sidebar-studio-card"><span><Sparkles size={21}/></span><strong>Sua próxima grande ideia.</strong><p>Transforme um começo em algo que vale compartilhar.</p><button type="button" onClick={onAiCreate}>Experimentar IA <ArrowRight size={15}/></button></div>
           <button className="nav-item help-link" onClick={() => setHelp(true)}>
             <CircleHelp size={18} /> Ajuda e atalhos
           </button>
@@ -273,11 +282,12 @@ export function Dashboard({
           <label className="workspace-search">
             <Search size={18} />
             <input
+              ref={searchRef}
               aria-label="Buscar no meu espaço"
               placeholder={
                 section === 'templates'
-                  ? 'Encontre o modelo da sua próxima ideia...'
-                  : 'Busque seus designs e suas ideias...'
+                  ? 'Buscar modelos por nome ou categoria...'
+                  : 'Buscar nos seus projetos...'
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -287,10 +297,11 @@ export function Dashboard({
                 <X size={15} />
               </button>
             ) : (
-              <kbd>⌕</kbd>
+              <kbd>Ctrl K</kbd>
             )}
           </label>
           <div className="header-actions">
+            <button className="dashboard-help-button" type="button" aria-label="Ajuda do AxisDesign" onClick={() => setHelp(true)}><CircleHelp size={21}/></button>
             <button
               className="primary mobile-create-button"
               onClick={onCreate}
@@ -300,12 +311,12 @@ export function Dashboard({
               <span>Criar</span>
             </button>
             <button
-              aria-label="Importar projeto"
+              aria-label="Importar projeto .axis"
               className="text-button import-button"
               onClick={() => inputRef.current?.click()}
             >
               <Upload size={16} />
-              <span>Importar projeto</span>
+              <span>Importar .axis</span>
             </button>
             <button
               aria-label="Importar documento"
@@ -352,14 +363,35 @@ export function Dashboard({
         <div className="dashboard-content">
           {section === 'home' && !search ? (
             <>
-              <section className="workspace-welcome">
-                <div>
-                  <h1>Área de trabalho</h1>
+              <section className="workspace-hero" aria-labelledby="workspace-hero-title">
+                <div className="workspace-hero-copy">
+                  <span className="welcome-pill"><i/> Bem-vindo de volta!</span>
+                  <h1 id="workspace-hero-title">Crie, edite e realize<br/> suas <em>ideias.</em></h1>
+                  <p>Seu espaço para transformar ideias em design.</p>
+                  <div className="workspace-hero-actions">
+                    <button type="button" className="primary" aria-label="Começar um novo design" onClick={onCreate}><Plus size={19}/> Criar um design</button>
+                    <button type="button" className="secondary" onClick={onAiCreate}><Sparkles size={18}/> Criar com IA</button>
+                  </div>
                 </div>
-                <button className="secondary workspace-templates" onClick={() => navigate('templates')}>
-                  <LayoutTemplate size={16} /> Explorar modelos
-                </button>
+                <div className="workspace-hero-art" aria-hidden="true">
+                  <div className="hero-orbit one"/><div className="hero-orbit two"/>
+                  <div className="hero-floating-tools"><Type/><ImageIcon/><Layers/><Sparkles/></div>
+                  <div className="hero-photo-frame"><img src="/photos/mountain.jpg" alt=""/><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/></div>
+                  <div className="hero-palette"><i/><i/><i/><i/></div>
+                  <MousePointer2 className="hero-cursor" size={48} fill="#10234b"/>
+                </div>
               </section>
+              <div className="workspace-quick-actions" role="group" aria-label="Comece a criar">
+                {[
+                  {label:'Design personalizado',icon:FilePlus2,action:onCreate},
+                  {label:'Explorar modelos',icon:LayoutTemplate,action:()=>navigate('templates')},
+                  {label:'Design com IA',icon:Sparkles,action:onAiCreate},
+                  {label:'Criar apresentação',icon:Presentation,action:()=>onFormat(1920,1080,'Apresentação')},
+                  {label:'Impressão A4',icon:Printer,action:()=>onFormat(2100,2970,'Documento para impressão A4',undefined,'a4')},
+                  {label:'Importar imagem ou documento',icon:Upload,action:onImportDocument},
+                ].map(({label,icon:Icon,action})=><button className="quick-action" type="button" key={label} onClick={action}><span className="quick-action-icon"><Icon size={22}/></span><strong>{label}</strong><ArrowUpRight size={17}/></button>)}
+              </div>
+              <details className="workspace-more-formats"><summary>Mais formatos para criar</summary>
               <div className="format-list" aria-label="Formatos para criar" role="group">
                 {formats.map((f) => {
                   const Icon = formatIcons[f.icon];
@@ -387,6 +419,7 @@ export function Dashboard({
                   <small>Do seu jeito</small>
                 </button>
               </div>
+              </details>
             </>
           ) : (
             <div className="page-intro">
@@ -426,6 +459,7 @@ export function Dashboard({
             </div>
             {!showingTemplates && (
               <div className="content-tools">
+                {section === 'home' && !search && <button className="workspace-view-all text-button" onClick={() => navigate('projects')}>Ver todos <ArrowRight size={15}/></button>}
                 <label className="sort-control">
                   <SlidersHorizontal size={16} />
                   <select
@@ -809,9 +843,7 @@ export function Dashboard({
             <div>
               <HardDrive size={22} />
               <p>
-                <strong>Salvamento automático local</strong>Seus projetos ficam no navegador deste
-                computador. Limpar os dados do site remove esses arquivos. Exporte um arquivo .axis
-                para guardar uma cópia ou continuar em outro navegador.
+                <strong>Seus projetos na sua conta</strong>O salvamento automático guarda os projetos na instalação do AxisDesign em que você entrou. Exporte um arquivo .axis para manter uma cópia ou continuar em outra instalação.
               </p>
             </div>
             <div>
@@ -829,6 +861,7 @@ export function Dashboard({
               </p>
             </div>
             <div className="shortcut-grid">
+              <span>Buscar no espaço</span><kbd>Ctrl K</kbd>
               <span>Desfazer</span>
               <kbd>Ctrl Z</kbd>
               <span>Refazer</span>

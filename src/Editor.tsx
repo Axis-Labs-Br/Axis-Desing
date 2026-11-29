@@ -1120,6 +1120,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
             onUpload={uploadLibrary.saveUploads}
             resizeHandle={<PanelResizeHandle panelRef={panelHolder} onResize={setMobilePanelHeight} onClose={() => setPanel(null)} />}
             onInsert={preparePlacement} toast={toast} /> : <EditorPanel
+            onAddFont={(face) => update((current) => ({ ...current, fonts: mergeFonts(current.fonts ?? [], [face]) }))}
             panel={panel ?? lastPanel.current}
             accountName={accountName}
             onClose={() => setPanel(null)}

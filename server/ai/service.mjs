@@ -13,7 +13,7 @@ import { getCatalog, searchElements } from './catalog.mjs';
 const endpoint = new URL(process.env.AXIS_OLLAMA_URL || 'http://127.0.0.1:11434');
 if (!['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password)
   throw new Error('AXIS_OLLAMA_URL inválida.');
-export const model = process.env.AXIS_AI_MODEL || 'gemma4:e2b';
+export const model = process.env.AXIS_AI_MODEL || 'gemma3:1b';
 export class AiError extends Error {
   constructor(message, status = 503) {
     super(message);

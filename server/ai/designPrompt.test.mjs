@@ -53,3 +53,11 @@ test('multi-page prompt gives a single narrative and reserves model context for 
     }
   }
 });
+
+test('local model instructions remain compact and include short content examples', async () => {
+  const { system } = await promptFor(1, 'post');
+  const direction = system.split('## Especificação desta solicitação')[0];
+  assert(direction.length < 4000, `Direction unexpectedly expanded to ${direction.length} characters`);
+  assert(direction.includes('Exemplos de conteúdo'));
+  assert(direction.includes('Tempo para se concentrar'));
+});

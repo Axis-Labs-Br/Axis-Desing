@@ -23,7 +23,7 @@ test('canvas AI previews text, applies only to original object and supports undo
   expect(response.ok()).toBe(true);
   await page.route('**/api/ai/text', (route) => {
     expect(route.request().postDataJSON().text).toBe(original);
-    return route.fulfill({ json: { model: 'gemma4:e2b', text: 'Uma pausa com mais sabor' } });
+    return route.fulfill({ json: { model: 'gemma3:1b', text: 'Uma pausa com mais sabor' } });
   });
   await page.goto('/?open=' + doc.id);
   const canvas = page.getByTestId('design-canvas');
@@ -63,7 +63,7 @@ test('document AI replaces only the selected word and preserves surrounding cont
 }) => {
   await page.route('**/api/ai/text', (route) => {
     expect(route.request().postDataJSON().text).toBe('Texto');
-    return route.fulfill({ json: { model: 'gemma4:e2b', text: 'Conteúdo' } });
+    return route.fulfill({ json: { model: 'gemma3:1b', text: 'Conteúdo' } });
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Criar um design', exact: true }).click();

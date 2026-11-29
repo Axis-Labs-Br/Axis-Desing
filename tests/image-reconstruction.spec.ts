@@ -66,7 +66,7 @@ test('uses optional SAM masks to create separate transparent raster objects',asy
   await route.fulfill({json:{masks:[{layerIndex:0,mask}],notes:['Confira o objeto segmentado.']}});
  });
  const dialog=page.getByRole('dialog',{name:'Transformar imagem em camadas'});
- await dialog.getByLabel('Separar objetos com SAM 2',{exact:true}).check();
+ await expect(dialog.getByText('SAM 2 ativo · separação automática de objetos',{exact:true})).toBeVisible();
  await dialog.getByRole('button',{name:'Analisar imagem',exact:true}).click();
  await expect(dialog.getByText('1 objeto recebeu máscara de transparência. Confira bordas e detalhes antes de aplicar.',{exact:true})).toBeVisible();
  await dialog.getByRole('button',{name:'Criar projeto editável',exact:true}).click();await expect(dialog).toBeHidden();

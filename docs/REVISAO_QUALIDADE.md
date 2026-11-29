@@ -29,3 +29,17 @@ A ferramenta `axis_reconstruct_image` e a ação **Tornar editável** analisam u
 - Compilação de produção. Testes de JPEG XL também executados no bundle de produção.
 
 A impressão exige tamanho real/100% para manter as medidas. O driver, o papel, a tinta e a resolução da imagem original continuam influenciando o resultado físico.
+
+
+## Atualização de interface e bibliotecas
+
+- Home adaptada para computador/celular, ações reais de criação e busca por Ctrl+K; arquivos `.axis` têm importação identificada separadamente.
+- Imagem importada na home pode seguir para **Separar em camadas**, sem criar um formato antes. O projeto tem o tamanho personalizado da imagem original. O SAM é usado automaticamente quando pronto.
+- Coordenadas de reconstrução que cruzam a borda são limitadas à área visível, preservando as outras camadas.
+- Remoção de fundo: modal maior, zoom por roda, mão/Espaço para arrastar e pincéis que podem ser desativados. Mover a imagem não pinta a máscara.
+- Cantos da seleção de texto escalam a fonte; alças laterais reorganizam linhas e ajustam a altura. Escalas de fonte e geometria respeitam os limites do projeto.
+- Biblioteca **Minhas fontes** local ao dispositivo, separada do catálogo e incorporada ao projeto ao usar uma fonte.
+- Criação usa `gemma3:1b`, exemplos curtos e campo que cresce até o limite antes de rolar. Não há alça de redimensionamento manual.
+- 600 fotografias Commons distintas adicionais, registradas em `public/photos/stock-catalog.json`, e 30 ilustrações vetoriais originais sem fundo em `public/elements/objects.json`. Créditos/licenças das fotos devem ser mantidos no uso dos recursos.
+- Revisadas capas de Balanço trimestral, Nexus e Atlas, preservando páginas internas. Adicionados dois conjuntos profissionais de seis páginas.
+- SAM residente: processo/modelo reutilizado; o teste local de duas inferências mediu 2308 ms e 125 ms após aquecimento. Cancelamento encerra o processo e permite inicialização posterior.

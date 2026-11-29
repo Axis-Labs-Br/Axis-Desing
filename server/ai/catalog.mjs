@@ -154,7 +154,7 @@ export async function getCatalog() {
     cached = (async () => {
       const load = async (file) =>
         JSON.parse(await readFile(path.join(projectRoot, 'public', file), 'utf8'));
-      const collections = ['creative', 'illustrations', 'lucide', 'graphics', 'axis-iimage'];
+      const collections = ['creative', 'illustrations', 'lucide', 'graphics', 'axis-iimage', 'objects'];
       const [fonts, ...loaded] = await Promise.all([
         load('fonts/manifest.json'),
         ...collections.map((name) => load(`elements/${name}.json`)),
@@ -183,7 +183,7 @@ export async function getCatalog() {
               kind:
                 collections[c] === 'creative'
                   ? 'emoji'
-                  : collections[c] === 'illustrations'
+                  : ['illustrations','objects'].includes(collections[c])
                     ? 'illustration'
                     : collections[c] === 'graphics'
                       ? 'shape'
@@ -196,10 +196,12 @@ export async function getCatalog() {
                 : { paths, viewBox, style: item.style === 'solid' ? 'solid' : 'outline' }),
             });
         }
+      const photoCredits = new Map((await load('photos/stock-catalog.json')).map(photo => [photo.id,photo]));
       for (const file of (await readdir(path.join(projectRoot, 'public/photos'))).filter((name) =>
         /^[a-z0-9-]+\.jpg$/.test(name),
       )) {
-        const name = file.replace(/\.jpg$/, '').replaceAll('-', ' ');
+        const info = photoCredits.get(file.replace('.jpg',''));
+        const name = info ? `${info.category} ${info.title} ${info.keywords}` : file.replace(/\.jpg$/, '').replaceAll('-', ' ');
         unique.set('photo-' + file.replace('.jpg', ''), {
           id: 'photo-' + file.replace('.jpg', ''),
           name,

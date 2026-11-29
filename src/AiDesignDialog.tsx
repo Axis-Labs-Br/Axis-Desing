@@ -49,6 +49,20 @@ export function AiDesignDialog({
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState('');
   const [designs, setDesigns] = useState<DesignDocument[]>([]);
+  const promptField = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const field = promptField.current;
+    if (!field) return;
+    const resize = () => {
+      field.style.height = 'auto';
+      field.style.height = `${Math.min(180, Math.max(72, field.scrollHeight))}px`;
+      field.style.overflowY = field.scrollHeight > 180 ? 'auto' : 'hidden';
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    if (field.parentElement) observer.observe(field.parentElement);
+    return () => observer.disconnect();
+  }, [prompt]);
   const request = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   const statusRequest = useRef<AbortController | null>(null);
@@ -64,7 +78,7 @@ export function AiDesignDialog({
       if (!controller.signal.aborted)
         setStatus({
           available: false,
-          model: 'gemma4:e2b',
+          model: 'gemma3:1b',
           message: 'Não foi possível verificar a conexão. Tente novamente.',
         });
     } finally {
@@ -166,6 +180,8 @@ export function AiDesignDialog({
               </label>
               <textarea
                 id="ai-brief"
+                ref={promptField}
+                rows={2}
                 data-autofocus
                 maxLength={2000}
                 minLength={12}

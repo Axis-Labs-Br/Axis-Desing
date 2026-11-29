@@ -1,3 +1,4 @@
+import stockPhotos from './data/stock-photos.json';
 import { element as el, uid } from './model';
 import type { DesignElement, Template } from './model';
 import { premiumTemplates, editorialPhotos } from './premiumTemplates';
@@ -161,6 +162,7 @@ export const formTemplates: Template[] = [
 ];
 
 export const photos = [
+  ...stockPhotos.map(photo => ({...photo, title: `${photo.category} · ${photo.title}`})),
   ...editorialPhotos,
   {
     id: 'interior',

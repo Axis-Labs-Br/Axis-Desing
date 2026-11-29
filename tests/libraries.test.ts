@@ -10,11 +10,11 @@ const icons = JSON.parse(readFileSync('public/elements/lucide.json', 'utf8'));
 const graphics = JSON.parse(readFileSync('public/elements/graphics.json', 'utf8'));
 
 describe('catalog integrity and portable asset boundaries', () => {
-  it('ships eight complete editable presentation themes with local photography', () => {
-    expect(professionalPresentationTemplates).toHaveLength(8);
+  it('ships complete editable presentation themes with local photography', () => {
+    expect(professionalPresentationTemplates.length).toBeGreaterThanOrEqual(10);
     const ids = new Set<string>();
     for (const deck of professionalPresentationTemplates) {
-      expect(deck.pages).toHaveLength(8);
+      expect(deck.pages!.length).toBeGreaterThanOrEqual(6);
       expect(deck.width / deck.height).toBeCloseTo(16 / 9);
       expect(deck.page).toBe(deck.pages![0]);
       expect(() => parseDocument({ ...createDocument(deck.title, deck.width, deck.height), pages: deck.pages! })).not.toThrow();

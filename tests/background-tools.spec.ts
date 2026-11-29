@@ -26,6 +26,28 @@ test('background brush zooms accurately, undoes strokes, and preserves source re
   await expect(dialog.getByLabel('Zoom do recorte',{exact:true})).toHaveText('150%');
   const after=(await canvas.boundingBox())!;
   expect(after.width/before.width).toBeCloseTo(1.5,1);
+  // Temporary navigation must never create brush history or change pixels.
+  const pixels = () => canvas.evaluate((c:HTMLCanvasElement) => Array.from(c.getContext('2d')!.getImageData(0,0,c.width,c.height).data).reduce((sum,value)=>sum+value,0));
+  const originalPixels = await pixels();
+  const viewport = dialog.locator('.refinement-viewport');
+  await canvas.focus();
+  await page.keyboard.down('Space');
+  const navBox=(await viewport.boundingBox())!;
+  await page.mouse.move(navBox.x+navBox.width/2,navBox.y+navBox.height/2);
+  await page.mouse.down();await page.mouse.move(navBox.x+40,navBox.y+40,{steps:5});await page.mouse.up();
+  await page.keyboard.up('Space');
+  expect(await viewport.evaluate(node=>node.scrollLeft)).toBeGreaterThan(0);
+  expect(await pixels()).toBe(originalPixels);
+  await expect(dialog.getByRole('button',{name:'Desfazer',exact:true})).toBeDisabled();
+  await dialog.getByRole('button',{name:'Apagar área',exact:true}).click();
+  await expect(dialog.getByRole('button',{name:'Apagar área',exact:true})).toHaveAttribute('aria-pressed','false');
+  await viewport.hover();
+  await page.mouse.wheel(0,-300);
+  await expect.poll(async()=>Number((await dialog.getByLabel('Zoom do recorte',{exact:true}).textContent())!.replace('%',''))).toBeGreaterThan(150);
+  expect(await pixels()).toBe(originalPixels);
+  await dialog.getByRole('button',{name:'Enquadrar imagem',exact:true}).click();
+  await dialog.getByRole('button',{name:'Aumentar zoom do recorte',exact:true}).click();
+  await dialog.getByRole('button',{name:'Apagar área',exact:true}).click();
   const alpha=() => canvas.evaluate((c:HTMLCanvasElement) => c.getContext('2d')!.getImageData(c.width/2,c.height/2,1,1).data[3]);
   await expect.poll(alpha).toBe(128);
   const paint=async () => {const b=(await canvas.boundingBox())!;await page.mouse.click(b.x+b.width/2,b.y+b.height/2);};
