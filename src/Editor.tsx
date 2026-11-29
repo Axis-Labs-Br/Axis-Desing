@@ -1,3 +1,4 @@
+import { PrintImageQuality } from './PrintImageQuality';
 import { defaultPrintGuides, PrintGuidesDialog } from './PrintGuides';
 import { PRINT_DPI, A4_RASTER_LIMIT, A4_PDF_LIMIT, a4Scale } from './printQuality';
 import './editorMenu.css';
@@ -411,7 +412,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
       height: Math.max(size * 1.35, wrapText({ ...single, textWidth: undefined }).length * size * (single.lineHeight ?? 1.2)),
     } : {}) }, commit);
   };
-  const addMany = (elements: DesignElement[], keepPosition = false) => {
+  const addMany = (elements: DesignElement[], keepPosition = false, selectResult = true) => {
     if (!elements.length) return;
     const targetPage = current.current.pages.find(item => item.id === page.id);
     if (!targetPage) return;
@@ -423,7 +424,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
     }
     changeElements([...targetPage.elements, ...elements]);
     if (activePageId.current === page.id) {
-      setSelected(elements.map((e) => e.id));
+      setSelected(selectResult ? elements.map((e) => e.id) : []);
       if (window.innerWidth <= 720) setPanel(null);
     }
   };
@@ -1459,13 +1460,13 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               drawingTool={drawingTool}
               drawColor={drawColor}
               drawWidth={drawWidth}
-              onDrawElement={asset => addMany([asset], true)}
+              onDrawElement={asset => addMany([asset], true, false)}
               onDrawingComplete={(cancelled) => { if (cancelled) setDrawingTool('select'); }}
               placement={placement}
               onPlaceElement={(asset) => { addMany([asset], true); setPlacement(null); }}
               onCancelPlacement={() => setPlacement(null)}
               toolbar={drawingToolsOpen && <DrawingToolbar tool={drawingTool} color={drawColor} width={drawWidth}
-                placement={placement} onTool={tool => { setPanMode(false); setDrawingTool(tool); setPlacement(null); setPanel(null); }}
+                placement={placement} onTool={tool => { setSelected([]); setPanMode(false); setDrawingTool(tool); setPlacement(null); setPanel(null); }}
                 onColor={setDrawColor} onWidth={setDrawWidth}
                 onNote={color => preparePlacement(createNote(color, accountName, doc.width))}
                 onText={() => { setDrawingTool('select'); setPlacement(null); addKind('text'); }}
@@ -1518,6 +1519,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                     <NumberField label="Altura (cm)" value={single.height / doc.height * 29.7} min={0.01} max={320} step={0.01} onChange={n => patch({height: n / 29.7 * doc.height})}/>
                   </div>
                   <p style={{fontSize: 12}}>Em imagens, as medidas correspondem à caixa do elemento; áreas transparentes também contam.</p>
+                  {single.kind === 'image' && single.src && <PrintImageQuality src={single.src} widthCm={single.width / doc.width * 21} heightCm={single.height / doc.height * 29.7} cropped={!!single.imageFrame || !!single.imageCrop} />}
                 </>}
                 <h4>Posição e tamanho</h4>
                 <div className="properties-grid">

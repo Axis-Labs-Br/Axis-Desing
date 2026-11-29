@@ -121,3 +121,13 @@
 @media (max-width: 720px) { .editor .editor-footer { height: 48px; min-height: 48px; } }
 
 @media (max-width: 720px) { .editor .panel-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; } .editor .panel-chips > button { flex: 0 0 auto; } }
+
+/* Drawing remains a continuous mode; selection returns explicitly via the arrow. */
+.editor .stage-drawing { cursor: crosshair; }
+.editor .stage-drawing .stage-element { cursor: crosshair; }
+.editor .floating-tools .drawing-rail button.active { background: var(--primary-soft); color: var(--primary); box-shadow: inset 0 0 0 1px #c8d9ff; }
+@media (max-width:720px) {
+  .editor .drawing-rail button { min-width:44px; min-height:44px; }
+}
+
+.print-image-quality { display:grid; gap:7px; padding:12px; margin:12px 0; background:#eef4ff; border:1px solid #dbe7ff; border-radius:12px; color:#24416c; font-size:12px; line-height:1.5; } .print-image-quality small { color:#526780; }

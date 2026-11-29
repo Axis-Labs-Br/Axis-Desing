@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Plus, ArrowUpRight, X, Upload, Table2, FileText } from 'lucide-react';
 import { AuthScreen } from './AuthScreen';
+import './creation-studio.css';
 import { LoadingScreen, Modal } from './ui';
 import { clonePage, createDocument, duplicateDocument, formats, parseDocument } from './model';
 import { formatIcons } from './formatIcons';
@@ -458,26 +459,29 @@ function WorkspaceApp() {
           wide
           className="workspace-modal create-design-modal"
           title="Criar design"
-          subtitle="Escolha o formato do projeto."
+          subtitle="Um espaço em branco, pronto para a sua próxima ideia."
           onClose={() => {
             setCreate(false);
             setCustom(false);
           }}
         >
+          <div className="creation-section-heading"><div><span>COMECE PELO FORMATO</span><h3>O que vamos criar?</h3></div><small>{formats.length + 2} formatos</small></div>
           <div className="create-formats">
             {formats.map((f) => {
               const Icon = formatIcons[f.icon];
               return (
               <button
                 key={f.name}
+                className={f.printFormat ? 'create-format-print' : undefined}
                 onClick={() => void openNew(createDocument(f.name, f.width, f.height, undefined, f.mode, f.printFormat))}
               >
                 <span className="create-format-symbol">
                   <Icon size={21} strokeWidth={1.7} />
                 </span>
+                <span className="create-format-caption">{f.printFormat ? 'IMPRESSÃO' : f.mode === 'whiteboard' ? 'IDEIAS E PLANEJAMENTO' : f.icon === 'presentation' ? 'APRESENTAÇÕES' : 'DESIGN DIGITAL'}</span>
                 <strong>{f.name}</strong>
                 <small>
-                  {f.printFormat ? '21 × 29,7 cm · Folha branca' : f.mode === 'whiteboard' ? 'Área livre para suas ideias' : `${f.width} × ${f.height} px`}
+                  {f.printFormat ? '21 × 29,7 cm · Tamanho real' : f.mode === 'whiteboard' ? 'Área livre para suas ideias' : `${f.width} × ${f.height} px`}
                 </small>
                 <ArrowUpRight size={17} />
               </button>
@@ -508,13 +512,14 @@ function WorkspaceApp() {
               <ArrowUpRight size={17} />
             </button>
           </div>
+          <aside className="creation-print-note"><span className="creation-paper-symbol" aria-hidden="true">A4</span><div><strong>Vai imprimir? Comece com a folha A4.</strong><p>21 × 29,7 cm. Ajuste as imagens em centímetros no editor e escolha a resolução ao exportar. PDF até 1200 dpi; imagens até 600 dpi. Mais dpi não recupera detalhes de uma foto pequena.</p></div></aside>
           <button
             className={`custom-size-toggle ${custom ? 'active' : ''}`}
             aria-expanded={custom}
             onClick={() => setCustom(!custom)}
           >
             <Plus size={17} />
-            Usar tamanho personalizado<span>px</span>
+            Usar tamanho personalizado<span>Pixels · px</span>
           </button>
           {custom && (
             <form
@@ -531,6 +536,7 @@ function WorkspaceApp() {
                   );
               }}
             >
+              <div className="creation-custom-heading"><strong>Suas próprias dimensões</strong><small>Design digital · pixels</small></div>
               <label className="field-label">
                 Nome do design
                 <input
@@ -543,26 +549,36 @@ function WorkspaceApp() {
               </label>
               <div className="dimension-fields">
                 <label className="field-label">
-                  Largura
+                  Largura (px)
                   <input
                     aria-label="Largura do design"
                     className="text-input"
                     type="number"
                     min="100"
                     max="8000"
+                    step="1"
+                    inputMode="numeric"
+                    required
+                    aria-invalid={!validDimensions}
+                    aria-describedby="custom-dimensions-hint"
                     value={width}
                     onChange={(e) => setWidth(e.target.value)}
                   />
                 </label>
                 <X size={17} />
                 <label className="field-label">
-                  Altura
+                  Altura (px)
                   <input
                     aria-label="Altura do design"
                     className="text-input"
                     type="number"
                     min="100"
                     max="8000"
+                    step="1"
+                    inputMode="numeric"
+                    required
+                    aria-invalid={!validDimensions}
+                    aria-describedby="custom-dimensions-hint"
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
                   />
@@ -571,14 +587,14 @@ function WorkspaceApp() {
                   Criar design <ArrowUpRight size={16} />
                 </button>
               </div>
-              <small className="field-hint">Entre 100 e 8.000 px em cada dimensão.</small>
+              <small id="custom-dimensions-hint" className={`field-hint ${!validDimensions ? 'creation-dimension-error' : ''}`} aria-live="polite">{validDimensions ? `${Number(width).toLocaleString('pt-BR')} × ${Number(height).toLocaleString('pt-BR')} px · Use o formato A4 para medidas de impressão em centímetros.` : 'Use números inteiros entre 100 e 8.000 px em cada dimensão.'}</small>
             </form>
           )}
           <div className="create-import">
             <Upload size={16} />
-            <span>Já tem um projeto Axis?</span>
+            <span>Continuar um projeto Axis</span>
             <label>
-              Importar arquivo
+              Importar .axis
               <input
                 type="file"
                 accept=".axis,.json"
@@ -592,12 +608,12 @@ function WorkspaceApp() {
           </div>
           <div className="create-import">
             <Upload size={16} />
-            <span>Trazer um PDF ou outro documento para editar</span>
+            <span>PDF, imagem ou outro documento</span>
             <label>
               Escolher arquivo
               <input
                 type="file"
-                accept=".pdf,.docx,.pptx,.odt,.txt,.md,.markdown,.html,.htm,.svg,.png,.jpg,.jpeg,.webp,.gif"
+                accept=".pdf,.docx,.pptx,.odt,.txt,.md,.markdown,.html,.htm,.svg,.png,.jpg,.jpeg,.webp,.gif,.jxl"
                 hidden
                 onChange={(e) => {
                   const f = e.target.files?.[0];

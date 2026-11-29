@@ -68,3 +68,7 @@ A integração usa `@modelcontextprotocol/sdk` e `zod`, sob licença MIT. Metada
 ## Biblioteca de fotografias Commons
 
 600 fotografias distintas com origem, autor, licença e link da licença em `public/photos/stock-catalog.json`. As imagens são miniaturas locais do Wikimedia Commons, sob domínio público, CC0, CC BY ou CC BY-SA conforme cada registro. Mantenha os créditos e a licença do registro ao redistribuir a fotografia. O script `scripts/collect-stock-photos.py` registra as atribuições e não usa APIs com chaves privadas.
+
+## Componente nativo de imagens
+
+O worker Rust utiliza `image` (MIT/Apache-2.0), `base64` (MIT/Apache-2.0), `sha2` (MIT/Apache-2.0) e `serde_json` (MIT/Apache-2.0). Versões transitivas são fixadas em `native/image-upload/Cargo.lock`; os avisos/licenças completos acompanham os respectivos pacotes no registro Cargo. O binário de desenvolvimento e a pasta `target` não são distribuídos neste repositório.

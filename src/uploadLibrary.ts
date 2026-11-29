@@ -9,6 +9,7 @@ export interface ImageUpload {
   width: number;
   height: number;
   createdAt?: number;
+  thumbnail?: string;
 }
 
 let databasePromise: Promise<IDBDatabase> | null = null;
@@ -121,12 +122,22 @@ export async function prepareImageUpload(file: File): Promise<ImageUpload> {
   file = await normalizeJxlFile(file);
   if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type))
     throw new Error('Use PNG, JPG, WebP, GIF ou JPEG XL de até 15 MB.');
+  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+  const prepared = isLocal && file.size >= 256 * 1024 ? fetch('/api/images/prepare', {
+    method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type},body:file,signal:AbortSignal.timeout(8000),
+  }).then(async response => response.ok ? response.json() : null).catch(()=>null) : Promise.resolve(null);
   const src = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
     reader.readAsDataURL(file);
   });
+  const native = await prepared;
+  if (native && Number.isInteger(native.width) && native.width > 0 && native.width <= 32767 &&
+      Number.isInteger(native.height) && native.height > 0 && native.height <= 32767 && native.width * native.height <= 40_000_000 &&
+      typeof native.thumbnail === 'string' && /^data:image\/png;base64,/.test(native.thumbnail) && native.thumbnail.length < 2 * 1024 * 1024) {
+    return {id:uid(),name:originalName.slice(0,80),src,width:native.width,height:native.height,thumbnail:native.thumbnail};
+  }
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -139,5 +150,16 @@ export async function prepareImageUpload(file: File): Promise<ImageUpload> {
     throw new Error('Use uma imagem de até 40 megapixels e 32.767 pixels por lado.');
   if (src.length > 36 * 1024 * 1024)
     throw new Error('A imagem convertida ficou muito grande para o projeto. Use uma versão menor.');
-  return { id: uid(), name: originalName.slice(0, 80), src, width, height };
+  let thumbnail: string | undefined;
+  let bitmap: ImageBitmap | undefined;
+  try {
+    const ratio=Math.min(1,256/width,256/height);
+    const tw=Math.max(1,Math.round(width*ratio)),th=Math.max(1,Math.round(height*ratio));
+    bitmap=typeof createImageBitmap==='function' ? await createImageBitmap(file,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'}) : undefined;
+    const canvas=document.createElement('canvas');canvas.width=tw;canvas.height=th;
+    const context=canvas.getContext('2d');
+    if(context){context.drawImage(bitmap ?? image,0,0,tw,th);thumbnail=canvas.toDataURL('image/png');}
+  } catch { /* A thumbnail failure must never prevent importing the original. */ }
+  finally {bitmap?.close();}
+  return { id: uid(), name: originalName.slice(0, 80), src, width, height, thumbnail };
 }

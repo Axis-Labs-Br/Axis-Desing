@@ -14,3 +14,9 @@ export function printStrips(width: number, height: number) {
     return {top, height: Math.min(stripHeight, height - top)};
   });
 }
+
+/** Pixel density at the physical size, independent from export DPI and zoom. */
+export function imagePrintDensity(pixelWidth: number, pixelHeight: number, widthCm: number, heightCm: number): number | null {
+  if (![pixelWidth, pixelHeight, widthCm, heightCm].every(value => Number.isFinite(value) && value > 0)) return null;
+  return Math.min(pixelWidth / (widthCm / 2.54), pixelHeight / (heightCm / 2.54));
+}

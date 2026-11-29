@@ -587,7 +587,7 @@ export function EditorPanel({
                       }}
                       onClick={() => addImage(upload.src, upload.name, upload.width, upload.height)}
                     >
-                      <img src={upload.src} alt={upload.name} loading="lazy" />
+                      <img src={upload.thumbnail ?? upload.src} alt={upload.name} loading="lazy" />
                       <span>{upload.name}</span>
                     </button>
                     <button
@@ -838,7 +838,7 @@ export function EditorPanel({
                     aria-label={`Usar upload ${upload.name}`}
                     onClick={() => chooseReplacement(upload.src, upload.name)}
                   >
-                    <img src={upload.src} alt="" />
+                    <img src={upload.thumbnail ?? upload.src} alt="" />
                     <span>{upload.name}</span>
                   </button>
                 ))}

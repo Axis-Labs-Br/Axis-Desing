@@ -45,3 +45,11 @@ Removidos a criação automática de posts por IA local e o mecanismo de reconst
 ## Refinamento visual desktop e mobile
 
 Home com hero navy/azul, cards e ações reais; editor com superfícies claras, painéis e toolbar consistentes. Controles mobile com áreas de toque maiores, modais dentro da altura disponível e categorias horizontais. Validação de criação A4 e ausência de overflow em 390, 768 e 1440 px, além de importação, menus e pincel. O redimensionamento de texto mantém o comportamento original escolhido pelo usuário.
+
+## Preparação de imagens e impressão
+
+O componente opcional Rust em `native/image-upload` gera miniaturas de até 256 px e valida dimensões fora da interface. Compile com `npm run native:build`; os binários/target não são publicados no Git. `npm run native:test` verifica o componente. O backend mantém fallback Sharp quando o binário está ausente ou o formato exige tratamento especial, incluindo orientação EXIF.
+
+A preparação nativa automática é usada apenas no acesso local, em arquivos a partir de 256 KiB. No acesso externo, miniaturas são preparadas no navegador para evitar um envio adicional da imagem pela rede. A imagem usada no projeto não é substituída pela miniatura; a conversão de JPEG XL para PNG compatível continua existindo. Miniaturas reduzem o custo da galeria, sem promessa de acelerar a conexão de internet.
+
+No A4, a resolução efetiva da foto é estimada pelo número de pixels e pelo tamanho em centímetros. Isso é diferente do DPI de exportação: aumentar DPI não cria detalhes na foto. PNG/JPG/JXL mantêm os limites raster; PDF admite até 1200 dpi, preservando o tamanho físico da folha.

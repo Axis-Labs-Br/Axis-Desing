@@ -10,7 +10,10 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "mcp": "node server/ai/mcp.mjs",
-    "test:ai": "node --test server/ai/*.test.mjs"
+    "test:ai": "node --test server/ai/*.test.mjs",
+    "native:build": "cargo build --release --manifest-path native/image-upload/Cargo.toml",
+    "native:test": "cargo test --manifest-path native/image-upload/Cargo.toml",
+    "test:images": "node --test server/imagePreparation.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",

@@ -23,3 +23,5 @@ docs/screenshots/signature-panel-*.png
 __pycache__/
 .venv/
 test-results-*/
+
+native/**/target/

@@ -1364,3 +1364,34 @@ test.describe('mobile canvas navigation', () => {
     await client.detach();
   });
 });
+
+test.describe('continuous touch drawing', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('touch strokes remain unselected and undo removes only the last stroke', async ({page}) => {
+    await fixture(page, []);
+    await page.getByRole('button', {name:'Desenho',exact:true}).click();
+    const tools=page.getByRole('toolbar',{name:'Ferramentas de desenho'});
+    await tools.getByRole('button',{name:'Lápis',exact:true}).click();
+    await page.getByRole('button',{name:'Fechar ajustes do desenho'}).click();
+    const client=await page.context().newCDPSession(page);
+    const stroke=async(y:number)=>{
+      const from=await canvasPoint(page,180,y),to=await canvasPoint(page,580,y);
+      const touch=(x:number,yy:number)=>[{id:1,x,y:yy,radiusX:2,radiusY:2,force:1}];
+      await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touch(from.x,from.y)});
+      await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touch(to.x,to.y)});
+      await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    };
+    const canvas=page.getByTestId('design-canvas');
+    await stroke(200);await stroke(320);
+    await expect(canvas.locator('[data-kind="vector"]')).toHaveCount(2);
+    await expect(page.getByTestId('resize-se')).toHaveCount(0);
+    await expect(tools.getByRole('button',{name:'Lápis',exact:true})).toHaveAttribute('aria-pressed','true');
+    await page.getByRole('button',{name:'Desfazer',exact:true}).click();
+    await expect(canvas.locator('[data-kind="vector"]')).toHaveCount(1);
+    await stroke(420);
+    await expect(canvas.locator('[data-kind="vector"]')).toHaveCount(2);
+    await tools.getByRole('button',{name:'Selecionar',exact:true}).click();
+    await expect(tools.getByRole('button',{name:'Selecionar',exact:true})).toHaveAttribute('aria-pressed','true');
+    await client.detach();
+  });
+});

@@ -1500,7 +1500,7 @@ export function CanvasStage({
                 <ElementView e={placementAt(placementPoint ?? { x: doc.width / 2, y: doc.height / 2 })!} />
               </g>}
             </g>
-            {!preview && !editing && (
+            {!preview && !editing && drawingTool === 'select' && (
               <g className="stage-selection" fill="none" stroke="#1556f5" strokeWidth={1.5 / zoom}>
                 {page.elements
                   .filter((e) => selected.includes(e.id) && e.locked && !e.hidden)

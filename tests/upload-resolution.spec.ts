@@ -16,7 +16,8 @@ test('keeps original high resolution image pixels in uploads and the saved desig
  const item=panel.getByTitle('Adicionar foto-4000px.png',{exact:true});
  await expect(item).toBeVisible();
  const size=()=>item.locator('img').evaluate(img=>({width:(img as HTMLImageElement).naturalWidth,height:(img as HTMLImageElement).naturalHeight}));
- await expect.poll(size).toEqual({width:4000,height:2000});
+ // The gallery uses a small preview; the inserted/saved source remains full resolution.
+ await expect.poll(size).toEqual({width:256,height:128});
  await item.click();
  const id=await page.evaluate(()=>sessionStorage.getItem('axis-active-design'));
  await expect.poll(async()=>{

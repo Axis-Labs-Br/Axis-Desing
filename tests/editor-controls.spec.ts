@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 async function openDeck(page: any) {
   await page.goto('/');
@@ -107,10 +108,14 @@ test('A4 print canvas preserves centimeter dimensions and exports a physical A4 
   expect(Number(box![2])*25.4/72).toBeCloseTo(297,3);
   expect(pdf).toMatch(/\/Width 9921\s+\/Height 403/);
   expect(pdf).toMatch(/\/Width 9921\s+\/Height 329/);
+  await page.context().route('**/__test_pdf/*', async route => {
+    const name = new URL(route.request().url()).pathname.endsWith('/pdf.worker.mjs') ? 'pdf.worker.mjs' : 'pdf.mjs';
+    await route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../node_modules/pdfjs-dist/build/${name}`,import.meta.url))});
+  });
   const rendered = await page.evaluate(async base64 => {
-    const modulePath = '/node_modules/pdfjs-dist/build/pdf.mjs';
+    const modulePath = '/__test_pdf/pdf.mjs';
     const lib = await import(/* @vite-ignore */ modulePath);
-    lib.GlobalWorkerOptions.workerSrc = '/node_modules/pdfjs-dist/build/pdf.worker.mjs';
+    lib.GlobalWorkerOptions.workerSrc = '/__test_pdf/pdf.worker.mjs';
     const document = await lib.getDocument({data: Uint8Array.from(atob(base64),c=>c.charCodeAt(0))}).promise;
     const page = await document.getPage(1), viewport = page.getViewport({scale:3});
     const canvas = window.document.createElement('canvas');
