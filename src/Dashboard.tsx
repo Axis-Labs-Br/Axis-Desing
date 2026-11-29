@@ -105,6 +105,17 @@ export function Dashboard({
   const [category, setCategory] = useState('Todos');
   const [sort, setSort] = useState('recent');
   const [menu, setMenu] = useState<string | null>(null);
+  const menuAnchor = useRef<DOMRect | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
+    const scroll = (event: Event) => { if (!(event.target instanceof Element && event.target.closest('.project-menu'))) close(); };
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', scroll, true);
+    window.addEventListener('keydown', escape);
+    return () => { window.removeEventListener('resize', close); window.removeEventListener('scroll', scroll, true); window.removeEventListener('keydown', escape); };
+  }, [menu]);
   const [rename, setRename] = useState<ProjectItem | null>(null);
   const [newName, setNewName] = useState('');
   const [help, setHelp] = useState(false);
@@ -626,6 +637,7 @@ export function Dashboard({
                           className={menu === doc.id ? 'active' : ''}
                           onClick={(e) => {
                             e.stopPropagation();
+                            menuAnchor.current = e.currentTarget.getBoundingClientRect();
                             setMenu(menu === doc.id ? null : doc.id);
                           }}
                         >
@@ -633,7 +645,18 @@ export function Dashboard({
                         </IconButton>
                       </div>
                       {menu === doc.id && (
-                        <div className="dropdown project-menu" onClick={(e) => e.stopPropagation()}>
+                        <div className="dropdown project-menu" ref={(node) => {
+                          const anchor = menuAnchor.current;
+                          if (!node || !anchor) return;
+                          const edge = 12, gap = 6;
+                          node.style.maxHeight = `${Math.max(80, window.innerHeight - edge * 2)}px`;
+                          const bounds = node.getBoundingClientRect();
+                          const below = window.innerHeight - anchor.bottom - edge - gap;
+                          const above = anchor.top - edge - gap;
+                          const top = below >= bounds.height || below >= above ? anchor.bottom + gap : anchor.top - gap - bounds.height;
+                          node.style.top = `${Math.max(edge, Math.min(top, window.innerHeight - bounds.height - edge))}px`;
+                          node.style.left = `${Math.max(edge, Math.min(anchor.right - bounds.width, window.innerWidth - bounds.width - edge))}px`;
+                        }} onClick={(e) => e.stopPropagation()}>
                           {doc.deletedAt ? (
                             <>
                               <button

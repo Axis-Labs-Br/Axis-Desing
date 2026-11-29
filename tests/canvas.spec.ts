@@ -1385,3 +1385,19 @@ test('text corners scale font and side handles reflow height without clipping', 
   expect(lines).toBeGreaterThan(1);
   expect(reflow.height).toBeGreaterThanOrEqual(lines*font*1.2-0.1);
 });
+
+test('short title corner follows pointer without amplifying vertical jitter', async ({page}) => {
+  await fixture(page,[element('short-title',120,120,600,48,{kind:'text',text:'Título profissional',fontSize:32,fontFamily:'DM Sans'})]);
+  const text=page.getByTestId('design-canvas').locator('[data-kind="text"]');
+  await text.click();
+  const box=(await page.getByTestId('resize-se').boundingBox())!;
+  const start={x:box.x+box.width/2,y:box.y+box.height/2};
+  const before=await geometry(text);
+  await drag(page,start,{x:start.x+8,y:start.y+8});
+  const after=await geometry(text);
+  const canvas=(await page.getByTestId('design-canvas').boundingBox())!;
+  const viewBox=(await page.getByTestId('design-canvas').getAttribute('viewBox'))!.split(' ').map(Number);
+  const screenGrowth=(after.width-before.width)*canvas.width/viewBox[2];
+  expect(screenGrowth).toBeGreaterThan(0);
+  expect(screenGrowth).toBeLessThan(16);
+});

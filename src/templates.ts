@@ -162,7 +162,7 @@ export const formTemplates: Template[] = [
 ];
 
 export const photos = [
-  ...stockPhotos.map(photo => ({...photo, title: `${photo.category} · ${photo.title}`})),
+  ...stockPhotos.filter(photo => !new Set(['stock-ddhgglfmoaepkhkmoe','stock-hglpjeknbcbgnjeofc','stock-jglmghnjmemomakkko','stock-aeedhjmidmgmbejhdi','stock-kfkigmdcdaagbijlie','stock-phcfldpfhdcijfgoij','stock-himljlcicgbkckeifc','stock-oohljjmendihjfpoaf']).has(photo.id)).map(photo => ({...photo, title: `${photo.category} · ${photo.title}`})),
   ...editorialPhotos,
   {
     id: 'interior',

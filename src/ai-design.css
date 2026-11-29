@@ -1,7 +1,7 @@
 .modal.ai-design-dialog {
   --ai-ink: #182746;
   --ai-muted: #68778e;
-  --ai-accent: #425bdb;
+  --ai-accent: var(--brand);
   --ai-line: #e0e7f2;
   background: #ffffff;
   color: var(--ai-ink);
@@ -55,7 +55,7 @@
     box-shadow 0.15s;
 }
 .ai-prompt-box:focus-within {
-  border-color: #5b71e8;
+  border-color: var(--brand);
   box-shadow:
     0 0 0 3px #a3738e10,
     0 7px 22px #49263b09;
@@ -132,7 +132,7 @@
     transform 0.15s;
 }
 .ai-send:hover:not(:disabled) {
-  background: #3349ba;
+  background: var(--primary-hover);
   transform: translateY(-1px);
 }
 .ai-send:disabled {
@@ -274,7 +274,7 @@
   align-items: start;
 }
 .ai-overline {
-  color: #425bdb;
+  color: var(--brand);
   font-size: 10px;
   letter-spacing: 1.7px;
   font-weight: 700;
@@ -350,9 +350,9 @@
   font-size: 12px;
 }
 .ai-page-navigation button[aria-pressed='true'] {
-  background: #425bdb;
+  background: var(--brand);
   color: white;
-  border-color: #425bdb;
+  border-color: var(--brand);
 }
 .ai-design-results {
   display: grid;

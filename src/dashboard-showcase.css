@@ -335,3 +335,16 @@
 .modal.create-design-modal::-webkit-scrollbar,.modal.ai-design-dialog::-webkit-scrollbar{display:none;}
 .modal.create-design-modal .create-formats button{border-radius:16px;}
 .modal.ai-design-dialog .ai-prompt-box{border-radius:20px;}
+
+/* Project actions stay inside the viewport and flip above the trigger when needed. */
+.dashboard.dashboard-showcase .project-menu {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  width: min(264px, calc(100vw - 24px));
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 150;
+  border-radius: 16px;
+}

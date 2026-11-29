@@ -517,7 +517,7 @@ export function EditorPanel({
                   </button>
                 ))}
             </div>
-            {photos.filter(p => matches(`${p.title} ${p.author} ${p.id}`, query)).length > photoLimit && <button type="button" className="secondary" onClick={() => setPhotoLimit(value => value + 72)}>Carregar mais fotos</button>}
+            {photos.filter(p => matches(`${p.title} ${p.author} ${p.id}`, query)).length > photoLimit && <button type="button" className="secondary photo-load-more" onClick={() => setPhotoLimit(value => value + 72)}>Carregar mais fotos</button>}
             <p className="field-hint">{photos.length} fotos disponíveis. <a href="/photos/stock-catalog.json" target="_blank" rel="noreferrer">Créditos e licenças</a></p>
             {!photos.some((p) => matches(`${p.title} ${p.author} ${p.id}`, query)) &&
               empty('Nenhuma foto encontrada. Tente natureza, casa ou retrato.')}
