@@ -1062,14 +1062,7 @@ export function CanvasStage({
         const ratio = e.width / e.height;
         if ((east || west) && !(north || south)) height = width / ratio;
         else if ((north || south) && !(east || west)) width = height * ratio;
-        else if (scaleText) {
-          // Project the pointer onto the aspect-ratio diagonal. Choosing the
-          // largest relative axis amplified tiny vertical moves on short titles.
-          const projected = Math.max(2 / e.width, 2 / e.height,
-            (width * e.width + height * e.height) / (e.width * e.width + e.height * e.height));
-          width = e.width * projected;
-          height = e.height * projected;
-        } else if (Math.abs(width / e.width - 1) > Math.abs(height / e.height - 1))
+        else if (Math.abs(width / e.width - 1) > Math.abs(height / e.height - 1))
           height = width / ratio;
         else width = height * ratio;
         const scale = Math.max(width / e.width, 2 / e.width, 2 / e.height);
