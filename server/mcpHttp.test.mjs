@@ -17,6 +17,11 @@ test('HTTP MCP authenticates, lists tools and creates an editable downloadable p
   assert((await client.listTools()).tools.some(t=>t.name==='axis_create_editable_design'));
   const result=await client.callTool({name:'axis_create_editable_design',arguments:{title:'HTTP Design',width:1080,height:1080,pages:[{background:'#ffffff',layers:[{kind:'rect',name:'Bloco',x:100,y:100,width:200,height:200,fill:'#1556f5'}]}]}});
   assert(!result.isError,JSON.stringify(result));const payload=JSON.parse(result.content[0].text);assert.equal(payload.files[0].document.pages[0].elements[0].kind,'rect');
-  const download=payload.files[0].downloadUrl;assert.match(await(await fetch(download)).text(),/Baixar projeto Axis/);assert.equal((await fetch(download,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({key:'bad'})})).status,403);assert.equal((await fetch(download,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({key:token})})).status,200);assert.equal((await fetch(download,{headers:{Authorization:`Bearer ${token}`}})).status,200);
+  const download=payload.files[0].downloadUrl;
+  assert.equal((await fetch(download)).status,200);
+  const tampered=new URL(download);tampered.searchParams.set('expires','1');assert.equal((await fetch(tampered)).status,403);
+  const unsigned=new URL(download);unsigned.search='';assert.equal((await fetch(unsigned)).status,401);
+  assert.equal((await fetch(payload.files[0].authenticatedDownloadUrl,{headers:{Authorization:`Bearer ${token}`}})).status,200);
+
  }finally{await client.close();await new Promise(resolve=>service.close(resolve));}
 });

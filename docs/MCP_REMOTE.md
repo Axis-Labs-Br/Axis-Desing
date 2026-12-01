@@ -58,9 +58,9 @@ Esta mudança fornece o servidor; não provisiona domínio nem túnel público a
 
 Peça à IA: “Use o Axis MCP. Consulte o catálogo, busque fotos de arquitetura e crie uma apresentação de 4 páginas, com textos editáveis, hierarquia clara e margens consistentes.”
 
-O resultado contém `files[].document`, o projeto completo, e `files[].downloadUrl`. O cliente pode salvar o documento como JSON com extensão `.axis`, ou baixar o arquivo usando o mesmo cabeçalho Authorization. Importe o arquivo no Axis por **Importar .axis**. Não escreve na conta nem altera projetos existentes. Previews SVG retornam como conteúdo, não caminhos privados do servidor.
+O resultado contém `files[].document`, o projeto completo, e `files[].downloadUrl`. O cliente pode salvar o documento como JSON com extensão `.axis`, ou abrir o downloadUrl diretamente no navegador (link assinado válido por 30 minutos). Importe o arquivo no Axis por **Importar .axis**. Não escreve na conta nem altera projetos existentes. Previews SVG retornam como conteúdo, não caminhos privados do servidor.
 
-Os downloads são privados ao token do servidor. Use uma instância/token por pessoa ou ambiente de confiança: ainda não existe autorização por conta. São mantidos até 256 endereços de download na memória; reiniciar invalida esses endereços. Os arquivos persistem em `.axis-data/ai-exports` e devem ser limpos pelo administrador conforme necessidade. Limites: 4 chamadas simultâneas e 24 MiB por pedido. Não há publicação automática nem recuperação de camadas de imagem raster.
+Os links assinados concedem acesso ao arquivo específico por 30 minutos: quem possui o link pode baixar nesse período. Não compartilhe links de arquivos privados. authenticatedDownloadUrl exige o token do servidor. Use uma instância/token por pessoa ou ambiente de confiança: ainda não existe autorização por conta. São mantidos até 256 endereços de download na memória; reiniciar invalida esses endereços. Os arquivos persistem em `.axis-data/ai-exports` e devem ser limpos pelo administrador conforme necessidade. Limites: 4 chamadas simultâneas e 24 MiB por pedido. Não há publicação automática nem recuperação de camadas de imagem raster.
 
 ## Validar
 
@@ -71,3 +71,5 @@ Os downloads são privados ao token do servidor. Use uma instância/token por pe
 Use a mesma URL `/mcp`. Nas opções OAuth do Claude, selecione **Registrar automaticamente**. O servidor oferece descoberta OAuth, cadastro dinâmico e Authorization Code com PKCE S256. Ao abrir a tela Axis, use a chave privada do MCP e autorize. Não use a senha da conta Axis: esta instância autentica o administrador pela chave MCP. A chave está no arquivo local ignorado `.tools/mcp-connection.private.json`, campo `token`.
 
 Tokens OAuth expiram em uma hora, não há refresh token; reconecte quando expirar. Reiniciar o processo invalida clientes/códigos/tokens OAuth. O fluxo é para uma instância pessoal, sem autorização por conta. Para clientes que usam a identidade publicada CIMD, escolha cadastro automático (DCR) nesta versão.
+
+Os links assinados sobrevivem a reinícios enquanto a chave e o domínio permanecerem iguais e o arquivo existir. Tokens OAuth continuam sujeitos à validade da sessão descrita acima.
