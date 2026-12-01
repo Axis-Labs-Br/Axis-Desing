@@ -16,7 +16,7 @@ export function createAxisMcpHttp({token,allowedHosts=['127.0.0.1:4333','localho
   if(!allowedHosts.includes(req.headers.host))return reply(res,403,'Host não permitido.');
   const url=new URL(req.url,'http://localhost');
   if(oauth && ['/register','/token'].includes(url.pathname) || oauth && url.pathname.startsWith('/.well-known/')) {if(await oauth.handle(req,res,url))return;}
-  if(req.headers.origin&&!origins.has(req.headers.origin))return reply(res,403,'Origem não permitida.');
+  if(req.headers.origin&&!origins.has(req.headers.origin)){console.warn('MCP origin rejected',JSON.stringify({path:url.pathname,origin:req.headers.origin}));return reply(res,403,'Origem não permitida.');}
   if(req.headers.origin){res.setHeader('Access-Control-Allow-Origin',req.headers.origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Expose-Headers','WWW-Authenticate,Mcp-Session-Id,Mcp-Protocol-Version');}
   if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'POST,GET,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type,Accept,Mcp-Protocol-Version,Mcp-Session-Id','Access-Control-Max-Age':'600'});res.end();return;}
   if(oauth && await oauth.handle(req,res,url))return;
