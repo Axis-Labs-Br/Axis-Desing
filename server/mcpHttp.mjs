@@ -1,3 +1,4 @@
+import {createMcpOAuth} from './mcpOAuth.mjs';
 import {createServer} from 'node:http';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -8,12 +9,16 @@ import path from 'node:path';
 export function createAxisMcpHttp({token,allowedHosts=['127.0.0.1:4333','localhost:4333'],allowedOrigins=[],publicUrl}={}) {
  if(typeof token!=='string'||token.length<32)throw new Error('Configure AXIS_MCP_TOKEN com pelo menos 32 caracteres.');
  const artifacts=new Map();let active=0;
+ const oauth=publicUrl?createMcpOAuth({issuer:publicUrl.replace(/\/$/,''),secret:token}):null;
  const reply=(res,status,message)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:message}));};
  return createServer(async(req,res)=>{
   if(!allowedHosts.includes(req.headers.host))return reply(res,403,'Host não permitido.');
-  if(req.headers.origin&&!allowedOrigins.includes(req.headers.origin))return reply(res,403,'Origem não permitida.');
+  const url=new URL(req.url,'http://localhost');
+  if(oauth && ['/register','/token'].includes(url.pathname) || oauth && url.pathname.startsWith('/.well-known/')) {if(await oauth.handle(req,res,url))return;}
+  if(req.headers.origin&&!allowedOrigins.includes(req.headers.origin)&&!(url.pathname==='/approve'&&req.headers.origin===publicUrl))return reply(res,403,'Origem não permitida.');
+  if(oauth && await oauth.handle(req,res,url))return;
   const supplied=Buffer.from(req.headers.authorization?.replace(/^Bearer /,'')||'');const expected=Buffer.from(token);
-  if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected)){res.setHeader('WWW-Authenticate','Bearer');return reply(res,401,'Token obrigatório.');}
+  if(!(supplied.length===expected.length&&timingSafeEqual(supplied,expected))&&!oauth?.valid(supplied.toString())){res.setHeader('WWW-Authenticate',publicUrl?`Bearer resource_metadata="${publicUrl}/.well-known/oauth-protected-resource/mcp"`:'Bearer');return reply(res,401,'Token obrigatório.');}
   const pathname=new URL(req.url,'http://localhost').pathname;
   if(req.method==='GET'&&pathname.startsWith('/artifacts/')) {
    const item=artifacts.get(pathname.slice(11));if(!item)return reply(res,404,'Arquivo não encontrado.');

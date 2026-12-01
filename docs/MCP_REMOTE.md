@@ -65,3 +65,9 @@ Os downloads são privados ao token do servidor. Use uma instância/token por pe
 ## Validar
 
 `npm run test:mcp:http` exercita conexão com o cliente MCP oficial, autenticação, bloqueio de origem externa, listagem de ferramentas, criação editável e download privado. `npm run mcp` continua disponível para clientes stdio locais.
+
+## Claude: conector personalizado
+
+Use a mesma URL `/mcp`. Nas opções OAuth do Claude, selecione **Registrar automaticamente**. O servidor oferece descoberta OAuth, cadastro dinâmico e Authorization Code com PKCE S256. Ao abrir a tela Axis, use a chave privada do MCP e autorize. Não use a senha da conta Axis: esta instância autentica o administrador pela chave MCP. A chave está no arquivo local ignorado `.tools/mcp-connection.private.json`, campo `token`.
+
+Tokens OAuth expiram em uma hora, não há refresh token; reconecte quando expirar. Reiniciar o processo invalida clientes/códigos/tokens OAuth. O fluxo é para uma instância pessoal, sem autorização por conta. Para clientes que usam a identidade publicada CIMD, escolha cadastro automático (DCR) nesta versão.
