@@ -18,7 +18,8 @@ test('OAuth discovery registration consent PKCE and single-use code',async()=>{
   const consent=await post('/approve',{request:id,secret});assert.equal(consent.status,302);const callback=new URL(consent.headers.get('location'));assert.equal(callback.searchParams.get('state'),'state');
   const data={grant_type:'authorization_code',code:callback.searchParams.get('code'),client_id:client.client_id,redirect_uri:client.redirect_uris[0],code_verifier:verifier,resource:issuer+'/mcp'};
   assert.equal((await post('/token',{...data,code_verifier:'b'.repeat(64)})).status,400);
+  const preflight=await request('/mcp',{method:'OPTIONS',headers:{Origin:issuer}});assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),issuer);
   const tokens=await(await post('/token',data)).json();assert(tokens.access_token);assert.equal((await post('/token',data)).status,400);
-  assert.equal((await request('/mcp',{headers:{Authorization:`Bearer ${tokens.access_token}`}})).status,405);
+  assert.equal((await request('/mcp',{headers:{Origin:issuer,Authorization:`Bearer ${tokens.access_token}`}})).status,405);
  }finally{await new Promise(r=>server.close(r));}
 });

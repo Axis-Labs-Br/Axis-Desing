@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 export function createAxisMcpHttp({token,allowedHosts=['127.0.0.1:4333','localhost:4333'],allowedOrigins=[],publicUrl}={}) {
  if(typeof token!=='string'||token.length<32)throw new Error('Configure AXIS_MCP_TOKEN com pelo menos 32 caracteres.');
+ const origins=new Set([...allowedOrigins,...(publicUrl?[new URL(publicUrl).origin]:[])]);
  const artifacts=new Map();let active=0;
  const oauth=publicUrl?createMcpOAuth({issuer:publicUrl.replace(/\/$/,''),secret:token}):null;
  const reply=(res,status,message)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:message}));};
@@ -15,7 +16,9 @@ export function createAxisMcpHttp({token,allowedHosts=['127.0.0.1:4333','localho
   if(!allowedHosts.includes(req.headers.host))return reply(res,403,'Host não permitido.');
   const url=new URL(req.url,'http://localhost');
   if(oauth && ['/register','/token'].includes(url.pathname) || oauth && url.pathname.startsWith('/.well-known/')) {if(await oauth.handle(req,res,url))return;}
-  if(req.headers.origin&&!allowedOrigins.includes(req.headers.origin)&&!(url.pathname==='/approve'&&req.headers.origin===publicUrl))return reply(res,403,'Origem não permitida.');
+  if(req.headers.origin&&!origins.has(req.headers.origin))return reply(res,403,'Origem não permitida.');
+  if(req.headers.origin){res.setHeader('Access-Control-Allow-Origin',req.headers.origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Expose-Headers','WWW-Authenticate,Mcp-Session-Id,Mcp-Protocol-Version');}
+  if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'POST,GET,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type,Accept,Mcp-Protocol-Version,Mcp-Session-Id','Access-Control-Max-Age':'600'});res.end();return;}
   if(oauth && await oauth.handle(req,res,url))return;
   const supplied=Buffer.from(req.headers.authorization?.replace(/^Bearer /,'')||'');const expected=Buffer.from(token);
   if(!(supplied.length===expected.length&&timingSafeEqual(supplied,expected))&&!oauth?.valid(supplied.toString())){res.setHeader('WWW-Authenticate',publicUrl?`Bearer resource_metadata="${publicUrl}/.well-known/oauth-protected-resource/mcp"`:'Bearer');return reply(res,401,'Token obrigatório.');}
