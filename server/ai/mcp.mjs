@@ -1,3 +1,4 @@
+import {resolveDesignImages} from './remoteImages.mjs';
 import { editableCompositionSchema, composeEditableDesign } from './editableComposition.mjs';
 import { renderPreview } from './preview.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -9,7 +10,7 @@ import {pathToFileURL} from 'node:url';
 import { getCatalog, searchElements, projectRoot } from './catalog.mjs';
 import { fontPairs, palettes, planSchema, composeDesign } from './composer.mjs';
 export function createAxisMcp({onExport} = {}) {
-const server = new McpServer({ name: 'axis-design', version: '0.1.0' });
+const server = new McpServer({ name: 'axis-design', version: '0.1.0' }, {instructions: 'Você é um diretor de arte no Axis. Antes de criar, consulte axis_design_guide, axis_catalog e axis_search_elements. Crie textos curtos e hierarquia clara; use margens generosas e grid consistente. Use axis_create_editable_design para composição livre e multipágina. Imagens podem usar url HTTPS pública direta: o servidor incorpora os pixels. Confira as prévias e revise legibilidade e sobreposições antes de entregar. Não prometa direitos autorais: registre a origem e licença no conteúdo da resposta ao usuário.'});
 const result = (data) => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
 const wrap =
   (fn) =>
@@ -35,6 +36,13 @@ async function exportDesigns(designs) {
       'Importe o arquivo .axis no AxisDesign. Não contém dados de contas. Todos os elementos permanecem editáveis.',
   };
 }
+server.registerTool('axis_design_guide', {description:'Consultar direção de arte, grids, tipografia e critérios de qualidade antes de criar um design.',inputSchema:{}}, wrap(async()=>({
+ workflow:['Defina objetivo, público e formato.','Consulte catálogo e busque imagens relevantes.','Escolha um sistema visual único e componha em camadas.','Renderize e revise hierarquia, contraste, cortes e leitura.'],
+ principles:['Margens externas de 6–9% e espaçamentos múltiplos de 8.','No máximo duas famílias tipográficas e três pesos; títulos expressivos, corpo legível.','Paleta com fundo, texto e uma cor de destaque; contraste de texto pelo menos 4,5:1.','Uma imagem principal com ponto focal preservado. Evite mosaicos de fotos sem propósito.','Reserve 25–40% de espaço negativo. Agrupe elementos relacionados.','Nunca cubra rosto, produto ou texto da fotografia com títulos.','Use retângulos para fundos e divisores discretos; evite decoração aleatória.'],
+ layouts:[{name:'Editorial premium',grid:'Texto 42%, imagem 50%, intervalo 8%. Título forte alinhado à esquerda, legenda pequena e CTA discreto.',fonts:'Serif editorial para título + sans para corpo.'},{name:'Marca contemporânea',grid:'Imagem principal em 60% da página, título curto no espaço restante, um único acento.'},{name:'Apresentação',grid:'Uma mensagem por slide; capa com título de até 8 palavras; alternar imagem/texto, dados e síntese; manter margens, rodapé e tipografia entre páginas.'}],
+ internetImages:'Use image.url com HTTPS direto PNG/JPEG/WebP. Prefira fontes com licença conhecida. Não use página HTML como imagem. A imagem será incorporada no .axis; fonte e licença devem ser informadas ao usuário.',
+ review:['Título compreensível em miniatura','Corpo cabe na caixa sem ficar pequeno','Alinhamentos e margens consistentes','Imagem relacionada ao tema','Sem sobreposição acidental','Todas as páginas com identidade consistente']
+})));
 server.registerTool(
   'axis_catalog',
   {
@@ -97,11 +105,12 @@ server.registerTool(
   }),
 );
 server.registerTool('axis_create_editable_design', {
-  description: 'Criar um projeto .axis por camadas posicionadas (textos, formas e imagens PNG/JPEG base64 ou catálogo), sem Ollama. Ideal para um cliente de IA montar uma composição editável. Não extrai texto nem camadas de uma imagem achatada. Gera prévias SVG de cada página. Não publica nem acessa contas.',
+  description: 'Criar um projeto .axis por camadas posicionadas (textos, formas e imagens PNG/JPEG base64, catálogo ou URL HTTPS pública direta), sem Ollama. Ideal para um cliente de IA montar uma composição editável. Não extrai texto nem camadas de uma imagem achatada. Gera prévias SVG de cada página. Não publica nem acessa contas.',
   inputSchema: editableCompositionSchema.shape,
 }, wrap(async input => {
   const catalog = await getCatalog();
-  const doc = composeEditableDesign(input, catalog);
+  const validated=editableCompositionSchema.parse(input);
+  const doc = composeEditableDesign(await resolveDesignImages(validated), catalog);
   const exported = await exportDesigns([doc]);
   const previews = [];
   for(let index=0; index<doc.pages.length; index++) {

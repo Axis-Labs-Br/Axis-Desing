@@ -73,3 +73,17 @@ Use a mesma URL `/mcp`. Nas opções OAuth do Claude, selecione **Registrar auto
 Tokens OAuth expiram em uma hora, não há refresh token; reconecte quando expirar. Reiniciar o processo invalida clientes/códigos/tokens OAuth. O fluxo é para uma instância pessoal, sem autorização por conta. Para clientes que usam a identidade publicada CIMD, escolha cadastro automático (DCR) nesta versão.
 
 Os links assinados sobrevivem a reinícios enquanto a chave e o domínio permanecerem iguais e o arquivo existir. Tokens OAuth continuam sujeitos à validade da sessão descrita acima.
+
+## Imagens da internet e direção de arte
+
+Em `axis_create_editable_design`, uma camada de imagem pode usar `url` em vez de `src` ou `assetId`:
+
+```json
+{"kind":"image","name":"Foto principal","x":540,"y":0,"width":540,"height":1080,"url":"https://site-publico.example/foto.jpg","imageFit":"cover"}
+```
+
+A URL precisa apontar diretamente para PNG/JPEG/WebP, sem login. A IA cliente pode usar sua própria busca na web para encontrar a imagem; o MCP não fornece busca geral na internet. Use apenas imagens com permissão e informe autoria/licença ao usuário. URLs não são publicadas no lugar dos pixels: o servidor baixa, corrige orientação e incorpora PNG no projeto, que continua independente do site. Limites: 10 MB por arquivo baixado/normalizado, 40 MP, 8 URLs distintas e 28 milhões de caracteres de imagens incorporadas por projeto. Redirecionamentos são limitados e revalidados; DNS é fixado à conexão após checagem, bloqueando endereços locais/privados/reservados. Apenas HTTPS público IPv4 é suportado nesta versão.
+
+Antes de criar, consulte `axis_design_guide`: orientações de hierarquia, margens, grids editoriais e apresentação multipágina. Consulte também `axis_catalog` para usar fontes existentes. As instruções do servidor pedem revisão das prévias, mas a qualidade final continua dependendo da composição feita pela IA cliente.
+
+Prompt sugerido: “Use axis_design_guide e axis_catalog. Crie uma composição editorial premium com duas fontes, amplo espaço negativo, margens consistentes e uma imagem de arquitetura obtida na internet com licença conhecida. Incorpore a foto por url, mantenha o texto editável e revise a prévia antes de entregar.”
