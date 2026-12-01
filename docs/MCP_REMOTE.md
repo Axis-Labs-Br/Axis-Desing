@@ -87,3 +87,9 @@ A URL precisa apontar diretamente para PNG/JPEG/WebP, sem login. A IA cliente po
 Antes de criar, consulte `axis_design_guide`: orientações de hierarquia, margens, grids editoriais e apresentação multipágina. Consulte também `axis_catalog` para usar fontes existentes. As instruções do servidor pedem revisão das prévias, mas a qualidade final continua dependendo da composição feita pela IA cliente.
 
 Prompt sugerido: “Use axis_design_guide e axis_catalog. Crie uma composição editorial premium com duas fontes, amplo espaço negativo, margens consistentes e uma imagem de arquitetura obtida na internet com licença conhecida. Incorpore a foto por url, mantenha o texto editável e revise a prévia antes de entregar.”
+
+## Composições visuais mais completas
+
+A composição livre também aceita `kind: "vector"` com `assetId` de um ícone/ilustração retornado por `axis_search_elements`. Alternativamente, forneça `paths` SVG seguros, `viewBox: [largura, altura]`, `style: "solid"` ou `"outline"`, `fill` e `strokeWidth`. Isso permite ondas, divisores, emblemas e símbolos sem rasterizar o texto. Retângulos/elipses aceitam `stroke` e `strokeWidth` para bordas. Todos permanecem camadas nativas editáveis. Nunca use paths com scripts, imagens externas ou atributos ativos.
+
+Peça à IA para usar uma imagem principal e ícones vetoriais, e não substituir tudo por cartões numerados. Uma imagem gerada por um modelo de imagens pode conter textura, iluminação e fotografia sintetizadas que composição de camadas não reproduz automaticamente. O MCP fornece recursos para aproximar o acabamento com fotos e vetores, sem garantir equivalência estética com geração raster.

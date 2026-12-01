@@ -1,12 +1,14 @@
+import {safeVectorPaths} from './catalog.mjs';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { fitText } from './composer.mjs';
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const box = {name:z.string().max(80).default('Camada'),x:z.number().min(0).max(8000),y:z.number().min(0).max(8000),width:z.number().min(1).max(8000),height:z.number().min(1).max(8000),opacity:z.number().min(0).max(1).default(1)};
 const text = z.object({...box,kind:z.literal('text'),text:z.string().min(1).max(3000),fontFamily:z.string().max(80),fontSize:z.number().min(8).max(400),fontWeight:z.enum(['400','500','600','700','800','900']).default('400'),fill:color,textAlign:z.enum(['left','center','right']).default('left')}).strict();
-const shape = kind => z.object({...box,kind:z.literal(kind),fill:color,radius:z.number().min(0).max(4000).default(0)}).strict();
+const shape = kind => z.object({...box,kind:z.literal(kind),fill:color,stroke:color.optional(),strokeWidth:z.number().min(0).max(100).default(0),radius:z.number().min(0).max(4000).default(0)}).strict();
 const image = z.object({...box,kind:z.literal('image'),src:z.string().max(14_000_000).optional(),assetId:z.string().max(100).optional(),url:z.string().url().max(2048).optional().describe('URL HTTPS direta de PNG/JPEG/WebP público. O servidor baixa e incorpora a imagem.'),imageFit:z.enum(['cover','stretch']).default('cover')}).strict();
-export const editableCompositionSchema = z.object({title:z.string().trim().min(1).max(200),width:z.number().int().min(100).max(8000),height:z.number().int().min(100).max(8000),printFormat:z.literal('a4').optional(),pages:z.array(z.object({name:z.string().max(80).default('Página'),background:color.default('#ffffff'),layers:z.array(z.discriminatedUnion('kind',[text,shape('rect'),shape('ellipse'),image])).max(80)}).strict()).min(1).max(8)}).strict();
+const vector=z.object({...box,kind:z.literal('vector'),assetId:z.string().max(100).optional(),paths:z.array(z.object({tag:z.string(),attrs:z.record(z.string(),z.union([z.string(),z.number()]))})).max(1000).refine(safeVectorPaths,'Use apenas paths SVG seguros.').optional(),viewBox:z.tuple([z.number().positive().max(8000),z.number().positive().max(8000)]).default([24,24]),fill:color,style:z.enum(['solid','outline']).default('outline'),strokeWidth:z.number().min(0).max(100).default(2)}).strict();
+export const editableCompositionSchema = z.object({title:z.string().trim().min(1).max(200),width:z.number().int().min(100).max(8000),height:z.number().int().min(100).max(8000),printFormat:z.literal('a4').optional(),pages:z.array(z.object({name:z.string().max(80).default('Página'),background:color.default('#ffffff'),layers:z.array(z.discriminatedUnion('kind',[text,shape('rect'),shape('ellipse'),image,vector])).max(80)}).strict()).min(1).max(8)}).strict();
 export function validatedRasterDataUri(src) {
   const match = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/.exec(src || '');
   if(!match || match[2].length % 4 !== 0) throw new Error('Use uma imagem PNG ou JPEG incorporada em base64.');
@@ -46,11 +48,20 @@ export function composeEditableDesign(raw,catalog) {
       if(!catalog.fonts.includes(layer.fontFamily))throw new Error('Escolha uma fonte disponível em axis_catalog.');
       Object.assign(result,fitText(layer.text,layer.width,layer.height,layer.fontSize,Math.min(12,layer.fontSize)),{fontWeight:Number(layer.fontWeight),lineHeight:1.2,letterSpacing:0});
     }
+    if(layer.kind==='vector'){
+      if(Boolean(assetId)===Boolean(layer.paths))throw new Error('Para vetores, informe assetId ou paths, somente um.');
+      const asset=assetId?assets.get(assetId):null;
+      if(assetId&&!asset?.paths)throw new Error('Escolha um recurso vetorial retornado por axis_search_elements.');
+      result.vectorPaths=asset?.paths||layer.paths;
+      result.vectorViewBox=asset?.viewBox||layer.viewBox;
+      result.vectorStyle=asset?.style||layer.style;
+      delete result.paths;delete result.viewBox;delete result.style;
+    }
     if(layer.kind==='image'){
       if(layer.url)throw new Error('Resolva a imagem remota antes de compor o documento.');
       if(Boolean(layer.src)===Boolean(assetId))throw new Error('Informe src ou assetId, somente um deles.');
       if(layer.src)result.src=validatedRasterDataUri(layer.src);
-      else {const asset=assets.get(assetId);if(!asset)throw new Error('Recurso não encontrado no catálogo.');result.src=asset.src;}
+      else {const asset=assets.get(assetId);if(!asset?.src)throw new Error('Use kind vector para ícones e ilustrações vetoriais.');result.src=asset.src;}
     }
     return result;
   })}));

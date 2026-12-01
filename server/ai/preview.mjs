@@ -36,7 +36,7 @@ export async function renderPreview(doc) {
       );
     if (e.kind === 'ellipse')
       shapes.push(
-        `<ellipse cx="${e.x + e.width / 2}" cy="${e.y + e.height / 2}" rx="${e.width / 2}" ry="${e.height / 2}" fill="${e.fill}" opacity="${e.opacity}"/>`,
+        `<ellipse cx="${e.x + e.width / 2}" cy="${e.y + e.height / 2}" rx="${e.width / 2}" ry="${e.height / 2}" fill="${e.fill}" stroke="${e.stroke || 'none'}" stroke-width="${e.strokeWidth || 0}" opacity="${e.opacity}"/>`,
       );
     if (e.kind === 'image' && e.src?.startsWith('data:')) {
       const src = validatedRasterDataUri(e.src);
@@ -63,7 +63,7 @@ export async function renderPreview(doc) {
         )
         .join('');
       shapes.push(
-        `<svg x="${e.x}" y="${e.y}" width="${e.width}" height="${e.height}" viewBox="0 0 ${vw} ${vh}" fill="${e.vectorStyle === 'solid' ? e.fill : 'none'}" stroke="${e.vectorStyle === 'solid' ? 'none' : e.fill}" color="${e.fill}" stroke-width="${(e.strokeWidth || 2) * Math.min(vw / e.width, vh / e.height)}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`,
+        `<svg opacity="${e.opacity}" x="${e.x}" y="${e.y}" width="${e.width}" height="${e.height}" viewBox="0 0 ${vw} ${vh}" fill="${e.vectorStyle === 'solid' ? e.fill : 'none'}" stroke="${e.vectorStyle === 'solid' ? 'none' : e.fill}" color="${e.fill}" stroke-width="${(e.strokeWidth || 2) * Math.min(vw / e.width, vh / e.height)}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`,
       );
     }
     if (e.kind === 'text') {
