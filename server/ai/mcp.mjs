@@ -3,10 +3,12 @@ import { renderPreview } from './preview.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import { getCatalog, searchElements, projectRoot } from './catalog.mjs';
 import { fontPairs, palettes, planSchema, composeDesign } from './composer.mjs';
+export function createAxisMcp({onExport} = {}) {
 const server = new McpServer({ name: 'axis-design', version: '0.1.0' });
 const result = (data) => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
 const wrap =
@@ -25,7 +27,7 @@ async function exportDesigns(designs) {
   for (const document of designs) {
     const file = path.join(folder, `${document.id}.axis`);
     await writeFile(file, JSON.stringify(document), { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-    files.push({ title: document.title, file });
+    files.push(onExport ? await onExport(document, file) : { title: document.title, file });
   }
   return {
     files,
@@ -85,13 +87,13 @@ server.registerTool(
     const catalog = await getCatalog();
     const doc = composeDesign(plan, format, catalog.elements, catalog.fonts);
     const exported = await exportDesigns([doc]);
-    const preview = exported.files[0].file.replace(/\.axis$/, '.svg');
+    const preview = path.join(projectRoot,'.axis-data','ai-exports',`${doc.id}.svg`);
     await writeFile(preview, await renderPreview(doc), {
       encoding: 'utf8',
       flag: 'wx',
       mode: 0o600,
     });
-    return { ...exported, preview };
+    return { ...exported, preview: onExport ? await readFile(preview,'utf8') : preview };
   }),
 );
 server.registerTool('axis_create_editable_design', {
@@ -103,10 +105,12 @@ server.registerTool('axis_create_editable_design', {
   const exported = await exportDesigns([doc]);
   const previews = [];
   for(let index=0; index<doc.pages.length; index++) {
-    const file = exported.files[0].file.replace(/\.axis$/, `-page-${index+1}.svg`);
+    const file = path.join(projectRoot,'.axis-data','ai-exports',`${doc.id}-page-${index+1}.svg`);
     await writeFile(file,await renderPreview({...doc,pages:[doc.pages[index]]}),{encoding:'utf8',flag:'wx',mode:0o600});
-    previews.push(file);
+    previews.push(onExport ? await readFile(file,'utf8') : file);
   }
   return {...exported,previews,layers:doc.pages.map(page=>page.elements.length),instructions:'Importe o .axis no AxisDesign. Textos, formas e imagens são camadas independentes. Imagens raster continuam editáveis como imagens; seu texto interno não é convertido em caixas de texto.'};
 }));
-await server.connect(new StdioServerTransport());
+return server;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await createAxisMcp().connect(new StdioServerTransport());

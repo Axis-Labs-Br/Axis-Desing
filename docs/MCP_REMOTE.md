@@ -1,0 +1,67 @@
+# Axis MCP por URL
+
+O servidor usa Streamable HTTP em `/mcp`, com token Bearer obrigatório. Uma IA externa escolhe fontes, fotos, elementos e posições e cria um `.axis` com camadas editáveis. Não existe modelo de IA rodando dentro do Axis.
+
+## Iniciar
+
+No PowerShell, dentro do repositório:
+
+```powershell
+$env:AXIS_MCP_TOKEN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+npm run mcp:http
+```
+
+Guarde o token em um gerenciador de segredos. Ele não aparece no log. O endereço local é `http://127.0.0.1:4333/mcp`. Configure o mesmo token no cliente. O processo precisa permanecer aberto.
+
+## OpenCode
+
+Configuração para OpenCode V2 (`opencode.jsonc`):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "axis": {
+        "type": "remote",
+        "url": "http://127.0.0.1:4333/mcp",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer {env:AXIS_MCP_TOKEN}" }
+      }
+    }
+  }
+}
+```
+
+Execute `opencode mcp list`. Em versões V1, o objeto `axis` fica diretamente em `mcp`, sem `servers`. Consulte a documentação da sua versão: https://opencode.ai/docs/mcp-servers/ . Outros clientes precisam suportar Streamable HTTP e cabeçalho Authorization; não há OAuth nesta implementação.
+
+## Endereço externo
+
+Hospede o processo atrás de HTTPS ou de um túnel para a porta 4333. Configure antes de iniciar:
+
+```powershell
+$env:AXIS_MCP_HOSTS = 'mcp.seudominio.com'
+$env:AXIS_MCP_PUBLIC_URL = 'https://mcp.seudominio.com'
+```
+
+O endereço do cliente passa a ser `https://mcp.seudominio.com/mcp`. `AXIS_MCP_HOSTS` contém hosts exatos separados por vírgula (inclua a porta quando não padrão). Não use curingas. `AXIS_MCP_ORIGINS` permite origens exatas de clientes web, separadas por vírgula; por padrão nenhuma origem de navegador é aceita. Clientes CLI não precisam de Origin. O bind local permanece 127.0.0.1, apropriado para um proxy/túnel na mesma máquina. Não publique o token na URL.
+
+Esta mudança fornece o servidor; não provisiona domínio nem túnel público automaticamente.
+
+## Ferramentas e resultado
+
+- `axis_catalog`: fontes, paletas e formatos.
+- `axis_search_elements`: buscar fotos, ícones e ilustrações do catálogo.
+- `axis_compose_design`: composição guiada por plano.
+- `axis_render_preview`: composição e prévia SVG.
+- `axis_create_editable_design`: posicionar livremente textos, formas e imagens em várias páginas.
+
+Peça à IA: “Use o Axis MCP. Consulte o catálogo, busque fotos de arquitetura e crie uma apresentação de 4 páginas, com textos editáveis, hierarquia clara e margens consistentes.”
+
+O resultado contém `files[].document`, o projeto completo, e `files[].downloadUrl`. O cliente pode salvar o documento como JSON com extensão `.axis`, ou baixar o arquivo usando o mesmo cabeçalho Authorization. Importe o arquivo no Axis por **Importar .axis**. Não escreve na conta nem altera projetos existentes. Previews SVG retornam como conteúdo, não caminhos privados do servidor.
+
+Os downloads são privados ao token do servidor. Use uma instância/token por pessoa ou ambiente de confiança: ainda não existe autorização por conta. São mantidos até 256 endereços de download na memória; reiniciar invalida esses endereços. Os arquivos persistem em `.axis-data/ai-exports` e devem ser limpos pelo administrador conforme necessidade. Limites: 4 chamadas simultâneas e 24 MiB por pedido. Não há publicação automática nem recuperação de camadas de imagem raster.
+
+## Validar
+
+`npm run test:mcp:http` exercita conexão com o cliente MCP oficial, autenticação, bloqueio de origem externa, listagem de ferramentas, criação editável e download privado. `npm run mcp` continua disponível para clientes stdio locais.

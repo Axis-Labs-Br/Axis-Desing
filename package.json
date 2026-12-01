@@ -13,7 +13,9 @@
     "test:ai": "node --test server/ai/*.test.mjs",
     "native:build": "cargo build --release --manifest-path native/image-upload/Cargo.toml",
     "native:test": "cargo test --manifest-path native/image-upload/Cargo.toml",
-    "test:images": "node --test server/imagePreparation.test.mjs"
+    "test:images": "node --test server/imagePreparation.test.mjs",
+    "mcp:http": "node server/mcpHttp.mjs",
+    "test:mcp:http": "node --test server/mcpHttp.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",

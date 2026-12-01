@@ -1,0 +1,42 @@
+import {createServer} from 'node:http';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import {createAxisMcp} from './ai/mcp.mjs';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+export function createAxisMcpHttp({token,allowedHosts=['127.0.0.1:4333','localhost:4333'],allowedOrigins=[],publicUrl}={}) {
+ if(typeof token!=='string'||token.length<32)throw new Error('Configure AXIS_MCP_TOKEN com pelo menos 32 caracteres.');
+ const artifacts=new Map();let active=0;
+ const reply=(res,status,message)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:message}));};
+ return createServer(async(req,res)=>{
+  if(!allowedHosts.includes(req.headers.host))return reply(res,403,'Host não permitido.');
+  if(req.headers.origin&&!allowedOrigins.includes(req.headers.origin))return reply(res,403,'Origem não permitida.');
+  const supplied=Buffer.from(req.headers.authorization?.replace(/^Bearer /,'')||'');const expected=Buffer.from(token);
+  if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected)){res.setHeader('WWW-Authenticate','Bearer');return reply(res,401,'Token obrigatório.');}
+  const pathname=new URL(req.url,'http://localhost').pathname;
+  if(req.method==='GET'&&pathname.startsWith('/artifacts/')) {
+   const item=artifacts.get(pathname.slice(11));if(!item)return reply(res,404,'Arquivo não encontrado.');
+   try{const data=await readFile(item);res.writeHead(200,{'Content-Type':'application/json','Content-Disposition':'attachment; filename="design.axis"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(data);}catch{return reply(res,404,'Arquivo não encontrado.');}
+  }
+  if(pathname!=='/mcp')return reply(res,404,'Rota não encontrada.');
+  if(req.method!=='POST')return reply(res,405,'Use POST Streamable HTTP.');
+  if(!req.headers['content-type']?.startsWith('application/json'))return reply(res,415,'Envie JSON.');
+  if(active>=4)return reply(res,429,'Servidor ocupado.');
+  active++;let server,transport;
+  try{
+   const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>24*1024*1024){reply(res,413,'Pedido muito grande.');return;}chunks.push(chunk);}
+   let body;try{body=JSON.parse(Buffer.concat(chunks));}catch{return reply(res,400,'JSON inválido.');}
+   server=createAxisMcp({onExport:async(doc,file)=>{const id=randomBytes(24).toString('hex');artifacts.set(id,file);if(artifacts.size>256)artifacts.delete(artifacts.keys().next().value);return {title:doc.title,document:doc,downloadUrl:`${publicUrl||''}/artifacts/${id}`};}});
+   transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
+   await server.connect(transport);await transport.handleRequest(req,res,body);
+  }catch{if(!res.headersSent)reply(res,500,'Não foi possível concluir a chamada MCP.');}
+  finally{active--;await transport?.close();await server?.close();}
+ });
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
+ const port=Number(process.env.AXIS_MCP_PORT||4333);
+ const server=createAxisMcpHttp({token:process.env.AXIS_MCP_TOKEN,allowedHosts:(process.env.AXIS_MCP_HOSTS||`127.0.0.1:${port},localhost:${port}`).split(','),allowedOrigins:(process.env.AXIS_MCP_ORIGINS||'').split(',').filter(Boolean),publicUrl:process.env.AXIS_MCP_PUBLIC_URL});
+ server.requestTimeout=60000;server.headersTimeout=15000;
+ server.listen(port,'127.0.0.1',()=>console.log(`Axis MCP: http://127.0.0.1:${port}/mcp`));
+}
