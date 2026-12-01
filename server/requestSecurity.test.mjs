@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isAllowedMutation } from '../requestSecurity.mjs';
+import { isAllowedMutation } from './requestSecurity.mjs';
 const request = (headers={},method='POST')=>({method,headers:{host:'localhost:5173',...headers}});
 test('mutations reject cross-site, opaque and malformed origins before authentication',()=>{
  for (const origin of ['https://attacker.test','null','garbage','https://localhost:5173.attacker.test'])assert.equal(isAllowedMutation(request({origin})),false);

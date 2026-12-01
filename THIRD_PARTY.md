@@ -56,13 +56,6 @@ Os modelos em `src/templates.ts`, a identidade Axis Design e a implementação d
 - `public/photos/archive-book-of-hours.jpg` — [Book of Hours, Gilles Hardouyn, 1518–21](https://www.metmuseum.org/art/collection/search/468941). The Metropolitan Museum of Art, Open Access, domínio público.
 - `public/photos/archive-cuneiform.jpg` — [Cuneiform tablet: school exercise tablet](https://www.metmuseum.org/art/collection/search/321985). The Metropolitan Museum of Art, Open Access, domínio público.
 
-## Integração MCP
-
-A integração usa `@modelcontextprotocol/sdk` e `zod`, sob licença MIT. Metadados e avisos das dependências estão em `public/licenses/dependencies.json` e `public/licenses/packages/`.
-
-
-
-
 
 ## Biblioteca de fotografias Commons
 

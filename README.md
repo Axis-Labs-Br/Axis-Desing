@@ -53,9 +53,6 @@ Prefere baixar sem Git? Use o [Download ZIP](https://github.com/Axis-Labs-Br/Axi
 
 Contas e projetos ficam na pasta local `.axis-data/`, que não é enviada ao GitHub. Cada instalação começa com seus próprios dados. Para compartilhar links pela internet, a aplicação e a API precisam estar hospedadas em um servidor acessível.
 
-## Integração MCP
-
-A integração MCP permite montar documentos `.axis` com textos, formas e imagens editáveis independentes. As funções de geração local, assistência de texto com IA e separação de imagens com SAM foram removidas. [Configuração e limites](docs/AI_DESIGN.md).
 
 ## Como foi feito
 
@@ -79,7 +76,3 @@ Se o projeto foi útil, deixe uma **estrela no GitHub** para ajudar outras pesso
 ---
 
 *Visual design editor built with React and TypeScript. Create presentations, documents, spreadsheets and whiteboards with a Portuguese interface.*
-
-### Conectar outras IAs por MCP
-
-O Axis oferece MCP por URL com Streamable HTTP e token privado, além do transporte local stdio. Outras IAs podem consultar o catálogo e montar projetos `.axis` com textos, formas, imagens e múltiplas páginas. [Configuração para OpenCode e acesso remoto](docs/MCP_REMOTE.md).

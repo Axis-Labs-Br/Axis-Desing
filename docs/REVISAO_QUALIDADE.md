@@ -1,6 +1,5 @@
 # Revisão de qualidade — 28/11/2026
 
-Revisão dos fluxos de imagem, impressão, importação, persistência e composição por MCP. O escopo não equivale a uma auditoria completa de segurança nem garante reprodução de cor em qualquer impressora.
 
 ## Correções verificadas
 
@@ -14,15 +13,12 @@ Revisão dos fluxos de imagem, impressão, importação, persistência e composi
 - Colunas: arraste ajustado ao zoom, histórico por gesto, largura persistida no projeto e no XLSX. Âncoras de imagens e gráficos usam as larguras acumuladas ao exportar/importar Excel.
 - Guias A4: desligadas e com zero milímetros por padrão. Não entram no conteúdo exportado e não modificam a margem física da impressora.
 
-## Composição editável via MCP
 
-A ferramenta `axis_create_editable_design` recebe páginas e camadas independentes de texto, retângulos, elipses e imagens. Aceita imagens PNG/JPEG incorporadas ou recursos do catálogo. Exporta `.axis` e prévias SVG sem depender do Ollama e sem acessar contas ou publicar projetos. Veja exemplos e limites em [AI_DESIGN.md](AI_DESIGN.md).
 
 
 ## Validação
 
 - Testes unitários do editor, impressão, imagens, fórmulas e persistência.
-- Testes do cliente MCP real por stdio, com rejeição de fontes indisponíveis, caminhos, URLs remotas e dados raster inválidos.
 - Compatibilidade do documento em camadas com o importador nativo `.axis`.
 - Testes de navegador: A4, resolução de PNG/JPG, transparência, exportação da seleção, JPEG XL, largura das colunas e round trip do Excel.
 - Compilação de produção. Testes de JPEG XL também executados no bundle de produção.
@@ -40,7 +36,6 @@ A impressão exige tamanho real/100% para manter as medidas. O driver, o papel, 
 
 ## Remoção de recursos experimentais
 
-Removidos a criação automática de posts por IA local e o mecanismo de reconstrução de imagens em camadas/SAM, incluindo interfaces e endpoints. Permanecem importação normal, camadas nativas do editor, remoção de fundo, composição manual por MCP.
 
 ## Refinamento visual desktop e mobile
 
@@ -55,5 +50,3 @@ A preparação nativa automática é usada apenas no acesso local, em arquivos a
 No A4, a resolução efetiva da foto é estimada pelo número de pixels e pelo tamanho em centímetros. Isso é diferente do DPI de exportação: aumentar DPI não cria detalhes na foto. PNG/JPG/JXL mantêm os limites raster; PDF admite até 1200 dpi, preservando o tamanho físico da folha.
 
 ## Remoção final de IA
-
-Assistência de texto e Ollama removidos, incluindo rotas e componentes. O recorte de fundo mantém cor uniforme e pincel manual; o modo ML/ONNX foi removido. Cantos individuais e painéis compactos revisados.
