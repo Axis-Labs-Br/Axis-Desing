@@ -1,42 +1,90 @@
+<div align="center">
+
 # AxisDesign
 
-**Crie posts, apresentações, documentos, planilhas e quadros brancos em um editor visual rápido, em português e pensado para computador e celular.** Comece do zero, personalize modelos prontos ou importe arquivos (PDF, Word, PowerPoint, ODT, SVG e imagens). Edite textos, cores, fotos, vídeos e páginas no mesmo lugar; depois exporte ou compartilhe um link de visualização.
+**Suíte criativa visual em português para computador e celular.**  
+Crie posts, apresentações, documentos, planilhas, formulários visuais e quadros brancos — com privacidade por conta e sem depender de serviços externos.
 
-Os projetos ficam **privados por padrão e separados por conta**. Modelos e elementos são originais; fotografias, fontes e dependências de terceiros estão documentadas em [`THIRD_PARTY.md`](THIRD_PARTY.md).
+<p>
+  <img src="https://img.shields.io/badge/React-19-175CD3?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.8" />
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 6" />
+  <img src="https://img.shields.io/badge/Radix_UI-Primitives-111827?style=flat-square" alt="Radix UI" />
+  <img src="https://img.shields.io/badge/Motion-Spring_UI-0EA5E9?style=flat-square" alt="Motion" />
+  <img src="https://img.shields.io/badge/Node.js-22.19+-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 22.19+" />
+</p>
 
-[Baixar em ZIP](https://github.com/Axis-Labs-Br/Axis-Desing/archive/refs/heads/main.zip) · [Abrir repositório no GitHub](https://github.com/Axis-Labs-Br/Axis-Desing)
+[Visão geral](#-visão-geral) · [Início rápido](#-início-rápido) · [Arquitetura](#-arquitetura) · [Atalhos](#-atalhos) · [Baixar ZIP](https://github.com/Axis-Labs-Br/Axis-Desing/archive/refs/heads/main.zip)
 
----
+<br />
 
-## Prévia da interface
+<img src="docs/screenshots/hero-overview.png" alt="AxisDesign em execução no desktop e no celular" width="100%" />
 
-### Editor visual
-![Editor do AxisDesign com apresentação editável, barra de páginas e controles arredondados](docs/screenshots/editor.png)
-
-### Área de trabalho e projetos
-![Painel inicial do AxisDesign com formatos, busca e projetos](docs/screenshots/dashboard.png)
-
-### Acesso à conta
-![Tela de login e cadastro do AxisDesign](docs/screenshots/login.png)
-
-### Seletor de cores próprio e conta-gotas
-| Seletor de cor (2D + HEX + RGB) | Conta-gotas direto no canvas |
-| --- | --- |
-| ![Modal próprio de escolha de cor com quadrado 2D, matiz, HEX e RGB](docs/screenshots/color-picker.png) | ![Barra flutuante do conta-gotas capturando cor diretamente de um elemento](docs/screenshots/eyedropper.png) |
-
-### Experiência mobile
-| Tela inicial | Criar design |
-| --- | --- |
-| ![Tela inicial do AxisDesign no celular](docs/screenshots/mobile-home.png) | ![Modal Criar design centralizado no celular](docs/screenshots/mobile-create.png) |
-
-### Quadro branco
-![Quadro branco do AxisDesign com modelo Kanban editável](docs/screenshots/whiteboard.png)
+</div>
 
 ---
 
-## Baixar e iniciar
+## Visão geral
 
-Requisitos: **Node.js 22.19 ou superior** e npm.
+O AxisDesign reúne criação gráfica, documentos contínuos, planilhas e organização visual em uma única aplicação web responsiva. A interface usa primitivos acessíveis (**Radix UI**), transições suaves (**Motion**) e otimizações voltadas para fluidez real em dispositivos móveis.
+
+| Módulo | O que oferece |
+| --- | --- |
+| **Editor visual** | Posts, stories, cartazes, apresentações multipágina, cartões, capas e formatos personalizados (100–8.000 px) com guias de alinhamento, camadas, agrupamento, texto curvo e cantos independentes. |
+| **Formulários visuais** | 6 modelos editáveis com visual editorial (newsletter, contato, quiz, verdadeiro ou falso, confirmação de presença e avaliação). |
+| **Quadro branco** | Espaço livre com zoom/pinça, notas adesivas expansíveis, lápis, marca-texto, borracha, tabelas e 12 modelos de Kanban e planejamento. |
+| **Documentos** | Editor contínuo em TipTap com títulos, listas, tabelas, imagens, assinaturas e exportação para Word (`.docx`) e PDF. |
+| **Planilhas** | Múltiplas abas, fórmulas, formatação de intervalos, gráficos nativos editáveis, importação CSV/XLSX e exportação Excel (`.xlsx`). |
+| **Cores e mídia** | Seletor próprio com quadrado 2D, matiz, HEX e RGB; conta-gotas direto no canvas (inclusive pixel de imagens); remoção de fundo com IA local + pincel manual; vídeos MP4/WebM e YouTube. |
+
+---
+
+## Destaques técnicos
+
+- **Pronto para desktop e celular:** cabeçalhos e ações em formato pílula, *bottom sheets* redimensionáveis, navegação inferior dedicada e remoção automática de efeitos pesados de blur em telas touch.
+- **Medidas dinâmicas (`px` e `cm`):** inspetor unificado com atualização em tempo real ao digitar, suporte a vírgula e ponto decimal e desfazer agrupado por edição.
+- **Importação inteligente de documentos:** suporte a PDF, DOCX, PPTX, ODT, TXT, Markdown, HTML, SVG, imagens e projetos `.axis`. No modo editável de PDF, preserva alinhamentos, pesos tipográficos (`400–800`), itálico e escala horizontal para evitar texto cortado nas margens.
+- **Bibliotecas locais:** **2.095 famílias Fontsource** (com cache em IndexedDB e incorporação ao `.axis`), **1.544 ícones Lucide**, gráficos vetoriais originais e upload de fontes próprias.
+- **Privacidade por padrão:** cadastro e login com `scrypt`, sessões HTTP-only, projetos isolados por conta e compartilhamento somente leitura revogável a qualquer momento.
+
+---
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  subgraph Client["Front-end (React 19 + TypeScript + Vite 6)"]
+    UI["Radix UI + Motion + Design System"]
+    Stage["CanvasStage + Scene (DOM/SVG)"]
+    Docs["DocumentEditor (TipTap)"]
+    Sheets["SpreadsheetEditor"]
+    Tools["ColorPicker · Conta-gotas · Remover fundo (ONNX)"]
+  end
+
+  subgraph IO["Importação & Exportação (Client-side)"]
+    Imp["PDF.js · DOCX · PPTX · ODT · SVG · CSV/XLSX"]
+    Exp["PNG/JPG · SVG · PDF · DOCX · XLSX · .axis"]
+  end
+
+  subgraph Server["API Local (server/api.mjs)"]
+    Auth["Auth (scrypt + cookies HTTP-only)"]
+    Store["Projetos & Links (.axis-data/)"]
+  end
+
+  UI --> Stage & Docs & Sheets & Tools
+  Stage & Docs & Sheets --> IO
+  Client <-->|"/api/*"| Server
+  Auth --- Store
+```
+
+---
+
+## Início rápido
+
+### Requisitos
+- **Node.js 22.19+** e npm
+
+### Desenvolvimento
 
 ```bash
 git clone https://github.com/Axis-Labs-Br/Axis-Desing.git
@@ -45,33 +93,16 @@ npm ci
 npm run dev
 ```
 
-Abra **http://127.0.0.1:4332** no navegador e crie sua conta no primeiro acesso. Os dados ficam salvos localmente em `.axis-data/`.
+Acesse **http://127.0.0.1:4332** e crie uma conta local. Os projetos e sessões são salvos em `.axis-data/` (configurável via `AXIS_DATA_DIR`).
 
-### Versão de produção (recomendado para acesso remoto)
+### Build e prévia de produção
 
 ```bash
 npm run build
 npm run preview
 ```
 
-O servidor `vite preview` já inclui a API local de contas, projetos e compartilhamento (`/api/*`), servindo o bundle minificado e otimizado em `http://127.0.0.1:4332`.
-
----
-
-## Principais recursos
-
-- **Interface refinada (desktop e mobile):** construída com **React 19**, **Radix UI** (`Dialog`, `Popover`, `Tooltip`), **Motion** (transições *spring* com suporte a `prefers-reduced-motion`), botões em pílula, selects arredondados, *bottom sheets* no celular e tela de carregamento dedicada.
-- **Seletor de cores próprio e conta-gotas:**
-  - Modal próprio com quadrado 2D de saturação/brilho, barra de matiz, prévia antes/depois, campo **HEX** editável, inputs **RGB**, cores recentes e paleta rápida.
-  - Ferramenta **conta-gotas (`Pipette`)** que captura a cor de qualquer elemento (formas, textos, vetores, notas, fundo e **pixel exato de imagens**), copia o código HEX e aplica em um toque. Integração opcional com `window.EyeDropper` quando disponível no navegador.
-- **Medidas em tempo real:** inspetor unificado com alternador **`px` | `cm`** (em folhas A4), atualização dinâmica ao digitar (aceitando `.` e `,`), rótulos de unidade inline e histórico de desfazer agrupado por edição.
-- **Remover fundo aprimorado:** remoção automática com IA local ou recorte por cor uniforme, abas segmentadas, botões dedicados para **Apagar área** e **Restaurar área**, pincel com tamanho/dureza ajustáveis, comparação com o original, fundos de prévia e *bottom sheet* otimizado para celular.
-- **Importação de PDF editável melhorada:** além do modo que preserva a aparência exata da página como imagem, o modo editável detecta melhor pesos e estilos de fonte (incluindo *SemiBold*, *Bold*, *ExtraBold* e *Italic*), agrupa linhas e parágrafos com maior tolerância de *baseline* e cor próxima, associa `Times New Roman` corretamente e ajusta automaticamente a largura da fonte substituta para evitar texto cortado na borda direita.
-- **Quadro branco:** navegação livre, zoom por mouse ou pinça (com proteção contra zoom acidental ao arrastar alças de canto no celular), notas adesivas, desenhos e modelos editáveis de Kanban e planejamento.
-- **Documentos e planilhas:** editor contínuo (TipTap) com exportação `.docx`/PDF e editor de planilhas com múltiplas abas, fórmulas, gráficos nativos, importação CSV/XLSX e exportação `.xlsx`.
-- **Bibliotecas e mídias:** **2.095 famílias Fontsource** (com seleção local e upload WOFF2/WOFF/TTF/OTF), **1.544 ícones Lucide**, gráficos originais, molduras de imagem, vídeo MP4/WebM e YouTube.
-- **Formatos e exportação:** PNG/JPG (1×, 2×, 3×), SVG, PDF multipágina, Word `.docx`, Excel `.xlsx` e projeto editável `.axis`.
-- **Contas e compartilhamento:** senhas com `scrypt`, sessões via cookie HTTP-only, projetos privados por padrão, links somente leitura e importação de cópia de designs públicos.
+O comando `npm run preview` sobe o bundle compilado em `http://127.0.0.1:4332` já com toda a API `/api/*` ativa — recomendado para testes em celular ou túneis remotos.
 
 ---
 
@@ -81,61 +112,56 @@ O servidor `vite preview` já inclui a API local de contas, projetos e compartil
 | --- | --- |
 | Texto / retângulo / círculo / linha | `T` / `R` / `C` / `L` |
 | Editar texto | Duplo clique |
-| Salvar / cancelar edição de texto | `Ctrl Enter` / `Esc` |
+| Confirmar / cancelar edição de texto | `Ctrl Enter` / `Esc` |
 | Desfazer / refazer | `Ctrl Z` / `Ctrl Shift Z` |
 | Duplicar / selecionar tudo | `Ctrl D` / `Ctrl A` |
-| Copiar / recortar / colar no editor | `Ctrl C` / `Ctrl X` / `Ctrl V` |
+| Copiar / recortar / colar | `Ctrl C` / `Ctrl X` / `Ctrl V` |
 | Agrupar / desagrupar | `Ctrl G` / `Ctrl Shift G` |
-| Selecionar vários | `Shift` + clique ou arraste no fundo |
+| Seleção múltipla | `Shift` + clique ou arraste no fundo |
 | Mover 1 px / 10 px | Setas / `Shift` + setas |
-| Proporção ao redimensionar / rotação em passos de 15° | `Shift` |
-| Salvar agora | `Ctrl S` |
-| Excluir / limpar seleção | `Delete` / `Esc` |
+| Manter proporção / girar em passos de 15° | `Shift` |
+| Salvar agora / excluir seleção | `Ctrl S` / `Delete` |
 
-No macOS, `Cmd` substitui `Ctrl`.
-
----
-
-## Stack técnica
-
-- **Front-end:** React 19, TypeScript, Vite 6, Radix UI (`@radix-ui/react-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-tooltip`), Motion, Lucide Icons.
-- **Editores e importação/exportação:** TipTap 3, PDF.js, `docx`, `jspdf`, `html2canvas`, `fflate`, `marked`, `dompurify`.
-- **Processamento de imagem:** `onnxruntime-web` / `onnxruntime-node`, `sharp`.
-- **Back-end local:** plugin Vite / Node em `server/api.mjs` com persistência em `.axis-data/` (configurável por `AXIS_DATA_DIR`).
+No macOS, use `Cmd` no lugar de `Ctrl`.
 
 ---
 
 ## Verificação
 
 ```bash
-npm run build
-npm test
-npm run test:e2e
+npm run build      # Checagem TypeScript + build de produção
+npm test           # Testes unitários (Vitest)
+npm run test:e2e   # Testes E2E (Playwright)
 ```
-
-Os testes E2E do Playwright usam o Chrome instalado no caminho padrão do Windows quando disponível. Para usar outro binário, defina `PLAYWRIGHT_CHROMIUM_EXECUTABLE` ou execute `npx playwright install chromium`.
 
 ---
 
-## Estrutura principal
+## Estrutura do projeto
 
-| Arquivo | Responsabilidade |
-| --- | --- |
-| `src/App.tsx` | Sessão, roteamento e modal de criação de design |
-| `src/AuthScreen.tsx` | Tela de login e cadastro com controle segmentado |
-| `src/Dashboard.tsx` | Área de trabalho, busca, filtros e gerenciamento de projetos |
-| `src/Editor.tsx` | Editor principal, barra superior, inspetor e conta-gotas |
-| `src/CanvasStage.tsx` | Seleção, gestos touch/mouse, alças de canto e zoom |
-| `src/ColorPickerModal.tsx` | Seletor de cores próprio (SV 2D, matiz, HEX, RGB, paletas) |
-| `src/colorPicker.ts` | Conversão HEX/RGB e amostragem de cor em elementos e imagens |
-| `src/BackgroundRemover.tsx` | Remoção de fundo com IA local e pincéis manuais |
-| `src/DocumentEditor.tsx` | Editor de documentos contínuos (TipTap) |
-| `src/SpreadsheetEditor.tsx` | Editor de planilhas, fórmulas e gráficos |
-| `src/DocumentImportDialog.tsx` | Importação de PDF, DOCX, PPTX, ODT, SVG, TXT e `.axis` |
-| `src/import/documents.ts` | Reconstrução editável de PDF e importadores de documentos |
-| `src/PresentationView.tsx` | Visualização e apresentação em tela cheia |
-| `src/ui.tsx` | Primitivos compartilhados (`Modal`, `IconButton`, `LoadingScreen`, `Logo`) |
-| `src/designSystem.css` | Sistema visual unificado, *bottom sheets* e otimizações de performance |
-| `server/api.mjs` | API local de contas, sessões, projetos e links compartilhados |
+```text
+├── server/
+│   └── api.mjs                 # API local de contas, projetos e compartilhamento
+├── src/
+│   ├── App.tsx                 # Sessão, roteamento e modal de criação
+│   ├── AuthScreen.tsx          # Login e cadastro
+│   ├── Dashboard.tsx           # Área de trabalho, busca e projetos
+│   ├── Editor.tsx              # Coordenação do editor e conta-gotas
+│   ├── CanvasStage.tsx         # Gestos, seleção, alças e zoom touch/mouse
+│   ├── ColorPickerModal.tsx    # Seletor próprio de cor (SV 2D, matiz, HEX, RGB)
+│   ├── BackgroundRemover.tsx   # Remoção de fundo com IA local e pincéis
+│   ├── DocumentEditor.tsx      # Editor contínuo de documentos (TipTap)
+│   ├── SpreadsheetEditor.tsx   # Planilhas, fórmulas e gráficos
+│   ├── DocumentImportDialog.tsx# Modal de importação de arquivos
+│   ├── import/documents.ts     # Reconstrução editável de PDF e importadores
+│   ├── templates.ts            # Catálogo de modelos e formulários visuais
+│   ├── ui.tsx                  # Primitivos Radix UI + Motion
+│   └── designSystem.css        # Tokens, bottom sheets e otimizações mobile
+├── docs/screenshots/           # Capturas e banner de visão geral
+└── tests/                      # Suítes Vitest e Playwright
+```
 
-Proveniência e licenças de terceiros: [`THIRD_PARTY.md`](THIRD_PARTY.md).
+---
+
+## Créditos e licenças
+
+As fontes, fotografias, ícones e bibliotecas de terceiros utilizados neste projeto estão documentados em [`THIRD_PARTY.md`](THIRD_PARTY.md). As composições e a identidade visual são próprias do AxisDesign.
