@@ -1227,8 +1227,9 @@ select:not(.video-player select):disabled {
 .dashboard .content-toolbar select,
 .dashboard select {
   min-height: 38px;
+  min-width: max-content;
   border-radius: 999px;
-  padding: 7px 34px 7px 14px;
+  padding: 7px 36px 7px 14px;
   background-position: right 12px center;
 }
 
@@ -2114,6 +2115,187 @@ select:not(.video-player select):disabled {
     border-radius: 13px !important;
     font-size: 13px;
     font-weight: 600;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   Background Remover Modal — clean studio UI on desktop & mobile
+   ========================================================================== */
+.background-remover {
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.background-remover-preview {
+  border-radius: 16px;
+  border: 1px solid rgba(20, 42, 78, 0.1);
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.background-remover-preview-toolbar {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f4f7fc;
+  border: 1px solid rgba(20, 42, 78, 0.08);
+  margin-top: 8px;
+}
+
+.background-remover-backdrops button {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 23, 42, 0.16);
+}
+
+.background-remover-backdrops button[aria-pressed="true"] {
+  border-color: #175cd3;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #175cd3;
+}
+
+.background-remover-preview-toolbar .text-button {
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  color: #334155;
+}
+
+.background-remover-preview-toolbar .text-button[aria-pressed="true"] {
+  background: #175cd3;
+  color: #ffffff;
+}
+
+.background-remover-controls {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.background-remover-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eef3fb;
+  border: 1px solid rgba(20, 42, 78, 0.07);
+}
+
+.background-remover-mode-tabs button {
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #52627a;
+  gap: 6px;
+  justify-content: center;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.background-remover-mode-tabs button.active {
+  background: #ffffff;
+  color: #175cd3;
+  box-shadow: 0 2px 6px rgba(15, 32, 64, 0.1);
+}
+
+.background-remover-brush-tools {
+  padding: 12px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid rgba(20, 42, 78, 0.08);
+  display: grid;
+  gap: 10px;
+}
+
+.background-remover-brush-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.background-remover-brush-actions button {
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(20, 42, 78, 0.12);
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 6px;
+  justify-content: center;
+}
+
+.background-remover-brush-actions button:first-child.active {
+  background: #fff1f2;
+  border-color: #f43f5e;
+  color: #be123c;
+}
+
+.background-remover-brush-actions button:last-child.active {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+
+.background-remover-history {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.background-remover-history .text-button {
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 42, 78, 0.09);
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.background-remover-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: #eef5ff;
+  color: #175cd3;
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.background-remover-local-note {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+@media (max-width: 720px) {
+  .background-remover {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .background-remover-preview {
+    min-height: 200px;
+    max-height: 32dvh;
+    padding: 8px;
+  }
+
+  .modal.axis-dialog-content:has(.background-remover) .modal-footer {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .modal.axis-dialog-content:has(.background-remover) .background-remover-local-note {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
     justify-content: center;
   }
 }

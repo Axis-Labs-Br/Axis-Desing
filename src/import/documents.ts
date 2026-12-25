@@ -246,7 +246,28 @@ type PdfTextLine = {
   direction: string;
   hasEOL: boolean;
 };
-type PdfTextBox = PdfTextLine & { height: number; lineHeight: number };
+type PdfTextBox = PdfTextLine & { height: number; lineHeight: number; align?: 'left' | 'center' | 'right' };
+
+function pdfFontWeight(fontName: string): number {
+  if (/extrabold|ultra[-_ ]?bold|black|heavy|[-_ ](?:800|900|w8|w9)\b/i.test(fontName)) return 800;
+  if (/semi[-_ ]?bold|demi[-_ ]?bold|[-_ ](?:600|w6)\b/i.test(fontName)) return 600;
+  if (/bold|\bbd\b|[-_ ](?:700|w7)\b/i.test(fontName)) return 700;
+  if (/medium|[-_ ](?:500|w5)\b/i.test(fontName)) return 500;
+  return 400;
+}
+
+function pdfFontItalic(fontName: string): 'normal' | 'italic' {
+  return /italic|oblique|slant|[-_]it\b/i.test(fontName) ? 'italic' : 'normal';
+}
+
+function samePdfColor(a: string, b: string): boolean {
+  if (a.toLowerCase() === b.toLowerCase()) return true;
+  if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return false;
+  const dr = parseInt(a.slice(1, 3), 16) - parseInt(b.slice(1, 3), 16);
+  const dg = parseInt(a.slice(3, 5), 16) - parseInt(b.slice(3, 5), 16);
+  const db = parseInt(a.slice(5, 7), 16) - parseInt(b.slice(5, 7), 16);
+  return dr * dr + dg * dg + db * db <= 196;
+}
 
 function multiplyPdfMatrix(a: number[], b: number[]): number[] {
   return [
@@ -380,17 +401,17 @@ function extractPdfImages(
 
 function samePdfTextStyle(a: PdfTextFragment | PdfTextLine, b: PdfTextFragment | PdfTextLine) {
   return (
-    Math.abs(a.size - b.size) <= Math.max(a.size, b.size) * 0.12 &&
-    Math.abs(a.rotation - b.rotation) <= 1 &&
+    Math.abs(a.size - b.size) <= Math.max(a.size, b.size) * 0.14 &&
+    Math.abs(a.rotation - b.rotation) <= 1.2 &&
     a.fontFamily === b.fontFamily &&
     a.fontWeight === b.fontWeight &&
     a.fontStyle === b.fontStyle &&
-    a.fill === b.fill &&
+    samePdfColor(a.fill, b.fill) &&
     a.direction === b.direction
   );
 }
 
-function groupPdfText(fragments: PdfTextFragment[]): PdfTextBox[] {
+function groupPdfText(fragments: PdfTextFragment[], pageRightEdge = Infinity): PdfTextBox[] {
   const ordered = [...fragments].sort((a, b) => a.baseline - b.baseline || a.x - b.x);
   const lines: PdfTextLine[] = [];
   const lineEnds: number[] = [];
@@ -398,11 +419,11 @@ function groupPdfText(fragments: PdfTextFragment[]): PdfTextBox[] {
     let lineIndex = -1;
     for (let i = lines.length - 1; Math.abs(fragment.rotation) < 0.1 && i >= 0; i--) {
       const line = lines[i];
-      if (fragment.baseline - line.baseline > Math.max(fragment.size, line.size) * 0.32) break;
+      if (fragment.baseline - line.baseline > Math.max(fragment.size, line.size) * 0.42) break;
       if (line.hasEOL) continue;
       if (!samePdfTextStyle(fragment, line)) continue;
       const gap = fragment.x - lineEnds[i];
-      const maxGap = Math.max(fragment.size * 1.9, 7);
+      const maxGap = Math.max(fragment.size * 2.1, 8);
       if (gap >= -fragment.size * 0.35 && gap <= maxGap) {
         lineIndex = i;
         break;
@@ -440,28 +461,45 @@ function groupPdfText(fragments: PdfTextFragment[]): PdfTextBox[] {
     lineEnds[lineIndex] = Math.max(lineEnds[lineIndex], fragment.x + fragment.width);
   }
 
+  for (const line of lines) {
+    line.text = line.text.trimEnd();
+  }
+
   const boxes: PdfTextBox[] = [];
   const boxLines: PdfTextLine[][] = [];
   for (const line of lines) {
     let target = -1;
+    let detectedAlign: 'left' | 'center' | 'right' = 'left';
     for (let i = boxes.length - 1; Math.abs(line.rotation) < 0.1 && i >= 0; i--) {
       const previous = boxLines[i][boxLines[i].length - 1];
       const leading = line.baseline - previous.baseline;
       if (leading > Math.max(line.size, previous.size) * 2.15) break;
+      if (leading < Math.max(line.size, previous.size) * 0.68 || !samePdfTextStyle(line, previous)) continue;
+      // Normal left-aligned paragraphs share the same left margin.
+      if (Math.abs(line.x - boxes[i].x) <= Math.max(line.size * 1.35, 7)) {
+        target = i;
+        detectedAlign = 'left';
+        break;
+      }
+      // Only treat as centered when left edges clearly differ AND centers tightly align.
+      const lineCenter = line.x + line.width / 2;
+      const boxCenter = boxes[i].x + boxes[i].width / 2;
       if (
-        leading >= Math.max(line.size, previous.size) * 0.68 &&
-        samePdfTextStyle(line, previous) &&
-        Math.abs(line.x - boxes[i].x) <= Math.max(line.size * 1.6, 8)
+        (boxes[i].align === 'center' || boxLines[i].length === 1) &&
+        Math.abs(line.x - boxes[i].x) > Math.max(line.size * 0.7, 6) &&
+        Math.abs(lineCenter - boxCenter) <= Math.max(line.size * 0.55, 5)
       ) {
         target = i;
+        detectedAlign = 'center';
         break;
       }
     }
     if (target < 0) {
-      const box = {
+      const box: PdfTextBox = {
         ...line,
         height: line.size * 1.35,
         lineHeight: 1.25,
+        align: 'left',
       };
       boxes.push(box);
       boxLines.push([line]);
@@ -471,9 +509,12 @@ function groupPdfText(fragments: PdfTextFragment[]): PdfTextBox[] {
       const lineHeight = (line.baseline - previous.baseline) / box.size;
       box.lineHeight = (box.lineHeight * (boxLines[target].length - 1) + lineHeight) /
         boxLines[target].length;
+      const nextRight = Math.max(box.x + box.width, line.x + line.width);
+      box.x = Math.min(box.x, line.x);
+      box.width = nextRight - box.x;
+      box.align = detectedAlign;
       boxLines[target].push(line);
       box.text += `\n${line.text}`;
-      box.width = Math.max(box.width, line.x - box.x + line.width);
       box.height = Math.max(
         box.height,
         line.y - box.y + line.size * 1.35,
@@ -483,14 +524,27 @@ function groupPdfText(fragments: PdfTextFragment[]): PdfTextBox[] {
 
   const measure = document.createElement('canvas').getContext('2d');
   for (const box of boxes) {
+    const pdfWidth = box.width;
+    const originalStep = box.size * box.lineHeight;
     if (measure)
       measure.font = `${box.fontStyle} ${box.fontWeight} ${box.size}px "${box.fontFamily}"`;
     const measuredWidth = Math.max(
       0,
       ...box.text.split('\n').map((line) => measure?.measureText(line).width ?? 0),
     );
-    box.width = Math.max(box.width, measuredWidth) + 2;
-    box.lineHeight = Math.max(0.8, Math.min(2.5, box.lineHeight));
+    // Match fallback font advance width to the original PDF line width so text never clips right.
+    let fitScale = 1;
+    if (measuredWidth > 1 && pdfWidth > 1 && measuredWidth > pdfWidth * 1.01) {
+      fitScale = Math.max(0.76, pdfWidth / measuredWidth);
+      box.size *= fitScale;
+      box.lineHeight = originalStep / box.size;
+    }
+    const maxAllowedWidth = Number.isFinite(pageRightEdge)
+      ? Math.max(24, pageRightEdge - box.x)
+      : Infinity;
+    const targetWidth = Math.max(pdfWidth, measuredWidth * fitScale) + 2;
+    box.width = Math.min(targetWidth, maxAllowedWidth);
+    box.lineHeight = Math.max(0.85, Math.min(2.6, box.lineHeight));
   }
   return boxes;
 }
@@ -580,8 +634,9 @@ function mapTextRuns(raw: string, runs: PdfRun[], startIndex = 0) {
 }
 function fontFallback(name: string) {
   const value = name.toLowerCase();
-  if (/mono|courier|console|typewriter/.test(value)) return 'Courier New';
-  if (/serif|times|roman|garamond|liberationserif/.test(value)) return 'Georgia';
+  if (/mono|courier|console|typewriter|consolas/.test(value)) return 'Courier New';
+  if (/georgia/.test(value)) return 'Georgia';
+  if (/serif|times|roman|garamond|cambria|palatino|liberationserif|book/.test(value)) return 'Times New Roman';
   return 'Arial';
 }
 
@@ -702,14 +757,14 @@ async function importPdf(file: File, options: ImportOptions): Promise<ImportResu
           size,
           rotation: angle,
           fontFamily: family,
-          fontWeight: /bold|black|heavy/i.test(pdfFontName) ? 700 : 400,
-          fontStyle: /italic|oblique/i.test(pdfFontName) ? 'italic' : 'normal',
+          fontWeight: pdfFontWeight(pdfFontName),
+          fontStyle: pdfFontItalic(pdfFontName),
           fill: run?.fill ?? '#191c2e',
           direction: item.dir,
           hasEOL: item.hasEOL,
         });
       }
-      const textBoxes = groupPdfText(textFragments);
+      const textBoxes = groupPdfText(textFragments, xOffset + dimensions.w - 4);
       const imagePlacements =
         !preserveAppearance && !hasTextClip
           ? extractPdfImages(ops, pageProxy, viewport.transform, xOffset, yOffset, imageSources)
@@ -821,6 +876,7 @@ async function importPdf(file: File, options: ImportOptions): Promise<ImportResu
           fontWeight: box.fontWeight,
           fontStyle: box.fontStyle,
           lineHeight: box.lineHeight,
+          textAlign: box.align ?? 'left',
           fill: box.fill,
         });
         counts.editableText++;
