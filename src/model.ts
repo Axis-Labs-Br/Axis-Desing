@@ -133,7 +133,6 @@ export interface SpreadsheetChart {
   headerRow?: boolean;
 }
 export interface SpreadsheetTab {
-  columnWidths?: Record<string, number>;
   id: string;
   name: string;
   cells: Record<string, SpreadsheetCell>;
@@ -209,13 +208,12 @@ export function createDocument(
   height = 1080,
   page?: DesignPage,
   mode?: 'whiteboard',
-  printFormat?: 'a4',
 ): DesignDocument {
   return {
     id: uid(),
     version: 1,
     ...(mode ? { mode } : {}),
-    ...(printFormat ? { printFormat } : {}),
+    ...(width === 2100 && height === 2970 ? { printFormat: 'a4' as const } : {}),
     title,
     width,
     height,
@@ -270,11 +268,9 @@ export const formats: {
   width: number;
   height: number;
   color: string;
-  icon: 'instagram' | 'presentation' | 'smartphone' | 'poster' | 'youtube' | 'card' | 'board';
+  icon: 'instagram' | 'presentation' | 'smartphone' | 'poster' | 'youtube' | 'card' | 'board' | 'print';
   mode?: 'whiteboard';
-  printFormat?: 'a4';
 }[] = [
-  { name: 'Documento para impressão A4', label: 'Impressão A4', width: 2100, height: 2970, color: '#f2eee8', icon: 'poster', printFormat: 'a4' },
   {
     name: 'Post para Instagram',
     label: 'Post',
@@ -300,6 +296,7 @@ export const formats: {
     icon: 'smartphone',
   },
   { name: 'Cartaz', label: 'Cartaz', width: 1240, height: 1754, color: '#e7f0e7', icon: 'poster' },
+  { name: 'Impressão A4', label: 'Impressão A4', width: 2100, height: 2970, color: '#e8eef8', icon: 'print' },
   {
     name: 'Capa para YouTube',
     label: 'YouTube',
@@ -323,12 +320,12 @@ export const formats: {
 export function parseDocument(input: unknown): DesignDocument {
   if (!input || typeof input !== 'object') throw new Error('Arquivo de projeto inválido.');
   const d = structuredClone(input) as DesignDocument;
+  if (d.printFormat != null && (d.printFormat !== 'a4' || Math.abs(d.width / d.height - 210 / 297) > .001)) throw new Error('Formato de impressão inválido.');
   const finite = (n: unknown, min: number, max: number) =>
     typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
   if (
     d.version !== 1 ||
     (d.mode !== undefined && d.mode !== 'whiteboard') ||
-    (d.printFormat !== undefined && (d.printFormat !== 'a4' || d.mode || d.width / d.height !== 2100 / 2970)) ||
     typeof d.title !== 'string' ||
     !finite(d.width, 100, 8000) ||
     !finite(d.height, 100, 8000) ||
@@ -364,8 +361,6 @@ export function parseDocument(input: unknown): DesignDocument {
         (sheet.images != null && (!Array.isArray(sheet.images) || sheet.images.length > 30)) ||
         (sheet.merges != null && (!Array.isArray(sheet.merges) || sheet.merges.length > 100)))
         throw new Error('A planilha contém uma aba inválida.');
-      if (sheet.columnWidths != null && (typeof sheet.columnWidths !== 'object' || Array.isArray(sheet.columnWidths) || Object.entries(sheet.columnWidths).some(([column, width]) => !/^(0|[1-9]\d{0,2})$/.test(column) || Number(column) > 701 || !finite(width, 48, 1000))))
-        throw new Error('A planilha contém larguras de coluna inválidas.');
       names.add(sheet.name.trim().toLocaleLowerCase('pt-BR'));
       const merged = new Set<string>();
       for (const range of sheet.merges ?? []) {

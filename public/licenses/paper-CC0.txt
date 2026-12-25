@@ -1,0 +1,11 @@
+Paper assets: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The Yesterday Times: 14 transparent paper images.
+Source and CC0 declaration: https://theyesterdaytimes.com/old-paper-background
+
+ambientCG: Paper002, Paper003 and Paper004.
+License declaration: https://docs.ambientcg.com/license/
+
+Individual source URLs, download URLs and processing details are preserved in
+public/elements/paper.json. Distributed copies are resized raster WebP images.

@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState, useRef, useId } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, Star, ChevronDown, LoaderCircle, Shapes, Palette } from 'lucide-react';
 import { element, palettes } from './model';
 import type { DesignElement, ElementKind } from './model';
@@ -9,6 +8,7 @@ import './library.css';
 import { FrameLibrary } from './FrameLibrary';
 import { decorativeAssets } from './decorativeAssets';
 import { editorialElements } from './editorialElements';
+import { useLibraryDrag } from './useLibraryDrag';
 
 interface CatalogElement {
   id: string;
@@ -137,16 +137,16 @@ function readFavorites(): string[] {
 }
 function loadCatalog() {
   return (catalogPromise ??= Promise.all(
-    ['/elements/lucide.json', '/elements/graphics.json', '/elements/creative.json', '/elements/illustrations.json', '/elements/axis-iimage.json', '/elements/objects.json'].map((url) =>
+    ['/elements/lucide.json', '/elements/graphics.json', '/elements/creative.json', '/elements/illustrations.json', '/elements/axis-iimage.json', '/elements/paper.json'].map((url) =>
       fetch(url).then((r) => {
         if (!r.ok) throw new Error('Catálogo indisponível.');
         return r.json() as Promise<CatalogElement[]>;
       }),
     ),
   )
-    .then(([icons, graphics, creative, illustrations, bank, objects]) => [
+    .then(([icons, graphics, creative, illustrations, bank, papers]) => [
+      ...papers,
       ...illustrations.slice(0, 12).map((e) => ({ ...e, source: 'graphic' as const })),
-      ...objects,
       ...bank,
       ...editorialElements,
       ...decorativeAssets.map(e => ({ ...e, source: 'graphic' as const })),
@@ -159,36 +159,6 @@ function loadCatalog() {
       catalogPromise = null;
       throw error;
     }));
-}
-function ElementCategoryPicker({value, options, onChange}: {value:string; options:string[]; onChange:(value:string)=>void}) {
-  const id=useId(), trigger=useRef<HTMLButtonElement>(null), list=useRef<HTMLDivElement>(null);
-  const [position,setPosition]=useState<{top:number;left:number;width:number;height:number}|null>(null);
-  const [active,setActive]=useState(0);
-  const close=(restore=false)=>{setPosition(null);if(restore)trigger.current?.focus();};
-  const open=()=>{
-    const rect=trigger.current?.getBoundingClientRect();if(!rect)return;
-    const edge=12,gap=6,below=window.innerHeight-rect.bottom-edge-gap,above=rect.top-edge-gap;
-    const height=Math.min(280,Math.max(80,below>=160?below:above));
-    setActive(Math.max(0,options.indexOf(value)));
-    setPosition({top:below>=160?rect.bottom+gap:Math.max(edge,rect.top-gap-height),left:Math.max(edge,Math.min(rect.left,window.innerWidth-rect.width-edge)),width:Math.min(rect.width,window.innerWidth-2*edge),height});
-  };
-  useEffect(()=>{
-    if(!position)return;
-    const outside=(e:PointerEvent)=>{if(!trigger.current?.contains(e.target as Node)&&!list.current?.contains(e.target as Node))setPosition(null);};
-    const resize=()=>setPosition(null);
-    const scroll=(e:Event)=>{if(!list.current?.contains(e.target as Node))setPosition(null);};
-    document.addEventListener('pointerdown',outside);window.addEventListener('resize',resize);window.addEventListener('scroll',scroll,true);
-    return()=>{document.removeEventListener('pointerdown',outside);window.removeEventListener('resize',resize);window.removeEventListener('scroll',scroll,true);};
-  },[position]);
-  useEffect(()=>{if(position)list.current?.querySelector<HTMLElement>('[data-active="true"]')?.scrollIntoView({block:'nearest'});},[position,active]);
-  return <div className="element-category-select"><button ref={trigger} type="button" className="element-category-trigger" role="combobox" aria-label="Categoria de elementos" aria-expanded={!!position} aria-controls={id} aria-haspopup="listbox" aria-activedescendant={position?`${id}-${active}`:undefined} onClick={()=>position?close():open()} onKeyDown={e=>{
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!position)open();else setActive(i=>(i+(e.key==='ArrowDown'?1:-1)+options.length)%options.length);}
-    else if(e.key==='Home'&&position){e.preventDefault();setActive(0);}
-    else if(e.key==='End'&&position){e.preventDefault();setActive(options.length-1);}
-    else if(e.key==='Escape'&&position){e.preventDefault();e.stopPropagation();close(true);}
-    else if((e.key==='Enter'||e.key===' ')&&position){e.preventDefault();onChange(options[active]);close(true);}
-    else if(e.key==='Tab')close();
-  }}><span>{value}</span><ChevronDown size={16}/></button>{position&&createPortal(<div ref={list} id={id} role="listbox" aria-label="Categorias de elementos" className="element-category-options" style={{position:'fixed',top:position.top,left:position.left,width:position.width,maxHeight:position.height}}>{options.map((item,i)=><div key={item} id={`${id}-${i}`} role="option" aria-selected={item===value} data-active={i===active} onMouseEnter={()=>setActive(i)} onPointerDown={e=>{if(e.pointerType==='mouse')e.preventDefault();}} onClick={()=>{onChange(item);close(true);}}>{item}<span aria-hidden="true">{item===value?'✓':''}</span></div>)}</div>,document.body)}</div>;
 }
 export function ElementsLibrary({
   width,
@@ -208,6 +178,7 @@ export function ElementsLibrary({
   const [catalog, setCatalog] = useState<CatalogElement[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState('');
+  const assetDrag = useLibraryDrag();
   const [query, setQuery] = useState(''),
     [tab, setTab] = useState('Todos'),
     [category, setCategory] = useState('Todas as categorias'),
@@ -288,18 +259,17 @@ export function ElementsLibrary({
       strokeWidth: w / 12,
     }));
   };
-  const addVector = (asset: CatalogElement) => {
-    const size = Math.min(width, height) * 0.22,
-      [vw, vh] = asset.viewBox ?? [24, 24],
-      w = size,
-      h = (size * vh) / vw;
+  const makeAsset = (asset: CatalogElement): DesignElement => {
+    const [vw, vh] = asset.viewBox ?? [24, 24];
+    const scale = asset.category === 'Papel e colagem'
+      ? Math.min(width * 0.55 / vw, height * 0.5 / vh)
+      : Math.min(width, height) * 0.22 / Math.max(vw, vh);
+    const w = vw * scale, h = vh * scale;
     if (asset.src) {
-      onAdd(element('image', { name: asset.name, src: asset.src, x: (width - w) / 2,
-        y: (height - h) / 2, width: w, height: h, imageFit: 'stretch' }));
-      return;
+      return element('image', { name: asset.name, src: asset.src, x: (width - w) / 2,
+        y: (height - h) / 2, width: w, height: h, imageFit: 'stretch' });
     }
-    onAdd(
-      element('vector', {
+    return element('vector', {
         name: asset.name,
         x: (width - w) / 2,
         y: (height - h) / 2,
@@ -310,9 +280,23 @@ export function ElementsLibrary({
         vectorViewBox: [vw, vh],
         vectorStyle: asset.style ?? 'outline',
         strokeWidth: w / 12,
-      }),
-    );
+      });
   };
+  const addVector = (asset: CatalogElement) => onAdd(makeAsset(asset));
+  const overview = tab === 'Todos' && !query.trim() && category === 'Todas as categorias';
+  const collections = [
+    {name:'Papel e colagem', match:(a:CatalogElement)=>a.category === 'Papel e colagem'},
+    {name:'Rabiscos e pinceladas', match:(a:CatalogElement)=>/rabisco|pincel|doodle|desenhado/.test(normalize(a.name+' '+a.tags.join(' ')))},
+    ...['Ilustrações','Logos','Gráficos','Personagens','Ícones','Adesivos','Abstratos'].map(name=>({name,match:(a:CatalogElement)=>name==='Ícones'?a.source==='icon'&&a.category!=='Logos':a.category===name})),
+  ].map(group=>({...group,items:items.filter(group.match)})).filter(group=>group.items.length);
+  const [collection, setCollection] = useState<string | null>(null);
+  useEffect(()=>setCollection(null),[tab,category,query]);
+  const selectedCollection=collections.find(group=>group.name===collection);
+  const shownItems=overview&&selectedCollection?selectedCollection.items:items;
+  const renderAsset=(asset:CatalogElement)=><div key={asset.id} className={`element-asset${asset.src?' element-asset-illustration':''}${asset.category==='Papel e colagem'?' element-asset-paper':''}`}>
+    <button className="element-asset-add" data-testid={`asset-${asset.id}`} aria-label={`Adicionar elemento ${asset.name}`} title={asset.credit?`${asset.name} · ${asset.credit}`:asset.name} onClick={()=>addVector(asset)} {...assetDrag.bind(()=>makeAsset(asset))}>
+      {asset.src?<img src={asset.src} alt="" loading="lazy" decoding="async" draggable={false}/>:<svg viewBox={`0 0 ${(asset.viewBox??[24,24]).join(' ')}`} aria-hidden="true"><Shape e={element('vector',{width:(asset.viewBox??[24,24])[0],height:(asset.viewBox??[24,24])[1],vectorViewBox:asset.viewBox??[24,24],vectorPaths:asset.paths,vectorStyle:asset.style??'outline',fill:asset.defaultColor??'#235fc5',strokeWidth:2})}/></svg>}<span>{asset.name}</span>
+    </button><button className={`element-favorite ${favorites.includes(asset.id)?'active':''}`} aria-label={`${favorites.includes(asset.id)?'Desfavoritar':'Favoritar'} elemento ${asset.name}`} onClick={()=>toggleFavorite(asset.id)}><Star size={12} fill={favorites.includes(asset.id)?'currentColor':'none'}/></button><button className="asset-drag-handle" aria-label={`Arrastar ${asset.name} para a página`} title="Arraste para a página" {...assetDrag.bind(()=>makeAsset(asset),true)} onClick={event=>event.stopPropagation()}>⠿</button></div>;
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
@@ -340,14 +324,14 @@ export function ElementsLibrary({
           </button>
         )}
       </label>
-      <div className="element-catalog-intro">
+      {!collection && <div className="element-catalog-intro">
         <span>
           <Shapes size={15} />
           {elementCount.toLocaleString('pt-BR')} elementos
         </span>
         <small>Fotos, ilustrações e vetores.</small>
-      </div>
-      <div className="library-chips element-tabs" aria-label="Tipos de elementos">
+      </div>}
+      {!collection && <div className="library-chips element-tabs" aria-label="Tipos de elementos">
         {['Todos', 'Composição', 'Apresentação', 'Ícones', 'Imagens', 'Gráficos', 'Ilustrações', 'Personagens', 'Formas', 'Adesivos', 'Abstratos', 'Molduras', 'Logos', 'Emojis', 'Favoritos'].map(
           (t) => (
             <button
@@ -363,13 +347,24 @@ export function ElementsLibrary({
             </button>
           ),
         )}
-      </div>
-      {(tab === 'Todos' || tab === 'Ícones' || tab === 'Apresentação') && (
-        <ElementCategoryPicker value={category} options={['Todas as categorias', ...categories]} onChange={setCategory} />
+      </div>}
+      {!collection && (tab === 'Todos' || tab === 'Ícones' || tab === 'Apresentação') && (
+        <label className="element-category-select">
+          <select
+            aria-label="Categoria de elementos"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option>Todas as categorias</option>
+            {categories.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
       )}
       {tab === 'Molduras' && <FrameLibrary width={width} height={height} query={query}
         compact={false} onAdd={onAdd} onBrowse={() => { setTab('Molduras'); setCategory('Todas as categorias'); }} />}
-      {(tab === 'Todos' || tab === 'Formas') && category === 'Todas as categorias' && (
+      {(tab === 'Todos' || tab === 'Formas') && !collection && category === 'Todas as categorias' && (
         <>
           <h3 className="panel-section-label">Formas essenciais</h3>
           <div className="panel-shape-grid">
@@ -449,9 +444,12 @@ export function ElementsLibrary({
           </>}
         </>
       )}
-      {tab !== 'Molduras' && <><div className="element-results-heading">
+      {overview && !collection && !loading && <div className="element-collections">{collections.map(group=><section key={group.name}><header><button onClick={()=>setCollection(group.name)}>{group.name}</button><button onClick={()=>setCollection(group.name)} aria-label={`Ver todos de ${group.name}`}>Ver tudo <span aria-hidden="true">›</span></button></header><div className="element-collection-strip">{group.items.slice(0,8).map(renderAsset)}</div></section>)}</div>}
+      {collection && <button className="collection-back" onClick={()=>setCollection(null)}>‹ Todas as coleções</button>}
+      {overview && !collection && <p className="panel-help">Explore uma coleção. Toque para inserir ou arraste pela alça ⠿ até a página.</p>}
+      {tab !== 'Molduras' && (!overview || collection || loading) && <><div className="element-results-heading">
         <h3>
-          {tab === 'Favoritos'
+          {selectedCollection ? selectedCollection.name : tab === 'Favoritos'
             ? 'Seus favoritos'
             : tab === 'Ícones'
               ? 'Um ícone para cada ideia'
@@ -463,7 +461,7 @@ export function ElementsLibrary({
               : tab === 'Ilustrações' ? 'Cenas e imagens ilustradas'
               : 'Explore a biblioteca'}
         </h3>
-        <span>{items.length.toLocaleString('pt-BR')}</span>
+        <span>{shownItems.length.toLocaleString('pt-BR')}</span>
       </div>
       {loading ? (
         <div className="library-loading">
@@ -472,55 +470,23 @@ export function ElementsLibrary({
         </div>
       ) : (
         <div className="element-catalog-grid">
-          {items.slice(0, limit).map((asset) => (
-            <div key={asset.id} className={`element-asset${asset.src && !asset.id.startsWith('fluent-') ? ' element-asset-illustration' : ''}`}>
-              <button
-                className="element-asset-add"
-                data-testid={`asset-${asset.id}`}
-                aria-label={`Adicionar elemento ${asset.name}`}
-                title={asset.credit ? `${asset.name} · ${asset.credit}` : asset.name}
-                onClick={() => addVector(asset)}
-              >
-                {asset.src ? <img src={asset.src} alt="" loading="lazy" decoding="async" /> : <svg viewBox={`0 0 ${(asset.viewBox ?? [24, 24]).join(' ')}`} aria-hidden="true">
-                  <Shape
-                    e={element('vector', {
-                      width: (asset.viewBox ?? [24, 24])[0],
-                      height: (asset.viewBox ?? [24, 24])[1],
-                      vectorViewBox: asset.viewBox ?? [24, 24],
-                      vectorPaths: asset.paths,
-                      vectorStyle: asset.style ?? 'outline',
-                      fill: asset.defaultColor ?? (asset.source === 'icon' ? '#4764ac' : '#6b9ff5'),
-                      strokeWidth: 2,
-                    })}
-                  />
-                </svg>}
-                <span>{asset.name}</span>
-              </button>
-              <button
-                className={`element-favorite ${favorites.includes(asset.id) ? 'active' : ''}`}
-                aria-label={`${favorites.includes(asset.id) ? 'Desfavoritar' : 'Favoritar'} elemento ${asset.name}`}
-                onClick={() => toggleFavorite(asset.id)}
-              >
-                <Star size={12} fill={favorites.includes(asset.id) ? 'currentColor' : 'none'} />
-              </button>
-            </div>
-          ))}
+          {shownItems.slice(0, limit).map(renderAsset)}
         </div>
       )}
-      {!loading && !items.length && (
+      {!loading && !shownItems.length && (
         <div className="library-empty">
           <Search size={24} />
           <strong>
             {tab === 'Favoritos' ? 'Guarde suas próximas ideias' : 'Nenhum elemento encontrado'}
           </strong>
           <p>
-            {tab === 'Favoritos'
+            {selectedCollection ? selectedCollection.name : tab === 'Favoritos'
               ? 'Toque na estrela de um elemento para guardá-lo aqui.'
               : 'Busque em português ou inglês e experimente outra categoria.'}
           </p>
         </div>
       )}
-      {items.length > limit && (
+      {shownItems.length > limit && (
         <button className="library-load-more" onClick={() => setLimit((n) => n + 48)}>
           Mostrar mais elementos <ChevronDown size={16} />
         </button>

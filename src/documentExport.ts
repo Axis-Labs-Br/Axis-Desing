@@ -14,7 +14,6 @@ import {
   WidthType,
 } from 'docx';
 import { sanitizeDocumentHtml } from './documentSafety';
-import { readLineSpacing } from './documentLineSpacing';
 
 const safeName = (value: string) => value.trim().replace(/[\\/:*?"<>|]/g, '-').slice(0, 90) || 'documento';
 const download = (blob: Blob, name: string) => {
@@ -50,11 +49,6 @@ function runs(node: Node, styles: InlineStyle = {}): TextRun[] {
   return Array.from(node.childNodes).flatMap((child) => runs(child, next));
 }
 
-function paragraphSpacing(element: Element, defaultValue = 1.15) {
-  const value = readLineSpacing((element as HTMLElement).style.lineHeight) ?? defaultValue;
-  return { line: Math.round(value * 240), lineRule: LineRuleType.AUTO };
-}
-
 function tableFrom(element: HTMLTableElement): Table {
   const sourceRows = Array.from(element.rows).slice(0, 100);
   const count = Math.max(1, Math.min(12, ...sourceRows.map((row) => Math.max(1, row.cells.length))));
@@ -63,7 +57,7 @@ function tableFrom(element: HTMLTableElement): Table {
       const cell = row.cells[index];
       const isHeader = cell?.tagName === 'TH' || rowIndex === 0;
       return new TableCell({
-        children: cell ? Array.from(cell.querySelectorAll('p,h1,h2,h3')).map((paragraph) => new Paragraph({ children: runs(paragraph, isHeader ? { bold: true } : {}), spacing: paragraphSpacing(paragraph) })).concat(cell.querySelector('p,h1,h2,h3') ? [] : [new Paragraph({ children: runs(cell, isHeader ? { bold: true } : {}), spacing: paragraphSpacing(cell) })]) : [new Paragraph('')],
+        children: cell ? [new Paragraph({ children: Array.from(cell.childNodes).flatMap((child) => runs(child, isHeader ? { bold: true } : {})) })] : [new Paragraph('')],
         width: { size: 100 / count, type: WidthType.PERCENTAGE },
         shading: isHeader ? { fill: 'EEF1F5' } : undefined,
       });
@@ -83,7 +77,7 @@ async function documentBlocks(html: string): Promise<(Paragraph | Table)[]> {
       for (const [index, item] of Array.from(node.children).entries()) {
         const content = Array.from(item.childNodes).filter((child) => !(child instanceof HTMLElement && ['UL', 'OL'].includes(child.tagName))).flatMap((child) => runs(child));
         const prefix = node.tagName === 'UL' ? '•  ' : `${index + 1}.  `;
-        output.push(new Paragraph({ children: [new TextRun({ text: prefix }), ...content], indent: { left: 420 }, spacing: paragraphSpacing(item.querySelector('p') ?? item) }));
+        output.push(new Paragraph({ children: [new TextRun({ text: prefix }), ...content], indent: { left: 420 } }));
         for (const child of Array.from(item.children).filter((itemChild) => ['UL', 'OL'].includes(itemChild.tagName))) await readBlock(child, level + 1, index);
       }
       return;
@@ -128,14 +122,14 @@ async function documentBlocks(html: string): Promise<(Paragraph | Table)[]> {
     const content = Array.from(node.childNodes).flatMap((child) => runs(child));
     if (['H1', 'H2', 'H3'].includes(node.tagName)) {
       const heading = node.tagName === 'H1' ? HeadingLevel.HEADING_1 : node.tagName === 'H2' ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3;
-      output.push(new Paragraph({ children: content, heading, spacing: { before: 240, after: 100, ...paragraphSpacing(node, 1.2) } }));
+      output.push(new Paragraph({ children: content, heading, spacing: { before: 240, after: 100 } }));
     } else {
       const alignment = (node as HTMLElement).style.textAlign;
       output.push(new Paragraph({
         children: content.length ? content : [new TextRun('')],
         alignment: alignment === 'center' ? AlignmentType.CENTER : alignment === 'right' ? AlignmentType.RIGHT : alignment === 'justify' ? AlignmentType.JUSTIFIED : AlignmentType.LEFT,
         indent: node.tagName === 'BLOCKQUOTE' ? { left: 500 } : undefined,
-        spacing: { after: 160, ...paragraphSpacing(node) },
+        spacing: { after: 160, line: 276, lineRule: LineRuleType.AUTO },
       }));
     }
     for (const child of Array.from(node.children).filter((item) => ['UL', 'OL', 'TABLE'].includes(item.tagName))) await readBlock(child, level + 1, listIndex);

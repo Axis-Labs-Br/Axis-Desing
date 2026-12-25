@@ -2,44 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
-test('entrelinhas muda parágrafos selecionados e permanece no Word e após reabrir', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Criar um design', exact: true }).first().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Criar documento', exact: true }).click();
-  const content = page.getByLabel('Conteúdo da página 1');
-  await content.fill('Primeiro parágrafo');
-  await content.press('End');
-  await content.press('Enter');
-  await content.pressSequentially('Segundo parágrafo');
-  await content.press('Enter');
-  await content.pressSequentially('Terceiro parágrafo');
-  await expect(content.locator('p')).toHaveCount(3);
-  await expect(content.locator('p').last()).toHaveText('Terceiro parágrafo');
-  await content.locator('p').first().click();
-  const spacing = page.getByLabel('Espaçamento entre linhas', { exact: true });
-  await spacing.selectOption('2');
-  await expect(content.locator('p').nth(0)).toHaveCSS('line-height', '32px');
-  await expect(content.locator('p').nth(1)).not.toHaveAttribute('style', /line-height: 2/);
-  await content.press('Control+A');
-  await spacing.selectOption('1.5');
-  for (const paragraph of await content.locator('p').all()) await expect(paragraph).toHaveCSS('line-height', '24px');
-  await page.getByRole('button', { name: 'Exportar documento' }).click();
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: /Word \(\.docx\)/ }).click(),
-  ]);
-  const path = await download.path();
-  const xml = new TextDecoder().decode(unzipSync(await readFile(path!))['word/document.xml']);
-  expect(xml.match(/w:line="360"/g)).toHaveLength(3);
-  await page.getByLabel('Conteúdo da página 1').click();
-  await Promise.all([
-    page.waitForResponse(response => /\/api\/designs\/[^/]+$/.test(response.url()) && response.request().method() === 'PUT' && response.ok()),
-    page.keyboard.press('Control+s'),
-  ]);
-  await page.reload();
-  await expect(page.getByLabel('Conteúdo da página 1').locator('p').first()).toHaveAttribute('style', /line-height: 1.5/);
-});
-
 test('Nova página cria uma segunda folha editável no documento', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Criar um design', exact: true }).first().click();

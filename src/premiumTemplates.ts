@@ -10,7 +10,7 @@ const text = (value: string, x: number, y: number, width: number, size: number, 
 const rect = (x: number, y: number, width: number, height: number, fill: string, extra: Partial<DesignElement> = {}) =>
   element('rect', { x, y, width, height, fill, ...extra });
 const photo = (id: string, x: number, y: number, width: number, height: number) =>
-  element('image', { name: 'Fotografia da coleção', src: `/photos/${id}.jpg`, x, y, width, height });
+  element('image', { name: 'Fotografia da coleção', src: `/photos/${id}.jpg`, x, y, width, height, imageFit: 'cover' });
 
 interface Collection {
   id: string; name: string; brand: string; heading: string; detail: string;
@@ -18,18 +18,18 @@ interface Collection {
 }
 
 const collections: Collection[] = [
-  { id: 'architecture', name: 'Arquitetura essencial', brand: 'FORMA / ARQUITETURA', heading: 'Espaços para\nviver melhor.', detail: 'Arquitetura que traduz o seu jeito de viver.\nConheça nossos projetos.', image: 'editorial-architecture', paper: '#eeeae0', ink: '#303e31', accent: '#7b8965', font: 'Georgia' },
-  { id: 'skincare', name: 'Beleza natural', brand: 'ESSENZA / CUIDADO NATURAL', heading: 'O essencial\npara sua pele.', detail: 'Rituais simples. Ingredientes essenciais.\nConheça a nova coleção.', image: 'editorial-skincare', paper: '#f3ede3', ink: '#584636', accent: '#9d8364', font: 'Playfair Display' },
-  { id: 'coffee', name: 'Café de origem', brand: 'ORIGEM / CAFÉ & ENCONTROS', heading: 'Bom café.\nBoas histórias.', detail: 'Café de origem e tempo para aproveitar.\nEsperamos por você.', image: 'editorial-cafe', paper: '#eee0ce', ink: '#483124', accent: '#9e6d43', font: 'Georgia' },
-  { id: 'wellness', name: 'Retiro & bem-estar', brand: 'SERENO / TEMPO PARA VOCÊ', heading: 'Desacelere.\nReconecte.', detail: 'Um encontro com a natureza e com você.\nDescubra sua próxima pausa.', image: 'editorial-wellness', paper: '#e8eddf', ink: '#344b3f', accent: '#718a68', font: 'Lora' },
-  { id: 'gastronomy', name: 'Gastronomia de estação', brand: 'MESA / COZINHA DE ESTAÇÃO', heading: 'À mesa,\ncom tempo.', detail: 'Sabores frescos e encontros especiais.\nExperimente nosso novo menu.', image: 'cuisine', paper: '#f1ecd9', ink: '#41452d', accent: '#8d9251', font: 'Playfair Display' },
-  { id: 'travel', name: 'Destinos & descobertas', brand: 'HORIZONTE / NOVOS CAMINHOS', heading: 'O mundo\nchama.', detail: 'Lugares para sentir e histórias para levar.\nEncontre o seu próximo destino.', image: 'coast', paper: '#e8eff0', ink: '#294852', accent: '#608b96', font: 'Lora' },
-  { id: 'floral', name: 'Flores & celebrações', brand: 'FLORA / ENCONTROS ESPECIAIS', heading: 'Celebre os\nbons encontros.', detail: 'Flores, afeto e momentos inesquecíveis.\nUma composição para o seu dia.', image: 'flowers', paper: '#f3eee4', ink: '#4e583a', accent: '#959a67', font: 'Georgia' },
-  { id: 'atelier', name: 'Ateliê autoral', brand: 'ATELIÊ / FEITO À MÃO', heading: 'Objetos com\nsignificado.', detail: 'Peças autorais e materiais que contam histórias.\nDescubra nossa edição limitada.', image: 'deck-craft', paper: '#eee3d7', ink: '#5d4032', accent: '#ae7854', font: 'Lora' },
-  { id: 'business', name: 'Estratégia de marca', brand: 'NORTE / VISÃO & ESTRATÉGIA', heading: 'Clareza para\nir além.', detail: 'Estratégia, design e decisões com propósito.\nVamos construir o próximo capítulo.', image: 'deck-workspace', paper: '#edf1f6', ink: '#223c56', accent: '#587fa4', font: 'Manrope' },
-  { id: 'interior', name: 'Interiores contemporâneos', brand: 'CASA / LUZ & MATÉRIA', heading: 'Seu espaço.\nSua essência.', detail: 'Luz natural, texturas e novas possibilidades.\nInspire-se para transformar.', image: 'interior', paper: '#eeeae1', ink: '#3e4035', accent: '#8e8c71', font: 'Playfair Display' },
-  { id: 'creative', name: 'Estúdio em movimento', brand: 'ESTÚDIO / EXPRESSÃO CRIATIVA', heading: 'Ideias que\nganham forma.', detail: 'Explore possibilidades e encontre sua linguagem.\nCrie algo que faça sentido.', image: 'art-studio', paper: '#ece9e1', ink: '#354b4b', accent: '#708f87', font: 'Space Grotesk' },
-  { id: 'fresh', name: 'Coleção solar', brand: 'SOLAR / NOVOS FAVORITOS', heading: 'Dias leves.\nNovas cores.', detail: 'Uma seleção para acompanhar seus melhores dias.\nConheça os novos favoritos.', image: 'orange', paper: '#f7eddb', ink: '#813f28', accent: '#c47a36', font: 'Georgia' },
+  { id: 'architecture', name: 'Arquitetura essencial', brand: 'Forma arquitetura', heading: 'Espaços para\nviver melhor.', detail: 'Arquitetura que traduz o seu jeito de viver.\nConheça nossos projetos.', image: 'editorial-architecture', paper: '#eeeae0', ink: '#303e31', accent: '#56613f', font: 'DM Sans' },
+  { id: 'skincare', name: 'Beleza natural', brand: 'essenza · cuidado natural', heading: 'O essencial\npara sua pele.', detail: 'Rituais simples. Ingredientes essenciais.\nConheça a nova coleção.', image: 'editorial-skincare', paper: '#f3ede3', ink: '#584636', accent: '#786044', font: 'Playfair Display' },
+  { id: 'coffee', name: 'Café de origem', brand: 'Origem café', heading: 'Bom café.\nBoas histórias.', detail: 'Café de origem e tempo para aproveitar.\nEsperamos por você.', image: 'editorial-cafe', paper: '#f4dfbe', ink: '#4b281c', accent: '#75432a', font: 'Bitter' },
+  { id: 'wellness', name: 'Retiro & bem-estar', brand: 'Sereno retiros', heading: 'Desacelere.\nReconecte.', detail: 'Um encontro com a natureza e com você.\nDescubra sua próxima pausa.', image: 'editorial-wellness', paper: '#e8eddf', ink: '#344b3f', accent: '#506747', font: 'Lora' },
+  { id: 'gastronomy', name: 'Gastronomia de estação', brand: 'Mesa cozinha de estação', heading: 'À mesa,\ncom tempo.', detail: 'Sabores frescos e encontros especiais.\nExperimente nosso novo menu.', image: 'cuisine', paper: '#f1ecd9', ink: '#41452d', accent: '#62672f', font: 'Playfair Display' },
+  { id: 'travel', name: 'Destinos & descobertas', brand: 'Horizonte viagens', heading: 'O mundo\nchama.', detail: 'Lugares para sentir e histórias para levar.\nEncontre o seu próximo destino.', image: 'coast', paper: '#e2f0f3', ink: '#154c64', accent: '#28677e', font: 'DM Sans' },
+  { id: 'floral', name: 'Flores & celebrações', brand: 'Flora composições', heading: 'Celebre os\nbons encontros.', detail: 'Flores, afeto e momentos inesquecíveis.\nUma composição para o seu dia.', image: 'flowers', paper: '#f1e5ed', ink: '#603b51', accent: '#784b63', font: 'Cormorant Garamond' },
+  { id: 'atelier', name: 'Ateliê autoral', brand: 'Ateliê de objetos', heading: 'Objetos com\nsignificado.', detail: 'Peças autorais e materiais que contam histórias.\nDescubra nossa edição limitada.', image: 'deck-craft', paper: '#eee3d7', ink: '#5d4032', accent: '#865437', font: 'Lora' },
+  { id: 'business', name: 'Estratégia de marca', brand: 'Norte estratégia', heading: 'Clareza para\nir além.', detail: 'Estratégia, design e decisões com propósito.\nVamos construir o próximo capítulo.', image: 'deck-workspace', paper: '#edf1f6', ink: '#223c56', accent: '#3f6589', font: 'Manrope' },
+  { id: 'interior', name: 'Interiores contemporâneos', brand: 'Casa interiores', heading: 'Seu espaço.\nSua essência.', detail: 'Luz natural, texturas e novas possibilidades.\nInspire-se para transformar.', image: 'interior', paper: '#eeeae1', ink: '#3e4035', accent: '#66644d', font: 'Playfair Display' },
+  { id: 'creative', name: 'Estúdio em movimento', brand: 'Estúdio em movimento', heading: 'Ideias que\nganham forma.', detail: 'Explore possibilidades e encontre sua linguagem.\nCrie algo que faça sentido.', image: 'art-studio', paper: '#eee7fa', ink: '#493268', accent: '#665084', font: 'Space Grotesk' },
+  { id: 'fresh', name: 'Coleção solar', brand: 'Solar mercado natural', heading: 'Dias leves.\nNovas cores.', detail: 'Uma seleção para acompanhar seus melhores dias.\nConheça os novos favoritos.', image: 'orange', paper: '#f7eddb', ink: '#813f28', accent: '#96551f', font: 'Georgia' },
 ];
 
 function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | 'poster' | 'cover'): Template {
@@ -38,14 +38,14 @@ function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | '
   const variant = index % 4;
   const header = (ink = c.ink, x = 64, y = 64, w = 952) =>
     text(w < 600 ? c.brand.split(' / ')[0] : c.brand, x, y, w, 18, ink,
-      { fontWeight: 700, letterSpacing: 2 });
+      { fontWeight: 600, letterSpacing: 0 });
   const heading = (x: number, y: number, w: number, size: number, ink = c.ink,
     align: 'left' | 'center' = 'left') =>
     text(c.heading, x, y, w, size, ink, { fontFamily: c.font,
       fontWeight: c.font === 'Manrope' || c.font === 'Space Grotesk' ? 700 : 400,
       letterSpacing: -1.5, lineHeight: 1.08, textAlign: align });
   const signature = (x: number, y: number, w: number, color = c.accent) =>
-    text('CONHEÇA A NOSSA HISTÓRIA  ↗', x, y, w, 16, color, { letterSpacing: 1.5, fontWeight: 700 });
+    text(({ architecture: 'Explore os projetos', skincare: 'Conheça os ingredientes', coffee: 'Passe para um café', wellness: 'Consulte as próximas datas', gastronomy: 'Reserve sua mesa', travel: 'Veja os roteiros', floral: 'Encomende sua composição', atelier: 'Veja as peças disponíveis', business: 'Agende uma conversa', interior: 'Conheça os ambientes', creative: 'Veja os trabalhos', fresh: 'Descubra os sabores' } as Record<string, string>)[c.id], x, y, w, 18, color, { letterSpacing: 0, fontWeight: 600 });
   if (format === 'post') {
     if (variant === 0) elements = [
       header(), rect(64, 122, 952, 2, c.accent, { opacity: 0.5 }),
@@ -56,14 +56,14 @@ function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | '
     else if (variant === 1) elements = [
       photo(c.image, 0, 0, 1080, 1080), rect(48, 48, 540, 984, c.paper),
       header(c.ink, 88, 92, 460),
-      text('EDIÇÃO / 01', 88, 192, 460, 15, c.accent, { letterSpacing: 2 }),
+      text(c.name, 88, 192, 460, 15, c.accent, { letterSpacing: 2 }),
       heading(80, 284, 476, 66), rect(88, 596, 64, 2, c.accent),
       text(c.detail, 88, 654, 454, 24, c.ink, { lineHeight: 1.4 }),
       signature(88, 960, 454),
     ];
     else if (variant === 2) elements = [
       photo(c.image, 0, 0, 1080, 1080), rect(0, 0, 1080, 1080, '#10251f', { opacity: 0.42 }),
-      header('#ffffff', 64, 64, 952),
+      rect(48, 48, 984, 72, c.ink), header('#ffffff', 64, 64, 952),
       rect(48, 530, 984, 502, c.paper), heading(82, 594, 916, 80),
       rect(88, 824, 68, 2, c.accent), text(c.detail, 88, 880, 904, 25, c.ink),
       signature(88, 986, 904),
@@ -78,9 +78,9 @@ function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | '
     height = 1920;
     if (index % 3 === 0) elements = [
       photo(c.image, 0, 0, 1080, 1920), rect(0, 0, 1080, 1920, '#10251f', { opacity: 0.15 }),
-      header('#ffffff', 72, 106, 936),
+      rect(48, 86, 984, 76, c.ink), header('#ffffff', 72, 106, 936),
       rect(48, 1060, 984, 812, c.paper),
-      text('TEMPO PARA NOVAS PERSPECTIVAS', 96, 1130, 888, 18, c.accent, { letterSpacing: 2 }),
+      text(c.name, 96, 1130, 888, 18, c.accent, { letterSpacing: 2 }),
       heading(88, 1250, 904, 104), rect(96, 1536, 80, 2, c.accent),
       text(c.detail, 96, 1600, 888, 28, c.ink, { lineHeight: 1.4 }),
       signature(96, 1814, 888),
@@ -93,7 +93,7 @@ function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | '
     ];
     else elements = [
       rect(0, 0, 1080, 1920, c.ink), photo(c.image, 0, 0, 1080, 1020),
-      rect(0, 0, 1080, 1020, '#10251f', { opacity: 0.24 }), header('#ffffff', 72, 106, 936),
+      rect(0, 0, 1080, 1020, '#10251f', { opacity: 0.24 }), rect(48, 86, 984, 76, c.ink), header('#ffffff', 72, 106, 936),
       heading(64, 1120, 952, 108, '#ffffff'), rect(72, 1436, 80, 2, '#ffffff'),
       text(c.detail, 72, 1510, 936, 32, '#ffffff', { lineHeight: 1.4 }),
       rect(72, 1752, 936, 2, '#ffffff', { opacity: 0.3 }), signature(72, 1820, 936, '#ffffff'),
@@ -108,7 +108,7 @@ function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | '
     ];
     else if (index % 3 === 1) elements = [
       photo(c.image, 0, 0, 1240, 1754), rect(0, 0, 1240, 1754, '#10251f', { opacity: 0.17 }),
-      header('#ffffff', 80, 72, 1080), rect(64, 946, 1112, 744, c.paper),
+      rect(64, 52, 1112, 76, c.ink), header('#ffffff', 80, 72, 1080), rect(64, 946, 1112, 744, c.paper),
       heading(104, 1020, 1032, 106), rect(112, 1322, 80, 2, c.accent),
       text(c.detail, 112, 1394, 1016, 30, c.ink, { lineHeight: 1.4 }), signature(112, 1620, 1016),
     ];
@@ -139,6 +139,28 @@ function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | '
       text(c.detail, 884, 716, 940, 31, '#ffffff', { lineHeight: 1.4 }), signature(884, 970, 940, '#ffffff'),
     ];
   }
+  // Hero compositions belong to the subject; a coffee counter and a portfolio
+  // do not share the same grid merely because their export size matches.
+  if (format === 'post' && c.id === 'architecture') elements = [
+    photo(c.image, 468, 0, 612, 1080), header(c.ink, 56, 58, 356),
+    text('Residência Pátio', 56, 214, 356, 20, c.accent), heading(48, 290, 414, 68),
+    text('Luz natural, jardim\ne espaços de convívio.', 56, 632, 352, 25, c.ink, { lineHeight: 1.4 }),
+    rect(56, 888, 352, 1, c.accent, { opacity: 0.35 }), signature(56, 954, 352),
+  ];
+  if (format === 'post' && c.id === 'coffee') elements = [
+    photo(c.image, 0, 0, 1080, 700), rect(0, 700, 1080, 380, c.paper),
+    rect(48, 48, 390, 72, c.paper), header(c.ink, 72, 70, 342),
+    heading(56, 758, 652, 68), text('Filtrados e espresso.\nTorra em pequenos lotes.', 744, 774, 274, 22, c.ink, { lineHeight: 1.5 }),
+    signature(64, 1002, 952),
+  ];
+  if (format === 'post' && c.id === 'floral') elements = [
+    header(c.ink, 64, 58, 952), photo(c.image, 432, 154, 584, 862), rect(48, 320, 470, 514, c.paper),
+    heading(56, 366, 450, 76), text('Composições da estação.\nFeitas para o seu encontro.', 64, 874, 328, 22, c.ink, { lineHeight: 1.4 }), signature(64, 994, 344),
+  ];
+  if (format === 'post' && c.id === 'creative') elements = [
+    header(c.ink, 64, 58, 952), heading(56, 200, 620, 84), photo(c.image, 720, 180, 296, 520),
+    photo(c.image, 64, 540, 568, 476), text('Identidade visual,\neditorial e experimentação.', 704, 770, 312, 23, c.ink, { lineHeight: 1.4 }), signature(704, 978, 312),
+  ];
   const category = { post: 'Redes sociais', story: 'Stories', poster: 'Cartazes', cover: 'Apresentações' }[format];
   const label = { post: 'Post editorial', story: 'Story', poster: 'Cartaz', cover: 'Capa de apresentação' }[format];
   const title = `${c.name} · ${label}`;
@@ -149,44 +171,59 @@ function makeTemplate(c: Collection, index: number, format: 'post' | 'story' | '
 export const premiumTemplates: Template[] = (['post', 'story', 'poster', 'cover'] as const)
   .flatMap((format) => collections.map((collection, index) => makeTemplate(collection, index, format)));
 
+const deckStories: Record<string, { title: string; note: string; topics: string[]; process: string; steps: string[][]; close: string; invitation: string; image: string }> = {
+  architecture: { title: 'A casa começa\npor quem vive nela.', note: 'Residência pátio · estudo preliminar', topics: ['Luz natural ao longo do dia', 'Integração entre jardim e interiores', 'Materiais que envelhecem bem'], process: 'Do terreno ao habitar.', steps: [['Escuta', 'Rotina, desejos e relações\ncom o lugar.'], ['Estudo', 'Planta, orientação solar\ne escolhas de materiais.'], ['Obra', 'Detalhamento e acompanhamento\nde cada decisão.']], close: 'Vamos desenhar\nseu lugar.', invitation: 'Conte como você quer viver.', image: 'interior' },
+  coffee: { title: 'Da origem\npara a sua xícara.', note: 'Nosso café · seleção da casa', topics: ['Grãos selecionados na origem', 'Torra em pequenos lotes', 'Preparo com atenção a cada receita'], process: 'Um café. Muitos cuidados.', steps: [['Origem', 'Conhecemos o produtor\ne a história do lote.'], ['Torra', 'Tempo e temperatura para\nrevelar cada perfil.'], ['Preparo', 'Moagem na hora e água\nna medida certa.']], close: 'Puxe uma cadeira.\nO café está pronto.', invitation: 'Filtrados, espresso e uma boa conversa.', image: 'editorial-cafe' },
+  gastronomy: { title: 'O ingrediente\nescolhe o menu.', note: 'Cozinha de estação · nossa proposta', topics: ['Produtos frescos e fornecedores locais', 'Receitas que acompanham a colheita', 'Uma mesa feita para compartilhar'], process: 'Da feira para a mesa.', steps: [['Escolher', 'O que está fresco e no\nmelhor momento.'], ['Preparar', 'Técnica e cuidado para\npreservar o sabor.'], ['Servir', 'Pratos no centro da mesa.\nTempo para estar junto.']], close: 'Sua mesa\nestá esperando.', invitation: 'Consulte o menu da semana e reserve.', image: 'cuisine' },
+  floral: { title: 'Flores para\nmarcar encontros.', note: 'Composições florais · catálogo de possibilidades', topics: ['Espécies escolhidas pela estação', 'Paletas criadas para cada ocasião', 'Arranjos do pequeno gesto à celebração'], process: 'Um arranjo feito para o dia.', steps: [['Conversar', 'O momento, o espaço\ne as suas referências.'], ['Compor', 'Flores, folhagens e volumes\nem equilíbrio.'], ['Entregar', 'Montagem cuidadosa\ne orientações de conservação.']], close: 'Qual encontro\nvamos florir?', invitation: 'Conte a data, o local e o que você imaginou.', image: 'flowers' },
+  business: { title: 'Uma marca precisa\nsaber aonde vai.', note: 'Estratégia de marca · proposta de trabalho', topics: ['Público, contexto e posicionamento', 'Uma proposta de valor compreensível', 'Critérios para decisões consistentes'], process: 'Decisões antes das entregas.', steps: [['Diagnóstico', 'Entrevistas, evidências\ne perguntas essenciais.'], ['Direção', 'Posicionamento, narrativa\ne prioridades da marca.'], ['Aplicação', 'Um plano de ação com\nresponsáveis e critérios.']], close: 'Qual decisão\nsua marca precisa tomar?', invitation: 'Vamos começar pela pergunta certa.', image: 'deck-meeting' },
+  creative: { title: 'A linguagem nasce\nda experimentação.', note: 'Estúdio em movimento · processo criativo', topics: ['Referências que ampliam o repertório', 'Estudos de forma, cor e composição', 'Uma linguagem que pertence ao projeto'], process: 'Testar. Editar. Dar forma.', steps: [['Investigar', 'Olhar para o contexto\ne reunir referências.'], ['Experimentar', 'Combinar materiais, esboços\ne possibilidades visuais.'], ['Refinar', 'Escolher o que faz sentido\ne resolver cada detalhe.']], close: 'Traga a ideia.\nVamos dar forma.', invitation: 'Identidade visual, editorial e projetos especiais.', image: 'art-studio' },
+};
+
 export const premiumPresentationTemplates: Template[] = collections.filter((_, index) => index % 2 === 0)
-  .map((c) => {
+  .map((c, index) => {
     const cover = makeTemplate(c, collections.indexOf(c), 'cover');
-    const page = (name: string, elements: DesignElement[]): DesignPage => ({
-      id: uid(), name, background: c.paper, elements,
-    });
-    const pages = [cover.page,
-      page('Visão geral', [
-        text(c.brand, 100, 76, 1720, 22, c.accent, { fontWeight: 700, letterSpacing: 3 }),
-        text('Uma visão clara.\nUm próximo passo.', 100, 206, 970, 94, c.ink, { fontFamily: c.font }),
-        photo(c.image, 1240, 0, 680, 1080),
-        ...['Contexto & oportunidade', 'Nossa abordagem', 'O que vamos construir'].flatMap((title, item) => [
-          text(`0${item + 1}`, 100, 560 + item * 122, 90, 32, c.accent, { fontWeight: 700 }),
-          text(title, 220, 560 + item * 122, 900, 34, c.ink),
-          rect(220, 620 + item * 122, 860, 1, c.accent, { opacity: 0.4 }),
-        ]),
-      ]),
-      page('Plano de ação', [
-        photo(c.image, 0, 0, 1920, 1080), rect(0, 0, 1920, 1080, c.ink, { opacity: 0.92 }),
-        text('DA IDEIA À PRÁTICA', 100, 86, 1720, 22, '#ffffff', { fontWeight: 700, letterSpacing: 3 }),
-        text('Cada etapa importa.', 100, 210, 1720, 98, '#ffffff', { fontFamily: c.font }),
-        ...['Descobrir', 'Desenvolver', 'Transformar'].flatMap((title, item) => [
-          text(`0${item + 1}`, 100 + item * 585, 470, 490, 32, '#ffffff'),
-          rect(100 + item * 585, 540, 480, 2, '#ffffff', { opacity: 0.4 }),
-          text(title, 100 + item * 585, 600, 490, 48, '#ffffff', { fontWeight: 700 }),
-          text(['Ouvir, observar e entender\no que realmente importa.', 'Explorar caminhos e definir\nas melhores possibilidades.', 'Colocar em prática, aprender\ne evoluir continuamente.'][item],
-            100 + item * 585, 720, 490, 27, '#ffffff'),
-        ]),
-      ]),
-      page('Vamos conversar', [
-        photo(c.image, 1180, 0, 740, 1080),
-        text(c.brand, 100, 80, 980, 22, c.accent, { fontWeight: 700, letterSpacing: 2 }),
-        text('O próximo\ncapítulo começa\naqui.', 100, 268, 980, 104, c.ink, { fontFamily: c.font, lineHeight: 1.06 }),
-        rect(100, 730, 90, 3, c.accent),
-        text('Vamos transformar essa ideia em realidade.', 100, 796, 980, 30, c.ink),
-        text('SEU NOME  /  CONTATO@SUAEMPRESA.COM', 100, 964, 980, 21, c.accent, { fontWeight: 700, letterSpacing: 1 }),
+    const story = deckStories[c.id];
+    const page = (name: string, elements: DesignElement[], background = c.paper): DesignPage => ({ id: uid(), name, background, elements });
+    const brand = (color = c.accent) => text(c.brand, 96, 70, 1728, 24, color, { fontWeight: 600 });
+    const display = (value: string, x: number, y: number, w: number, size: number, color = c.ink) => text(value, x, y, w, size, color, { fontFamily: c.font, letterSpacing: -2, lineHeight: 1.08, fontWeight: c.font === 'DM Sans' || c.font === 'Manrope' || c.font === 'Space Grotesk' ? 600 : 400 });
+    const overview = index % 2 === 0 ? [
+      photo(story.image, 1120, 170, 704, 770), brand(),
+      text(story.note, 96, 185, 960, 22, c.accent), display(story.title, 88, 275, 960, 86),
+      ...story.topics.flatMap((value, i) => [rect(96, 600 + i * 108, 928, 1, c.accent, { opacity: 0.3 }), text(value, 96, 625 + i * 108, 928, 27, c.ink)]),
+      text(c.name, 1120, 974, 704, 19, c.accent),
+    ] : [
+      photo(story.image, 96, 170, 650, 814), brand(),
+      text(story.note, 830, 185, 990, 22, c.accent), display(story.title, 822, 280, 1002, 84),
+      ...story.topics.flatMap((value, i) => [rect(830, 600 + i * 108, 994, 1, c.accent, { opacity: 0.3 }), text(value, 830, 625 + i * 108, 994, 27, c.ink)]),
+    ];
+    const process = index % 2 === 0 ? [
+      brand('#ffffff'), display(story.process, 88, 194, 1736, 86, '#ffffff'),
+      ...story.steps.flatMap(([name, detail], i) => [
+        text(`0${i + 1}`, 96 + i * 584, 432, 480, 24, '#ffffff'),
+        rect(96 + i * 584, 493, 480, 2, '#ffffff', { opacity: 0.35 }),
+        display(name, 96 + i * 584, 550, 480, 48, '#ffffff'), text(detail, 96 + i * 584, 668, 480, 28, '#ffffff', { lineHeight: 1.4 }),
+      ]), text(story.note, 96, 974, 1728, 20, '#ffffff'),
+    ] : [
+      brand('#ffffff'), display(story.process, 88, 210, 780, 82, '#ffffff'),
+      photo(story.image, 96, 540, 650, 444),
+      ...story.steps.flatMap(([name, detail], i) => [
+        text(`0${i + 1}`, 850, 228 + i * 254, 80, 24, '#ffffff'),
+        display(name, 954, 220 + i * 254, 830, 46, '#ffffff'),
+        text(detail, 954, 298 + i * 254, 830, 29, '#ffffff', { lineHeight: 1.4 }),
+        rect(954, 446 + i * 254, 870, 1, '#ffffff', { opacity: 0.35 }),
       ]),
     ];
+    const closing = index % 3 === 0 ? [
+      photo(story.image, 0, 0, 760, 1080), text(c.brand, 856, 80, 968, 24, c.accent, { fontWeight: 600 }),
+      display(story.close, 848, 288, 980, 84), text(story.invitation, 856, 708, 968, 30, c.ink),
+      rect(856, 902, 968, 1, c.accent, { opacity: 0.35 }), text('contato@suaempresa.com', 856, 954, 968, 24, c.accent),
+    ] : [
+      brand(), display(story.close, 88, 265, 1220, 92),
+      photo(story.image, 1370, 200, 454, 690), text(story.invitation, 96, 708, 1190, 30, c.ink),
+      rect(96, 904, 1728, 1, c.accent, { opacity: 0.35 }), text('contato@suaempresa.com', 96, 956, 1190, 24, c.accent), text(c.name, 1370, 956, 454, 21, c.accent),
+    ];
+    const pages = [cover.page, page(story.note, overview), page(story.process, process, c.ink), page('Contato', closing)];
     return { ...cover, id: `collection-${c.id}-deck`, title: `${c.name} · Apresentação completa`, pages };
   });
 

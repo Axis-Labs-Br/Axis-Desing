@@ -20,7 +20,7 @@ function rule(x: number, y: number, width: number, fill = rust, height = 2) {
 }
 
 function label(value: string, x: number, y: number, width: number, options: Partial<DesignElement> = {}) {
-  return text(value, x, y, width, 22, { fontFamily: 'DM Sans', fontWeight: 700, letterSpacing: 4, fill: rust, ...options });
+  return text(value, x, y, width, 22, { fontFamily: 'DM Sans', fontWeight: 700, letterSpacing: 2.2, fill: rust, ...options });
 }
 
 function archivePhoto(file: string, name: string, x: number, y: number, width: number, height: number) {
@@ -32,7 +32,7 @@ const page = (name: string, background: string, elements: DesignElement[]): Desi
 });
 
 function header(section: string, title: string) {
-  return [label(section, 120, 92, 1680), text(title, 116, 166, 1680, 94, { fontWeight: 700 }), rule(120, 318, 1680)];
+  return [label(section, 120, 92, 1680), text(title, 116, 166, 1680, 86, { fontWeight: 700 }), rule(120, 318, 1680)];
 }
 
 const historyPages = [

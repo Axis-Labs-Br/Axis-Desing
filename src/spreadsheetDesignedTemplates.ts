@@ -5,8 +5,8 @@ export const designedSpreadsheetTemplates = [
   { id: 'studio-pricing', title: 'Calculadora de preços · Studio', description: 'Custos detalhados, margem e preço de venda com fórmulas', category: 'Negócios', accent: '#7041ad', headers: ['Produto', 'Materiais', 'Mão de obra', 'Preço'], rows: [], featured: true },
   { id: 'expense-tracker', title: 'Rastreador de despesas · Executivo', description: 'Despesas organizadas por categoria, pagamento e situação', category: 'Finanças', accent: '#17355c', headers: ['Data', 'Descrição', 'Categoria', 'Valor'], rows: [], featured: true },
   { id: 'team-checklist', title: 'Checklist · Equipe', description: 'Tarefas, prioridades, responsáveis e status com cores', category: 'Planejamento', accent: '#087b48', headers: ['Tarefa', 'Prioridade', 'Responsável', 'Status'], rows: [], featured: true },
-  { id: 'marketing-planner', title: 'Orçamento de marketing · Planejamento', description: 'Campanhas, investimento, resultado e retorno calculado', category: 'Marketing', accent: '#008564', headers: ['Campanha', 'Canal', 'Previsto', 'Realizado'], rows: [], featured: true },
-  { id: 'product-catalog', title: 'Lista de produtos · Catálogo', description: 'Catálogo trimestral com códigos, preços e estoque', category: 'Negócios', accent: '#ef712d', headers: ['Código', 'Produto', 'Categoria', 'Preço'], rows: [], featured: true },
+  { id: 'marketing-planner', title: 'Orçamento de marketing · Planejamento', description: 'Campanhas, investimento, resultado e retorno calculado', category: 'Marketing', accent: '#006d51', headers: ['Campanha', 'Canal', 'Previsto', 'Realizado'], rows: [], featured: true },
+  { id: 'product-catalog', title: 'Lista de produtos · Catálogo', description: 'Catálogo trimestral com códigos, preços e estoque', category: 'Negócios', accent: '#b74713', headers: ['Código', 'Produto', 'Categoria', 'Preço'], rows: [], featured: true },
 ];
 
 export function createDesignedSpreadsheet(id: string): SpreadsheetData | null {
@@ -28,7 +28,7 @@ export function createDesignedSpreadsheet(id: string): SpreadsheetData | null {
   const record = (row: number, values: string[], formats: Record<number, SpreadsheetCell['format']> = {}) => values.forEach((value, col) => set(row, col, value, { background: row % 2 ? '#f4f7fa' : '#ffffff', ...(formats[col] ? { format: formats[col] } : {}) }));
   const total = (row: number, values: string[], formats: Record<number, SpreadsheetCell['format']> = {}) => values.forEach((value, col) => set(row, col, value, { bold: true, color: template.accent, background: '#eaf0f5', ...(formats[col] ? { format: formats[col] } : {}) }));
   const badge = (row: number, col: number, value: string, color: string, background: string) => set(row, col, value, { bold: true, align: 'center', fontSize: 11, color, background });
-  const note = (range: string, value: string) => merge(range, value, { fontSize: 11, color: '#7a8798', background: '#f8fafc' });
+  const note = (range: string, value: string) => merge(range, value, { fontSize: 11, color: '#526174', background: '#f8fafc' });
   const money = { 1: 'currency', 2: 'currency', 3: 'currency', 4: 'currency', 5: 'currency', 6: 'currency', 7: 'currency' } as const;
 
   if (id === 'dashboard-budget') {
@@ -38,7 +38,7 @@ export function createDesignedSpreadsheet(id: string): SpreadsheetData | null {
       ['D5:E5', 'D6:E7', 'TOTAL REALIZADO', '=SOMA(E19:E23)'],
       ['G5:H5', 'G6:H7', 'SALDO DISPONÍVEL', '=A6-D6'],
     ]) {
-      merge(labelRange, label, { fontSize: 10, bold: true, color: '#6572a0', background: '#f1f3ff' });
+      merge(labelRange, label, { fontSize: 10, bold: true, color: '#4c5987', background: '#f1f3ff' });
       merge(valueRange, formula, { fontSize: 27, bold: true, color: template.accent, background: '#f1f3ff', format: 'currency' });
     }
     headers(18, ['Categoria', 'Jan', 'Fev', 'Mar', 'Trimestre', 'Média/mês', 'Orçamento', 'Disponível']);
@@ -81,7 +81,7 @@ export function createDesignedSpreadsheet(id: string): SpreadsheetData | null {
     entries.forEach((entry, index) => {
       const row = index + 7; record(row, entry, { 0: 'date', 4: 'currency' });
       badge(row, 2, entry[2], '#326b83', '#eaf3f8');
-      badge(row, 7, entry[7], entry[7] === 'Pago' ? '#13704a' : '#9b6a16', entry[7] === 'Pago' ? '#e5f4eb' : '#fff2d9');
+      badge(row, 7, entry[7], entry[7] === 'Pago' ? '#13704a' : '#7d520b', entry[7] === 'Pago' ? '#e5f4eb' : '#fff2d9');
     });
     total(15, ['TOTAL DO PERÍODO', '', '', '', '=SOMA(E7:E14)', '', '', ''], { 4: 'currency' });
     note('A17:H17', 'Mantenha os lançamentos atualizados e use as cores para acompanhar os pagamentos.');
@@ -96,7 +96,7 @@ export function createDesignedSpreadsheet(id: string): SpreadsheetData | null {
       record(row, [task, '', '', index % 3 === 0 ? 'Alta' : 'Média', ['Marina', 'Rafael', 'Ana', 'João'][index % 4], `${19 + index}/10/2026`, done ? 'Concluído' : index % 3 === 0 ? 'Em andamento' : 'Planejado', done ? 'Sim' : 'Não'], { 5: 'date' });
       sheet.merges!.push(`A${row}:C${row}`);
       badge(row, 3, index % 3 === 0 ? 'Alta' : 'Média', index % 3 === 0 ? '#b34850' : '#4a6b99', index % 3 === 0 ? '#fdebed' : '#edf3fd');
-      badge(row, 6, done ? 'Concluído' : index % 3 === 0 ? 'Em andamento' : 'Planejado', done ? '#13704a' : '#947019', done ? '#e5f4eb' : '#fff5dd');
+      badge(row, 6, done ? 'Concluído' : index % 3 === 0 ? 'Em andamento' : 'Planejado', done ? '#13704a' : '#75550a', done ? '#e5f4eb' : '#fff5dd');
     });
     note('A17:H17', 'Edite os responsáveis e os prazos. Use Sim ou Não na última coluna para registrar a conclusão.');
   }
@@ -111,7 +111,7 @@ export function createDesignedSpreadsheet(id: string): SpreadsheetData | null {
     total(14, ['TOTAL', '', '', '=SOMA(D8:D13)', '=SOMA(E8:E13)', '=SOMA(F8:F13)', '=D14-E14', '=(F14-E14)/E14'], { 3: 'currency', 4: 'currency', 5: 'currency', 6: 'currency', 7: 'percent' });
     merge('A5:C5', 'INVESTIMENTO REALIZADO', { fontSize: 11, bold: true, color: '#13704a', background: '#e5f4eb' });
     merge('D5:E5', '=E14', { fontSize: 19, bold: true, format: 'currency', color: '#13704a', background: '#e5f4eb' });
-    merge('F5:H5', 'Acompanhe o retorno por campanha', { fontSize: 12, color: '#658377', background: '#e5f4eb' });
+    merge('F5:H5', 'Acompanhe o retorno por campanha', { fontSize: 12, color: '#47695b', background: '#e5f4eb' });
     sheet.charts = [{ id: crypto.randomUUID(), title: 'Planejado × realizado', type: 'bar', range: 'A7:E13', x: 48, y: 34 + 16 * 37, width: 620, height: 296, palette: 'teal', showLegend: true }];
     note('F18:H20', 'Retorno = (receita − investimento) / investimento.');
   }
@@ -123,7 +123,7 @@ export function createDesignedSpreadsheet(id: string): SpreadsheetData | null {
       const row = index + 7;
       record(row, [String(code), String(name), '', String(category), String(price), String(stock), `=E${row}*F${row}`, Number(stock) <= 10 ? 'Estoque baixo' : 'Disponível'], { 4: 'currency', 6: 'currency' });
       sheet.merges!.push(`B${row}:C${row}`);
-      badge(row, 7, Number(stock) <= 10 ? 'Estoque baixo' : 'Disponível', Number(stock) <= 10 ? '#ac631b' : '#23634e', Number(stock) <= 10 ? '#fff0d8' : '#e9f4ec');
+      badge(row, 7, Number(stock) <= 10 ? 'Estoque baixo' : 'Disponível', Number(stock) <= 10 ? '#874b11' : '#23634e', Number(stock) <= 10 ? '#fff0d8' : '#e9f4ec');
     });
     total(15, ['TOTAL', '', '', '', '', '=SOMA(F7:F14)', '=SOMA(G7:G14)', ''], { 6: 'currency' });
     note('A17:H17', 'Adicione fotos pelo botão Imagem e mantenha códigos, preços e quantidades atualizados.');

@@ -1,10 +1,11 @@
-import { premiumEditorialDecks } from './premiumEditorialDecks';
 import { element, uid } from './model';
 import type { DesignElement, DesignPage, Template } from './model';
 import { premiumPresentationTemplates } from './premiumTemplates';
 import { professionalPresentationTemplates } from './professionalPresentationTemplates';
 import { editorialPresentationTemplates } from './editorialPresentationTemplates';
 import { curatedLaunchTemplates } from './curatedLaunchTemplates';
+import { collagePresentationTemplates } from './collagePresentationTemplates';
+import { signaturePresentationTemplates } from './signaturePresentationTemplates';
 
 const W = 1920;
 const H = 1080;
@@ -53,25 +54,15 @@ const page = (
   name: string,
   background: string,
   elements: DesignElement[],
-  photo: string,
-  washOpacity = 0.74,
+  _photo: string,
+  _washOpacity = 0.74,
 ): DesignPage => ({
   id: uid(),
   name,
   background,
-  elements: [
-    element('image', {
-      name: 'Imagem de fundo',
-      src: `/photos/${photo}.jpg`,
-      x: 0,
-      y: 0,
-      width: W,
-      height: H,
-      imageFit: 'cover',
-    }),
-    rect(0, 0, W, H, background, 0, { opacity: washOpacity }),
-    ...elements,
-  ],
+  // Photography is placed explicitly in the composition. Text pages retain
+  // a clean paper surface instead of a second, translucent background photo.
+  elements,
 });
 const deck = (id: string, title: string, color: string, pages: DesignPage[]): Template => ({
   id,
@@ -228,7 +219,7 @@ const executivePages: DesignPage[] = [
       ['03', 'Operar com simplicidade', 'Reduzir atritos, fortalecer colaboração e ganhar previsibilidade.'],
     ].flatMap(([number, title, body], index) => {
       const x = 100 + index * 580;
-      const accent = [executive.blue, '#28A58D', '#D38B4A'][index];
+      const accent = [executive.blue, '#187766', '#99602d'][index];
       return [
         rect(x, 425, 530, 410, executive.white, 16, { stroke: executive.line, strokeWidth: 2 }),
         rect(x, 425, 530, 10, accent),
@@ -300,7 +291,7 @@ const executivePages: DesignPage[] = [
       ['— / 10', 'Satisfação', 'META  /  [NOTA]'],
     ].flatMap(([value, label, meta], index) => {
       const x = 100 + index * 445;
-      const accent = index % 2 === 0 ? executive.blue : '#249B83';
+      const accent = index % 2 === 0 ? executive.blue : '#187766';
       return [
         rect(x, 420, 405, 360, executive.paper, 14),
         rect(x, 420, 405, 8, accent),
@@ -333,8 +324,8 @@ const executivePages: DesignPage[] = [
     txt('Papéis simples e um ciclo de gestão consistente mantêm o plano em movimento.', 100, 350, 1500, 25, executive.muted),
     ...[
       ['DIREÇÃO', 'Escolher', 'Prioridades, limites\ne resultados esperados.', executive.blue],
-      ['EXECUÇÃO', 'Entregar', 'Responsáveis, cadência\ne decisões próximas do trabalho.', '#249B83'],
-      ['APRENDIZADO', 'Ajustar', 'Indicadores, conversas\ne melhorias contínuas.', '#D38B4A'],
+      ['EXECUÇÃO', 'Entregar', 'Responsáveis, cadência\ne decisões próximas do trabalho.', '#187766'],
+      ['APRENDIZADO', 'Ajustar', 'Indicadores, conversas\ne melhorias contínuas.', '#99602d'],
     ].flatMap(([label, title, body, accent], index) => {
       const x = 100 + index * 580;
       return [
@@ -393,11 +384,11 @@ const executivePages: DesignPage[] = [
 
 const proposal = {
   ink: '#202C31',
-  olive: '#637665',
-  terracotta: '#B8664C',
+  olive: '#4d6250',
+  terracotta: '#964a34',
   paper: '#F4F0E7',
   white: '#FFFEFB',
-  muted: '#6D756E',
+  muted: '#59635b',
   line: '#DCD8CE',
   paleGreen: '#E2E8DE',
   sand: '#D9C5A5',
@@ -407,7 +398,7 @@ const proposalPages: DesignPage[] = [
   page('01 — Capa da proposta', proposal.paper, [
     rect(0, 0, 1312, H, proposal.paper, 0, { opacity: 0.96 }),
     photo('deck-office', 1330, 0, 590, H),
-    rect(1330, 0, 590, H, proposal.olive, 0, { opacity: 0.48 }),
+    rect(1330, 0, 590, H, proposal.ink, 0, { opacity: 0.64 }),
     rect(1312, 0, 6, H, proposal.terracotta),
     txt('ESTÚDIO NORTE  /  PROPOSTA', 100, 80, 1080, 20, proposal.olive, {
       letterSpacing: 4,
@@ -634,7 +625,8 @@ const proposalPages: DesignPage[] = [
 ];
 
 export const presentationTemplates: Template[] = [
-  ...premiumEditorialDecks,
+  ...signaturePresentationTemplates,
+  ...collagePresentationTemplates,
   ...curatedLaunchTemplates,
   ...editorialPresentationTemplates,
   ...professionalPresentationTemplates,

@@ -8,7 +8,8 @@
 .design-presentation-header>div { min-width:0; margin-right:auto; }
 .design-presentation-header strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:45vw; font-size:14px; font-weight:500; }
 .design-presentation-header>div>span { display:block; color:#98a4b8; letter-spacing:.12em; font-size:9px; margin-bottom:5px; }
-.presentation-fullscreen { display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid #424b5d; background:#232a36; color:white; border-radius:9px; padding:10px 14px; font-size:12px; }
+.presentation-fullscreen { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border:0; background:transparent; color:#f1f4fa; border-radius:999px; padding:0; }
+.presentation-fullscreen:hover { background:#ffffff1a; }
 .design-presentation .icon-button { color:inherit; width:42px; height:42px; }
 .design-presentation .icon-button:hover { background:#ffffff16; }
 .design-presentation .icon-button:disabled { opacity:.3; }
@@ -23,13 +24,12 @@
 .design-presentation.is-presenting.is-idle .design-presentation-stage { cursor:none; }
 .design-presentation.is-presenting.is-idle .video-player-shell { cursor:auto; }
 .presentation-page-status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.design-presentation button:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+.design-presentation button:focus-visible { outline:2px solid #97baff; outline-offset:3px; }
 .shared-header-actions>button.shared-import-link { border:0; background:none; cursor:pointer; font-family:inherit; margin-right:14px; }
 @media(max-width:720px) {
  .design-presentation-header,.design-presentation-footer { padding:12px; gap:8px; }
  .design-presentation-header strong { max-width:40vw; font-size:12px; }
- .presentation-fullscreen { padding:10px; }
- .presentation-fullscreen>span { max-width:95px; font-size:10px; }
+ .presentation-fullscreen { width:40px; height:40px; padding:0; }
  .design-presentation-stage { margin:0 8px; }
  .presentation-keyboard-tip { display:none; }
  .design-presentation-footer { justify-content:center; padding-bottom:max(12px,env(safe-area-inset-bottom)); }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Check, Copy, Globe2, Link2, LockKeyhole, ShieldCheck, UsersRound } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, Copy, Globe2, Link2, LoaderCircle, LockKeyhole, ShieldCheck, UsersRound } from 'lucide-react';
 import type { DesignDocument } from './model';
 import { setDesignVisibility } from './accountApi';
 import { Modal } from './ui';
@@ -12,16 +13,24 @@ interface Props {
   toast: (message: string) => void;
 }
 
+const CHOICES: { id: Visibility; title: string; description: string; Icon: typeof LockKeyhole }[] = [
+  { id: 'private', title: 'Privado', description: 'Só você pode abrir este design.', Icon: LockKeyhole },
+  { id: 'link', title: 'Qualquer pessoa com o link', description: 'Quem receber o link pode visualizar, sem editar.', Icon: Link2 },
+  { id: 'public', title: 'Público', description: 'Disponível por um endereço público, só para visualização.', Icon: Globe2 },
+];
+
 export function ShareDialog({ document, onClose, onUpdated, toast }: Props) {
   const [visibility, setVisibility] = useState<Visibility>(document.visibility ?? 'private');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
+
   const url = useMemo(() => {
     if (visibility === 'link' && document.shareId) return `${location.origin}/share/${document.shareId}`;
     if (visibility === 'public') return `${location.origin}/public/${document.id}`;
     return '';
   }, [visibility, document.id, document.shareId]);
+
   const save = async () => {
     setBusy(true);
     setError('');
@@ -35,6 +44,7 @@ export function ShareDialog({ document, onClose, onUpdated, toast }: Props) {
       setBusy(false);
     }
   };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -44,23 +54,100 @@ export function ShareDialog({ document, onClose, onUpdated, toast }: Props) {
       setError('O navegador não permitiu copiar. Selecione e copie o link manualmente.');
     }
   };
+
   return (
-    <Modal title="Compartilhar design" subtitle={document.title} onClose={onClose}>
+    <Modal title="Compartilhar design" subtitle={document.title} onClose={onClose} className="axis-share-modal">
       <div className="share-choices" role="radiogroup" aria-label="Quem pode ver este design">
-        <button className={`share-choice ${visibility === 'private' ? 'selected' : ''}`} role="radio" aria-checked={visibility === 'private'} onClick={() => setVisibility('private')}>
-          <span className="share-choice-icon private"><LockKeyhole size={18} /></span><span><strong>Privado</strong><small>Só você pode abrir este design.</small></span><i />
-        </button>
-        <button className={`share-choice ${visibility === 'link' ? 'selected' : ''}`} role="radio" aria-checked={visibility === 'link'} onClick={() => setVisibility('link')}>
-          <span className="share-choice-icon link"><Link2 size={18} /></span><span><strong>Qualquer pessoa com o link</strong><small>Quem receber o link pode visualizar, sem editar.</small></span><i />
-        </button>
-        <button className={`share-choice ${visibility === 'public' ? 'selected' : ''}`} role="radio" aria-checked={visibility === 'public'} onClick={() => setVisibility('public')}>
-          <span className="share-choice-icon public"><Globe2 size={18} /></span><span><strong>Público</strong><small>Disponível por um endereço público, só para visualização.</small></span><i />
+        {CHOICES.map(({ id, title, description, Icon }) => {
+          const selected = visibility === id;
+          return (
+            <motion.button
+              key={id}
+              type="button"
+              className={`share-choice ${selected ? 'selected' : ''}`}
+              role="radio"
+              aria-checked={selected}
+              onClick={() => setVisibility(id)}
+              whileTap={{ scale: 0.99 }}
+              transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+            >
+              <span className={`share-choice-icon ${id}`}><Icon size={18} /></span>
+              <span>
+                <strong>{title}</strong>
+                <small>{description}</small>
+              </span>
+              <i aria-hidden="true">
+                {selected && (
+                  <motion.span
+                    layoutId="share-choice-dot"
+                    className="share-choice-dot"
+                    transition={{ type: 'spring', stiffness: 540, damping: 34 }}
+                  />
+                )}
+              </i>
+            </motion.button>
+          );
+        })}
+      </div>
+
+      <div className="share-security">
+        <ShieldCheck size={17} />
+        <span>O link abre uma prévia protegida contra edição. Você pode revogar o acesso quando quiser.</span>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {url && (
+          <motion.div
+            key="share-link-box"
+            className="share-link-box"
+            initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+            animate={{ opacity: 1, height: 'auto', marginBottom: 18 }}
+            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            style={{ overflow: 'hidden' }}
+          >
+            <label htmlFor="share-url">Link de visualização</label>
+            <div>
+              <input id="share-url" readOnly value={url} onFocus={(event) => event.currentTarget.select()} />
+              <button type="button" className={`secondary ${copied ? 'is-copied' : ''}`} onClick={() => void copy()}>
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                {copied ? 'Copiado' : 'Copiar'}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {error && (
+          <motion.p
+            key="share-error"
+            role="alert"
+            className="share-error"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+          >
+            {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      <div className="share-footer">
+        <div>
+          <UsersRound size={16} />
+          <span>{visibility === 'private' ? 'Acesso restrito à sua conta' : 'Acesso somente para visualização'}</span>
+        </div>
+        <button
+          type="button"
+          className="primary"
+          disabled={busy || visibility === (document.visibility ?? 'private')}
+          onClick={() => void save()}
+        >
+          {busy && <LoaderCircle className="spin" size={15} />}
+          {busy ? 'Salvando…' : 'Salvar acesso'}
         </button>
       </div>
-      <div className="share-security"><ShieldCheck size={17} /><span>O link abre uma prévia protegida contra edição. Você pode revogar o acesso quando quiser.</span></div>
-      {url && <div className="share-link-box"><label htmlFor="share-url">Link de visualização</label><div><input id="share-url" readOnly value={url} onFocus={(event) => event.currentTarget.select()} /><button className="secondary" onClick={() => void copy()}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Copiado' : 'Copiar'}</button></div></div>}
-      {error && <p role="alert" className="share-error">{error}</p>}
-      <div className="share-footer"><div><UsersRound size={16} /><span>{visibility === 'private' ? 'Acesso restrito à sua conta' : 'Acesso somente para visualização'}</span></div><button className="primary" disabled={busy || visibility === (document.visibility ?? 'private')} onClick={() => void save()}>{busy ? 'Salvando…' : 'Salvar acesso'}</button></div>
     </Modal>
   );
 }

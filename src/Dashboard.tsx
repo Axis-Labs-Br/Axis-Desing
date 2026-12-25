@@ -1,6 +1,4 @@
-import './dashboard-showcase.css';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useHorizontalWheel } from './useHorizontalWheel';
+import { useEffect, useRef, useState } from 'react';
 import {
   Search,
   Plus,
@@ -11,9 +9,6 @@ import {
   Trash2,
   ArrowUpRight,
   SlidersHorizontal,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   MoreHorizontal,
   Copy,
   Pencil,
@@ -28,14 +23,6 @@ import {
   Share2,
   LogOut,
   LoaderCircle,
-  ArrowRight,
-  Type,
-  Image as ImageIcon,
-  Layers,
-  MousePointer2,
-  Presentation,
-  FilePlus2,
-  Printer,
 } from 'lucide-react';
 import type { DesignDocument, Template } from './model';
 import type { AxisUser } from './accountApi';
@@ -51,6 +38,7 @@ import { isProjectSummary, projectPreview } from './projects';
 import type { ProjectItem, ProjectMetadata } from './projects';
 import { pageFontFaces } from './fontLibrary';
 import { EmptyState, IconButton, Logo, Modal } from './ui';
+import { CardActionsMenu } from './CardActionsMenu';
 
 type Section = 'home' | 'projects' | 'sheets' | 'templates' | 'favorites' | 'trash';
 interface Props {
@@ -62,7 +50,7 @@ interface Props {
   user: AxisUser;
   onOpen: (doc: ProjectItem) => void;
   onCreate: () => void;
-  onFormat: (width: number, height: number, title: string, mode?: 'whiteboard', printFormat?: 'a4') => void;
+  onFormat: (width: number, height: number, title: string, mode?: 'whiteboard') => void;
   onTemplate: (t: Template) => void;
   onDocumentTemplate: (t: RichDocumentTemplate) => void;
   onImport: (file: File) => void;
@@ -105,51 +93,32 @@ export function Dashboard({
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Todos');
   const [sort, setSort] = useState('recent');
-  const categoryArea = useRef<HTMLDivElement | null>(null);
-  const categoryWheel = useHorizontalWheel<HTMLDivElement>();
-  const categoryAreaRef = useCallback((node: HTMLDivElement | null) => {
-    categoryArea.current = node;
-    categoryWheel(node);
-  }, [categoryWheel]);
-  const scrollCategories = (direction: number) => {
-    const area = categoryArea.current;
-    if (area) area.scrollBy({ left: direction * Math.max(180, area.clientWidth * .65), behavior: 'auto' });
-  };
   const [menu, setMenu] = useState<string | null>(null);
-  const menuAnchor = useRef<DOMRect | null>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const close = () => setMenu(null);
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
-    const scroll = (event: Event) => { if (!(event.target instanceof Element && event.target.closest('.project-menu'))) close(); };
-    window.addEventListener('resize', close);
-    window.addEventListener('scroll', scroll, true);
-    window.addEventListener('keydown', escape);
-    return () => { window.removeEventListener('resize', close); window.removeEventListener('scroll', scroll, true); window.removeEventListener('keydown', escape); };
-  }, [menu]);
+  const menuAnchor = useRef<HTMLButtonElement | null>(null);
   const [rename, setRename] = useState<ProjectItem | null>(null);
   const [newName, setNewName] = useState('');
   const [help, setHelp] = useState(false);
   const [accountMenu, setAccountMenu] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!accountMenu) return;
+    const outside = (event: PointerEvent) => { if (!accountRef.current?.contains(event.target as Node)) setAccountMenu(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setAccountMenu(false); accountRef.current?.querySelector('button')?.focus(); } };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [accountMenu]);
   const [deleteTarget, setDeleteTarget] = useState<ProjectItem | null>(null);
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [projectLimit, setProjectLimit] = useState(24);
+  const [templateLimit,setTemplateLimit]=useState(24);
+  useEffect(()=>setTemplateLimit(24),[category,search]);
   const [catalog, setCatalog] = useState<Template[] | null>(null);
   const [catalogError, setCatalogError] = useState(false);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const showingTemplates = section === 'templates' || (section === 'home' && category === 'Modelos');
   useEffect(() => { setProjectLimit(24); }, [section, search, sort]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const focusSearch = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault(); searchRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', focusSearch);
-    return () => window.removeEventListener('keydown', focusSearch);
-  }, []);
   const [, refreshTemplateFonts] = useState(0);
   useEffect(() => {
     if (!showingTemplates || catalog) return;
@@ -167,11 +136,11 @@ export function Dashboard({
   useEffect(() => {
     if (!showingTemplates || !catalog) return;
     let active = true;
-    void pageFontFaces(catalog.map((template) => template.page))
+    void pageFontFaces(catalog.filter(t=>(category==='Todos'||category==='Modelos'||t.category===category)&&normalizeSearch(`${t.title} ${t.category}`).includes(normalizeSearch(search))).slice(0,templateLimit).map((template)=>template.page))
       .catch(() => [])
       .then(() => { if (active) refreshTemplateFonts((revision) => revision + 1); });
     return () => { active = false; };
-  }, [showingTemplates, catalog]);
+  }, [showingTemplates, catalog, category, search, templateLimit]);
   const visible = projects
     .filter(
       (d) =>
@@ -228,7 +197,7 @@ export function Dashboard({
   };
   return (
     <div
-      className="dashboard dashboard-showcase"
+      className="dashboard"
       onClick={() => {
         if (menu) setMenu(null);
       }}
@@ -240,6 +209,16 @@ export function Dashboard({
           aria-label="Axis Design início"
         >
           <Logo />
+        </button>
+        <div className="workspace-card">
+          <div className="workspace-avatar">{user.username.slice(0, 1).toUpperCase()}</div>
+          <div>
+            <strong>{user.username}</strong>
+            <small>Espaço pessoal</small>
+          </div>
+        </div>
+        <button className="primary create-sidebar" onClick={onCreate}>
+          <Plus size={19} /> Criar um design
         </button>
         <nav aria-label="Navegação principal">
           {nav.map(({ id, label, icon: Icon }) => (
@@ -303,12 +282,11 @@ export function Dashboard({
           <label className="workspace-search">
             <Search size={18} />
             <input
-              ref={searchRef}
               aria-label="Buscar no meu espaço"
               placeholder={
                 section === 'templates'
-                  ? 'Buscar modelos por nome ou categoria...'
-                  : 'Buscar nos seus projetos...'
+                  ? 'Encontre o modelo da sua próxima ideia...'
+                  : 'Busque seus designs e suas ideias...'
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -318,11 +296,10 @@ export function Dashboard({
                 <X size={15} />
               </button>
             ) : (
-              <kbd>Ctrl K</kbd>
+              <kbd>⌕</kbd>
             )}
           </label>
           <div className="header-actions">
-            <button className="dashboard-help-button" type="button" aria-label="Ajuda do AxisDesign" onClick={() => setHelp(true)}><CircleHelp size={21}/></button>
             <button
               className="primary mobile-create-button"
               onClick={onCreate}
@@ -332,12 +309,12 @@ export function Dashboard({
               <span>Criar</span>
             </button>
             <button
-              aria-label="Importar projeto .axis"
+              aria-label="Importar projeto"
               className="text-button import-button"
               onClick={() => inputRef.current?.click()}
             >
               <Upload size={16} />
-              <span>Importar .axis</span>
+              <span>Importar projeto</span>
             </button>
             <button
               aria-label="Importar documento"
@@ -348,7 +325,7 @@ export function Dashboard({
               <span>Importar documento</span>
             </button>
             <span className="header-divider" />
-            <div className="account-menu-wrap">
+            <div className="account-menu-wrap" ref={accountRef}>
               <button
                 className="avatar avatar-button"
                 aria-label={`Conta @${user.username}`}
@@ -384,34 +361,14 @@ export function Dashboard({
         <div className="dashboard-content">
           {section === 'home' && !search ? (
             <>
-              <section className="workspace-hero" aria-labelledby="workspace-hero-title">
-                <div className="workspace-hero-copy">
-                  <span className="welcome-pill"><i/> SEU ESTÚDIO CRIATIVO</span>
-                  <h1 id="workspace-hero-title">Crie, edite e realize<br/> suas <em>ideias.</em></h1>
-                  <p>Da primeira ideia ao último detalhe. Crie apresentações, documentos e peças com a sua identidade.</p>
-                  <div className="workspace-hero-actions">
-                    <button type="button" className="primary" aria-label="Começar um novo design" onClick={onCreate}><Plus size={19}/> Criar um design</button>
-                    <button type="button" className="secondary" aria-label="Importar arquivo para editar" onClick={onImportDocument}><Upload size={17}/> Importar documento</button>
-                  </div>
+              <section className="workspace-welcome">
+                <div>
+                  <h1>Área de trabalho</h1>
                 </div>
-                <div className="workspace-hero-art" aria-hidden="true">
-                  <div className="hero-orbit one"/><div className="hero-orbit two"/>
-                  <div className="hero-floating-tools"><Type/><ImageIcon/><Layers/><span>Seu próximo projeto</span></div>
-                  <div className="hero-photo-frame"><img src="/photos/mountain.jpg" alt=""/><span className="hero-photo-caption"><small>EXPLORE NOVAS PERSPECTIVAS</small><strong>Um mundo<br/>de ideias.</strong></span><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/><i className="hero-handle"/></div>
-                  <div className="hero-palette"><i/><i/><i/><i/></div>
-                  <MousePointer2 className="hero-cursor" size={48} fill="#10234b"/>
-                </div>
+                <button className="secondary workspace-templates" onClick={() => navigate('templates')}>
+                  <LayoutTemplate size={16} /> Explorar modelos
+                </button>
               </section>
-              <div className="workspace-quick-actions" role="group" aria-label="Comece a criar">
-                {[
-                  {label:'Design personalizado',icon:FilePlus2,action:onCreate},
-                  {label:'Explorar modelos',icon:LayoutTemplate,action:()=>navigate('templates')},
-                  {label:'Criar apresentação',icon:Presentation,action:()=>onFormat(1920,1080,'Apresentação')},
-                  {label:'Impressão A4',icon:Printer,action:()=>onFormat(2100,2970,'Documento para impressão A4',undefined,'a4')},
-                  {label:'Importar imagem ou documento',icon:Upload,action:onImportDocument},
-                ].map(({label,icon:Icon,action})=><button className="quick-action" type="button" key={label} onClick={action}><span className="quick-action-icon"><Icon size={22}/></span><strong>{label}</strong><ArrowUpRight size={17}/></button>)}
-              </div>
-              <details className="workspace-more-formats"><summary>Mais formatos para criar</summary>
               <div className="format-list" aria-label="Formatos para criar" role="group">
                 {formats.map((f) => {
                   const Icon = formatIcons[f.icon];
@@ -419,14 +376,14 @@ export function Dashboard({
                     <button
                       key={f.name}
                       className="format-card"
-                      onClick={() => onFormat(f.width, f.height, f.name, f.mode, f.printFormat)}
+                      onClick={() => onFormat(f.width, f.height, f.name, f.mode)}
                     >
                       <span className="format-icon">
                         <Icon size={22} strokeWidth={1.7} />
                       </span>
                       <strong>{f.label}</strong>
                       <small>
-                        {f.printFormat ? '21 × 29,7 cm · Folha branca' : f.mode === 'whiteboard' ? 'Espaço para explorar' : `${f.width} × ${f.height} px`}
+                        {f.mode === 'whiteboard' ? 'Espaço para explorar' : `${f.width} × ${f.height} px`}
                       </small>
                     </button>
                   );
@@ -439,7 +396,6 @@ export function Dashboard({
                   <small>Do seu jeito</small>
                 </button>
               </div>
-              </details>
             </>
           ) : (
             <div className="page-intro">
@@ -479,7 +435,6 @@ export function Dashboard({
             </div>
             {!showingTemplates && (
               <div className="content-tools">
-                {section === 'home' && !search && <button className="workspace-view-all text-button" onClick={() => navigate('projects')}>Ver todos <ArrowRight size={15}/></button>}
                 <label className="sort-control">
                   <SlidersHorizontal size={16} />
                   <select
@@ -491,7 +446,6 @@ export function Dashboard({
                     <option value="old">Mais antigos</option>
                     <option value="name">Nome A–Z</option>
                   </select>
-                  <ChevronDown size={13} className="sort-chevron" aria-hidden="true"/>
                 </label>
               </div>
             )}
@@ -500,12 +454,10 @@ export function Dashboard({
           {section === 'templates' || (section === 'home' && category === 'Modelos') ? (
             <>
               {section === 'templates' && (
-                <div className="category-filter-rail">
-                <div className="category-chips" ref={categoryAreaRef} role="group" aria-label="Categorias de modelos">
+                <div className="category-chips">
                   {templateCategories.map((c) => (
                     <button
                       className={category === c ? 'active' : ''}
-                      aria-pressed={category === c}
                       key={c}
                       onClick={() => setCategory(c)}
                     >
@@ -513,31 +465,39 @@ export function Dashboard({
                     </button>
                   ))}
                 </div>
-                <div className="category-scroll-actions"><button type="button" aria-label="Categorias anteriores" title="Categorias anteriores" onClick={()=>scrollCategories(-1)}><ChevronLeft size={15}/></button><button type="button" aria-label="Próximas categorias" title="Próximas categorias" onClick={()=>scrollCategories(1)}><ChevronRight size={15}/></button></div>
-                </div>
               )}
               {templateList.length > 0 && <>
                 {category !== 'Todos' && category !== 'Modelos' && <h2 className="template-group-heading">{category}</h2>}
                 {category === 'Todos' && <h2 className="template-group-heading">Apresentações profissionais e designs editáveis</h2>}
                 <div className="project-grid template-grid">
-                {templateList.map((t) => (
-                  <button className="template-card" key={t.id} onClick={() => setPreviewTemplate(t)}>
-                    <div className={`project-preview${t.category === 'Apresentações' ? ' presentation-template-cover' : ''}`} style={{ background: t.color }}>
-                      <Scene page={t.page} width={t.width} height={t.height} />
+                {templateList.slice(0,templateLimit).map((t) => (
+                  <article className="template-card" key={t.id}>
+                    <button className="project-open" aria-label={`Ver modelo ${t.title}`} onClick={() => setPreviewTemplate(t)}>
+                    <div className="project-preview" style={{ background: t.color }}>
+                      <Scene page={t.page} width={t.width} height={t.height} preserveAspectRatio="xMidYMin slice" />
                       <span className="template-use">
                         Ver modelo <ArrowUpRight size={16} />
                       </span>
                     </div>
+                    </button>
                     <div className="template-info">
-                      <strong>{t.title}</strong>
+                      <div><button className="project-title" onClick={() => setPreviewTemplate(t)}>{t.title}</button>
                       <small>
                         {t.category} · {t.width} × {t.height}
                         {t.pages && t.pages.length > 1 && ` · ${t.pages.length} slides`}
                       </small>
+                      </div>
+                      <IconButton label={`Opções do modelo ${t.title}`} aria-expanded={menu === `template:${t.id}`}
+                        onClick={event => { event.stopPropagation(); menuAnchor.current = event.currentTarget; setMenu(menu === `template:${t.id}` ? null : `template:${t.id}`); }}><MoreHorizontal size={19}/></IconButton>
                     </div>
-                  </button>
+                    {menu === `template:${t.id}` && <CardActionsMenu anchor={menuAnchor.current} label={`Ações do modelo ${t.title}`} onClose={() => setMenu(null)}>
+                      <button onClick={() => { setMenu(null); onTemplate(t); }}><Plus size={16}/>Usar modelo</button>
+                      <button onClick={() => { setMenu(null); setPreviewTemplate(t); }}><LayoutTemplate size={16}/>Visualizar páginas</button>
+                    </CardActionsMenu>}
+                  </article>
                 ))}
                 </div>
+                {templateList.length>templateLimit&&<button className="library-load-more" onClick={()=>setTemplateLimit(value=>value+24)}>Mostrar mais modelos</button>}
               </>}
               {documentTemplateList.length > 0 && <>
                 <div className="template-section-heading">
@@ -548,7 +508,8 @@ export function Dashboard({
                 </div>
                 <div className="project-grid template-grid">
                   {documentTemplateList.map((t) => (
-                    <button className="template-card" key={`document-${t.id}`} onClick={() => onDocumentTemplate(t)}>
+                    <article className="template-card" key={`document-${t.id}`}>
+                      <button className="project-open" aria-label={`Usar documento ${t.title}`} onClick={() => onDocumentTemplate(t)}>
                       <div className="project-preview document-template-preview">
                         <article className="template-document-sheet" style={{ background: t.paper, borderTopColor: t.accent }}>
                           <span className="template-document-category" style={{ color: t.accent }}>AXIS  /  {t.category.toLocaleUpperCase('pt-BR')}</span>
@@ -565,11 +526,18 @@ export function Dashboard({
                         </article>
                         <span className="template-use">Usar modelo <ArrowUpRight size={16} /></span>
                       </div>
+                      </button>
                       <div className="template-info">
-                        <strong>{t.title}</strong>
+                        <div><button className="project-title" onClick={() => onDocumentTemplate(t)}>{t.title}</button>
                         <small>{t.category} · Documento A4</small>
+                        </div>
+                        <IconButton label={`Opções do modelo ${t.title}`} aria-expanded={menu === `document:${t.id}`}
+                          onClick={event => { event.stopPropagation(); menuAnchor.current = event.currentTarget; setMenu(menu === `document:${t.id}` ? null : `document:${t.id}`); }}><MoreHorizontal size={19}/></IconButton>
                       </div>
-                    </button>
+                      {menu === `document:${t.id}` && <CardActionsMenu anchor={menuAnchor.current} label={`Ações do modelo ${t.title}`} onClose={() => setMenu(null)}>
+                        <button onClick={() => { setMenu(null); onDocumentTemplate(t); }}><Plus size={16}/>Usar documento</button>
+                      </CardActionsMenu>}
+                    </article>
                   ))}
                 </div>
               </>}
@@ -648,10 +616,11 @@ export function Dashboard({
                         )}
                         <IconButton
                           label={`Opções de ${doc.title}`}
+                          aria-expanded={menu === doc.id}
                           className={menu === doc.id ? 'active' : ''}
                           onClick={(e) => {
                             e.stopPropagation();
-                            menuAnchor.current = e.currentTarget.getBoundingClientRect();
+                            menuAnchor.current = e.currentTarget;
                             setMenu(menu === doc.id ? null : doc.id);
                           }}
                         >
@@ -659,18 +628,7 @@ export function Dashboard({
                         </IconButton>
                       </div>
                       {menu === doc.id && (
-                        <div className="dropdown project-menu" ref={(node) => {
-                          const anchor = menuAnchor.current;
-                          if (!node || !anchor) return;
-                          const edge = 12, gap = 6;
-                          node.style.maxHeight = `${Math.max(80, window.innerHeight - edge * 2)}px`;
-                          const bounds = node.getBoundingClientRect();
-                          const below = window.innerHeight - anchor.bottom - edge - gap;
-                          const above = anchor.top - edge - gap;
-                          const top = below >= bounds.height || below >= above ? anchor.bottom + gap : anchor.top - gap - bounds.height;
-                          node.style.top = `${Math.max(edge, Math.min(top, window.innerHeight - bounds.height - edge))}px`;
-                          node.style.left = `${Math.max(edge, Math.min(anchor.right - bounds.width, window.innerWidth - bounds.width - edge))}px`;
-                        }} onClick={(e) => e.stopPropagation()}>
+                        <CardActionsMenu anchor={menuAnchor.current} label={`Ações de ${doc.title}`} onClose={() => setMenu(null)}>
                           {doc.deletedAt ? (
                             <>
                               <button
@@ -748,7 +706,7 @@ export function Dashboard({
                               </button>
                             </>
                           )}
-                        </div>
+                        </CardActionsMenu>
                       )}
                     </div>
                   </article>
@@ -880,7 +838,9 @@ export function Dashboard({
             <div>
               <HardDrive size={22} />
               <p>
-                <strong>Seus projetos na sua conta</strong>O salvamento automático guarda os projetos na instalação do AxisDesign em que você entrou. Exporte um arquivo .axis para manter uma cópia ou continuar em outra instalação.
+                <strong>Salvamento automático local</strong>Seus projetos ficam no navegador deste
+                computador. Limpar os dados do site remove esses arquivos. Exporte um arquivo .axis
+                para guardar uma cópia ou continuar em outro navegador.
               </p>
             </div>
             <div>
@@ -898,7 +858,6 @@ export function Dashboard({
               </p>
             </div>
             <div className="shortcut-grid">
-              <span>Buscar no espaço</span><kbd>Ctrl K</kbd>
               <span>Desfazer</span>
               <kbd>Ctrl Z</kbd>
               <span>Refazer</span>
@@ -938,7 +897,7 @@ function ProjectContent({ doc, sheetCount }: { doc: DesignDocument; sheetCount?:
   if (doc.documentContent) return <DocumentPreview doc={doc} />;
   if (doc.spreadsheet) return <SpreadsheetPreview doc={doc} sheetCount={sheetCount} />;
   const view = whiteboardView(doc);
-  return <Scene page={view.pages[0]} width={view.width} height={view.height} />;
+  return <Scene page={view.pages[0]} width={view.width} height={view.height} preserveAspectRatio="xMidYMin slice" />;
 }
 function TemplatePreview({ template, onClose, onUse }: {
   template: Template;

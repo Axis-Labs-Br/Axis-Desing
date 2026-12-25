@@ -1,5 +1,4 @@
 import DOMPurify from 'dompurify';
-import { readLineSpacing } from './documentLineSpacing';
 
 const tags = [
   'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'del',
@@ -29,7 +28,6 @@ export function sanitizeDocumentHtml(value: string): string {
         if (property === 'color' || property === 'background-color') {
           if (/^#[\da-f]{3,8}$/i.test(content) || /^[a-z]{3,24}$/i.test(content) || /^rgba?\([\d.,%\s]+\)$/i.test(content)) allowed.push(`${property}: ${content}`);
         } else if (property === 'font-size' && /^(?:[1-9]\d?|1\d\d)(?:px|pt|em|rem)$/.test(content)) allowed.push(`${property}: ${content}`);
-        else if (property === 'line-height' && readLineSpacing(content) !== null) allowed.push(`line-height: ${readLineSpacing(content)}`);
         else if (property === 'font-family' && /^[\p{L}\p{N} .,_'-]{1,80}$/u.test(content)) allowed.push(`${property}: ${content}`);
         else if (property === 'font-weight' && /^(normal|bold|[1-9]00)$/.test(content)) allowed.push(`${property}: ${content}`);
         else if (property === 'font-style' && /^(normal|italic)$/.test(content)) allowed.push(`${property}: ${content}`);

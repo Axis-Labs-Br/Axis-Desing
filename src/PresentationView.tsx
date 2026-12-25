@@ -109,9 +109,13 @@ export function PresentationView({ doc: original, index, onPageChange, onClose }
     }}>
     <header className="design-presentation-header" inert={immersive && idle} aria-hidden={immersive && idle}>
       <div><span>{immersive ? 'APRESENTANDO' : 'VISUALIZAÇÃO'}</span><strong>{doc.title}</strong></div>
-      <button className="presentation-fullscreen" onClick={() => void toggleFullscreen()}>
-        {immersive ? <Minimize size={18} /> : <Maximize size={18} />}<span>{immersive ? 'Sair da tela cheia' : 'Apresentar em tela cheia'}</span>
-      </button>
+      <IconButton
+        className="presentation-fullscreen"
+        label={immersive ? 'Sair da tela cheia' : 'Apresentar em tela cheia'}
+        onClick={() => void toggleFullscreen()}
+      >
+        {immersive ? <Minimize size={19} /> : <Maximize size={19} />}
+      </IconButton>
       <IconButton label="Fechar visualização" onClick={close}><X size={21} /></IconButton>
     </header>
     <div ref={stage} className="design-presentation-stage" onPointerDown={event => {

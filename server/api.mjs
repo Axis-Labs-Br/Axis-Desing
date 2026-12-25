@@ -1,5 +1,3 @@
-import { createImagePreparationService, MAX_IMAGE_BYTES } from './imagePreparation.mjs';
-import { isAllowedMutation } from './requestSecurity.mjs';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
@@ -7,7 +5,11 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 import { createProjectCatalog } from './projectCatalog.mjs';
-
+import { createAccountProjectWriter } from './accountProjectWriter.mjs';
+import {
+  BACKGROUND_REMOVAL_INPUT_BYTES,
+  createBackgroundRemovalService,
+} from './backgroundRemoval.mjs';
 
 const dataRoot = path.resolve(process.env.AXIS_DATA_DIR || '.axis-data');
 const accountsPath = path.join(dataRoot, 'accounts.json');
@@ -16,7 +18,7 @@ const designsPath = path.join(dataRoot, 'designs');
 const projectCatalog = createProjectCatalog(designsPath);
 const sharesPath = path.join(dataRoot, 'shares');
 const videosPath = path.join(dataRoot, 'videos');
-const imagePreparation = createImagePreparationService();
+const backgroundRemoval = createBackgroundRemovalService(path.join(dataRoot, 'models'));
 const maxVideoBytes = 25 * 1024 * 1024;
 const sessions = new Map();
 const attempts = new Map();
@@ -153,6 +155,11 @@ async function saveDesign(doc) {
   await atomicJson(designFile(doc.id), doc);
   projectCatalog.invalidate(doc.id);
 }
+const writeAccountProject = createAccountProjectWriter({
+  enqueue,
+  read: id => jsonFile(designFile(id), null),
+  write: saveDesign,
+});
 async function getShare(token) {
   if (!/^[a-zA-Z0-9_-]{32}$/.test(token)) return null;
   const ref = await jsonFile(shareFile(token), null);
@@ -267,7 +274,6 @@ async function handle(req, res, next) {
   const url = new URL(req.url, 'http://axis.local');
   const method = req.method ?? 'GET';
   try {
-    if (!isAllowedMutation(req)) return respond(res, 403, { error: 'Origem não permitida.' });
     await initialize();
     if (method === 'GET' && url.pathname === '/api/auth/session') {
       const user = await currentUser(req);
@@ -337,11 +343,23 @@ async function handle(req, res, next) {
     if (mediaMatch && method === 'GET')
       return await readVideoForRequest(req, res, url, user, mediaMatch[1]);
     if (!user) return respond(res, 401, { error: 'Entre na sua conta para continuar.' });
-    if (url.pathname === '/api/images/prepare' && method === 'POST') {
-      if (!checkRateLimit(req, 'image-prepare')) return respond(res, 429, {error:'Aguarde antes de preparar outra imagem.'});
-      if (!['image/png','image/jpeg','image/webp','image/gif','application/octet-stream'].includes(req.headers['content-type'])) return respond(res,415,{error:'Envie PNG, JPEG, WebP ou GIF em formato binário.'});
-      const bytes=await binaryBody(req,MAX_IMAGE_BYTES);
-      return respond(res,200,await imagePreparation.prepare(bytes));
+    if (method === 'GET' && url.pathname === '/api/background-removal/status')
+      return respond(res, 200, backgroundRemoval.getStatus());
+    if (method === 'POST' && url.pathname === '/api/background-removal') {
+      if (!checkRateLimit(req, 'background-removal'))
+        return respond(res, 429, { error: 'Muitas imagens em pouco tempo. Aguarde um minuto e tente novamente.' });
+      if (req.headers['content-type'] !== 'application/octet-stream')
+        return respond(res, 415, { error: 'Envie a imagem em formato binário.' });
+      const pixels = await binaryBody(req, BACKGROUND_REMOVAL_INPUT_BYTES);
+      if (pixels.byteLength !== BACKGROUND_REMOVAL_INPUT_BYTES)
+        return respond(res, 400, { error: 'A imagem enviada tem dimensões inválidas.' });
+      const mask = await backgroundRemoval.remove(new Uint8Array(pixels));
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Length', String(mask.byteLength));
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.end(Buffer.from(mask.buffer, mask.byteOffset, mask.byteLength));
     }
     if (method === 'GET' && url.pathname === '/api/videos') {
       const folder = userVideosPath(user.id);
@@ -471,23 +489,11 @@ async function handle(req, res, next) {
       return respond(res, 200, { document: doc });
     }
     if (match && method === 'PUT' && !match[2]) {
-      const previous = await ownedDesign(match[1], user);
       const input = await body(req);
       const doc = input?.document;
-      if (!doc || doc.summary === true || doc.id !== match[1] || typeof doc.title !== 'string' || !Array.isArray(doc.pages) || doc.pages.length < 1 || doc.pages.length > 100)
+      if (doc?.id !== match[1])
         return respond(res, 400, { error: 'O projeto enviado não é válido.' });
-      if (doc.pages.some((page) => !Array.isArray(page?.elements) || page.elements.length > 2000))
-        return respond(res, 400, { error: 'Uma página tem mais de 2.000 elementos. Divida o documento e tente novamente.' });
-      const stored = {
-        ...doc,
-        title: doc.title.slice(0, 200),
-        ownerId: user.id,
-        visibility: previous?.visibility ?? 'private',
-        shareId: previous?.shareId,
-        createdAt: previous?.createdAt ?? doc.createdAt ?? Date.now(),
-        updatedAt: Math.max(Date.now(), Number(doc.updatedAt) || 0),
-      };
-      await saveDesign(stored);
+      const stored = await writeAccountProject(user.id, doc);
       void pruneUnlistedVideos(user.id).catch(() => {});
       return respond(res, 200, { document: stored });
     }
@@ -525,11 +531,9 @@ export function axisApi() {
   return {
     name: 'axis-account-api',
     configureServer(server) {
-      server.httpServer?.once('close', () => imagePreparation.close());
       server.middlewares.use((req, res, next) => void handle(req, res, next));
     },
     configurePreviewServer(server) {
-      server.httpServer?.once('close', () => imagePreparation.close());
       server.middlewares.use((req, res, next) => void handle(req, res, next));
     },
   };

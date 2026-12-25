@@ -1,5 +1,3 @@
-import { PrintGuides } from './PrintGuides';
-import type { PrintGuideSettings } from './PrintGuides';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type {
@@ -12,7 +10,9 @@ import { ClipboardPaste, Copy, CopyPlus, Download, Trash2, X } from 'lucide-reac
 import type { CornerName, DesignDocument, DesignElement, DrawingTool } from './model';
 import { element } from './model';
 import { isCornerRoundingEnabled, resolveCornerRadii, roundedRectPath, skewTransform, skewVector, unskewVector } from './elementGeometry';
-import { ElementView, fitTextElement, noteHeight, notePadding } from './Scene';
+import { hexToRgbString, pickElementColorValue, sampleImagePixel } from './colorPicker';
+import type { PickedColor } from './colorPicker';
+import { ElementView, fitTextElement, minimumTextWidth, noteHeight, notePadding } from './Scene';
 import { smoothStroke } from './drawingAssets';
 import { snapAlignment } from './alignmentGuides';
 import type { AlignmentBox, AlignmentGuide, AlignmentGuides } from './alignmentGuides';
@@ -31,8 +31,6 @@ interface Props {
   onCheckpoint: () => void;
   onCopyElements: (ids: string[]) => void;
   onPasteImage?: () => void;
-  onTemplateDrop?: (id: string) => void;
-  onImageDrop?: (source: File | {src:string;name:string}, position: {x:number;y:number}) => void;
   onFrameImage?: (id: string, source: File | { src: string; name: string }) => void;
   onEditFrame?: (id: string) => void;
   onDuplicateElements: (ids: string[]) => void;
@@ -40,7 +38,6 @@ interface Props {
   zoom: number;
   onFitZoom: (zoom: number) => void;
   showGrid: boolean;
-  printGuides?: PrintGuideSettings;
   drawingTool: DrawingTool;
   drawColor: string;
   drawWidth: number;
@@ -58,6 +55,8 @@ interface Props {
   playingVideoId?: string | null;
   onPlayVideo?: (id: string) => void;
   onStopVideo?: () => void;
+  colorPickerActive?: boolean;
+  onPickColor?: (picked: PickedColor) => void;
 }
 type Point = { x: number; y: number };
 type TouchNavigation =
@@ -79,6 +78,7 @@ type Gesture = {
   type: 'drag' | 'marquee' | 'resize' | 'rotate' | 'corner';
   pointerId: number;
   start: Point;
+  resizePointer?: { clientX: number; clientY: number; inverse: DOMMatrix };
   base: DesignElement[];
   ids: string[];
   handle?: Handle;
@@ -182,15 +182,12 @@ export function CanvasStage({
   onCopyElements,
   onPasteImage,
   onFrameImage,
-  onTemplateDrop,
-  onImageDrop,
   onEditFrame,
   onDuplicateElements,
   onDeleteElements,
   zoom,
   onFitZoom,
   showGrid,
-  printGuides,
   drawingTool,
   drawColor,
   drawWidth,
@@ -208,6 +205,8 @@ export function CanvasStage({
   playingVideoId,
   onPlayVideo,
   onStopVideo,
+  colorPickerActive = false,
+  onPickColor,
 }: Props) {
   const board = doc.mode === 'whiteboard';
   const world = board ? WHITEBOARD_WORLD : { x: 0, y: 0, width: doc.width, height: doc.height };
@@ -259,6 +258,11 @@ export function CanvasStage({
   editingRef.current = editing;
   const [moving, setMoving] = useState(false);
   const [rotationHint, setRotationHint] = useState<{ angle: number; x: number; y: number } | null>(null);
+  const [textResizeHint, setTextResizeHint] = useState<{ id: string; x: number; y: number; mode: 'width' | 'scale' } | null>(null);
+  const resizeHintPosition = (id: string, clientX: number, clientY: number) => {
+    const box = svg.current?.querySelector(`[data-element-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+    return { x: clientX, y: Math.min(clientY, (box?.top ?? clientY) - 2) };
+  };
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; ids: string[] } | null>(
     null,
   );
@@ -430,8 +434,32 @@ export function CanvasStage({
     return () => { window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup); window.removeEventListener('blur', reset); };
   }, [board]);
 
-  useEffect(
-    () => () => {
+  const commitTouchZoomRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onPointerRelease = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return;
+      touchPoints.current.delete(event.pointerId);
+      if (touchNavigation.current?.type === 'pinch' && touchPoints.current.size < 2) {
+        commitTouchZoomRef.current();
+        touchNavigation.current = null;
+        setMoving(false);
+      }
+    };
+    const clearAllTouches = () => {
+      touchPoints.current.clear();
+      if (touchNavigation.current?.type === 'pinch') commitTouchZoomRef.current();
+      touchNavigation.current = null;
+      setMoving(false);
+    };
+    window.addEventListener('pointerup', onPointerRelease, true);
+    window.addEventListener('pointercancel', onPointerRelease, true);
+    window.addEventListener('blur', clearAllTouches);
+    document.addEventListener('visibilitychange', clearAllTouches);
+    return () => {
+      window.removeEventListener('pointerup', onPointerRelease, true);
+      window.removeEventListener('pointercancel', onPointerRelease, true);
+      window.removeEventListener('blur', clearAllTouches);
+      document.removeEventListener('visibilitychange', clearAllTouches);
       const pending = pendingWheelZoom.current;
       if (pending) {
         if (pending.frame) cancelAnimationFrame(pending.frame);
@@ -446,9 +474,8 @@ export function CanvasStage({
       touchZoomActive.current = false;
       touchZoomCommitting.current = false;
       pendingWheelZoom.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   const openContextMenu = (event: ReactMouseEvent, item?: DesignElement) => {
     if (preview) return;
@@ -561,6 +588,7 @@ export function CanvasStage({
     touchZoomCommitting.current = true;
     callbacks.current.onFitZoom(zoomRef.current);
   };
+  commitTouchZoomRef.current = commitTouchZoom;
   const beginTouchPinch = (pointerIds: [number, number], node: HTMLDivElement) => {
     pendingBoardFit.current = null;
     lastTextTap.current = null;
@@ -620,6 +648,19 @@ export function CanvasStage({
     if (preview || event.pointerType !== 'touch') return false;
     const node = workspace.current;
     if (!node) return false;
+    const target = event.target instanceof Element ? event.target : null;
+    // Per Pointer Events spec, isPrimary is true only when no other touch is down.
+    // Clearing here prevents zombie pointerIds from turning a single-finger drag into pinch-zoom.
+    if (event.isPrimary) {
+      touchPoints.current.clear();
+      if (touchNavigation.current?.type === 'pinch') touchNavigation.current = null;
+    }
+    const onCornerHandle = Boolean(target?.closest('.stage-corner-radius-handle'));
+    if (onCornerHandle || gesture.current?.type === 'corner') {
+      touchNavigation.current = null;
+      touchPoints.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      return false;
+    }
     touchPoints.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const activeIds = [...touchPoints.current.keys()];
     if (activeIds.length >= 2) {
@@ -629,9 +670,8 @@ export function CanvasStage({
       return true;
     }
 
-    const target = event.target instanceof Element ? event.target : null;
     const onDesignElement = Boolean(
-      target?.closest('.stage-element, .stage-handle, .stage-rotate, .stage-text-editor'),
+      target?.closest('.stage-element, .stage-handle, .stage-rotate, .stage-corner-radius-handle, .stage-text-editor'),
     );
     if (drawingTool === 'select' && !placement && (!onDesignElement || panMode)) {
       lastTextTap.current = null;
@@ -653,6 +693,7 @@ export function CanvasStage({
     return false;
   };
   const handleTouchPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (gesture.current?.type === 'corner') return;
     if (event.pointerType !== 'touch' || !touchPoints.current.has(event.pointerId)) return;
     touchPoints.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const navigation = touchNavigation.current;
@@ -766,11 +807,17 @@ export function CanvasStage({
   ) => {
     if (preview || event.button !== 0) return;
     if (type !== 'drag') { lastTextTap.current = null; doubleClickText.current = null; }
+    if (type === 'corner' || type === 'resize' || type === 'rotate') {
+      touchNavigation.current = null;
+    }
     event.preventDefault();
     event.stopPropagation();
     const start = point(event);
     const targets = elementsRef.current.filter((e) => ids.includes(e.id) && !e.locked && !e.hidden);
     const element = targets[0];
+    setTextResizeHint(type === 'resize' && targets.length === 1 && element?.kind === 'text' && !element.note && !element.textCurve
+      ? { id: element.id, ...resizeHintPosition(element.id, event.clientX, event.clientY), mode: handle === 'e' || handle === 'w' ? 'width' : 'scale' }
+      : null);
     const box = targets.length > 1 ? bounds(targets) : undefined;
     if (type === 'rotate') showRotationHint(event, box ? 0 : element?.rotation ?? 0);
     else setRotationHint(null);
@@ -783,6 +830,9 @@ export function CanvasStage({
       type,
       pointerId: event.pointerId,
       start,
+      ...(type === 'resize' && svg.current?.getScreenCTM() ? {
+        resizePointer: { clientX: event.clientX, clientY: event.clientY, inverse: svg.current.getScreenCTM()!.inverse() },
+      } : {}),
       ids,
       base: elementsRef.current.map((e) => ({ ...e })),
       handle,
@@ -907,6 +957,14 @@ export function CanvasStage({
     const p = point(event);
     let dx = p.x - g.start.x,
       dy = p.y - g.start.y;
+    if (g.resizePointer) {
+      // Keep the gesture in its original screen coordinate system. Reflow can
+      // move the centered page or its scrollbars while the finger stays still.
+      const { inverse, clientX, clientY } = g.resizePointer;
+      const screenX = event.clientX - clientX, screenY = event.clientY - clientY;
+      dx = inverse.a * screenX + inverse.c * screenY;
+      dy = inverse.b * screenX + inverse.d * screenY;
+    }
     if (g.type === 'marquee') {
       setMarquee({ start: g.start, end: p });
       const box = {
@@ -930,7 +988,9 @@ export function CanvasStage({
       onSelect(g.additive ? [...new Set([...g.ids, ...ids])] : ids);
       return;
     }
-    if (!g.checkpointed && Math.hypot(dx, dy) * zoom < (event.pointerType === 'touch' ? 6 : 2)) return;
+    const threshold = g.type === 'resize' ? 0.5 : event.pointerType === 'touch' ? 6 : 2;
+    if (!g.checkpointed && Math.hypot(dx, dy) * zoom < threshold) return;
+    if (g.type === 'resize') setTextResizeHint(hint => hint ? { ...hint, ...resizeHintPosition(hint.id, event.clientX, event.clientY) } : null);
     const targets = g.base.filter((e) => g.ids.includes(e.id) && !e.locked && !e.hidden);
     if (!targets.length) return;
     if (g.type === 'drag') {
@@ -1061,7 +1121,23 @@ export function CanvasStage({
         south = h.includes('s');
       let width = Math.max(2, e.width + (east ? local.x : west ? -local.x : 0));
       let height = Math.max(2, e.height + (south ? local.y : north ? -local.y : 0));
-      if (event.shiftKey || (e.kind === 'text' && !!e.textCurve)) {
+      const plainText=e.kind==='text'&&!e.note&&!e.textCurve;
+      const scaleText=plainText&&((east||west)&&(north||south)||!(east||west));
+      if(plainText && !scaleText){
+        width=Math.max(minimumTextWidth(e),width);
+        height=fitTextElement({...e,textWidth:undefined,width}).height;
+      }
+      if (scaleText && (east || west) && (north || south)) {
+        // Project the pointer onto the box diagonal. Choosing whichever axis
+        // has the largest percentage change amplifies tiny vertical movements
+        // by the aspect ratio of a wide title.
+        const alongX = (east ? 1 : -1) * local.x;
+        const alongY = (south ? 1 : -1) * local.y;
+        const scale = Math.max(2 / e.width, 2 / e.height,
+          1 + (alongX * e.width + alongY * e.height) / (e.width ** 2 + e.height ** 2));
+        width = e.width * scale;
+        height = e.height * scale;
+      } else if ((event.shiftKey && !plainText) || scaleText || (e.kind === 'text' && !!e.textCurve)) {
         const ratio = e.width / e.height;
         if ((east || west) && !(north || south)) height = width / ratio;
         else if ((north || south) && !(east || west)) width = height * ratio;
@@ -1072,10 +1148,12 @@ export function CanvasStage({
         width = e.width * scale;
         height = e.height * scale;
       }
+      const textScale=width/e.width;
+      if(plainText&&scaleText)height=fitTextElement({...e,width,textWidth:undefined,fontSize:(e.fontSize??48)*textScale,letterSpacing:(e.letterSpacing??0)*textScale}).height;
       const offset = rotate(
         skewVector({
           x: ((east ? 1 : west ? -1 : 0) * (width - e.width)) / 2,
-          y: ((south ? 1 : north ? -1 : 0) * (height - e.height)) / 2,
+          y: ((south ? 1 : north ? -1 : plainText ? 1 : 0) * (height - e.height)) / 2,
         }, e.skewX ?? 0, e.skewY ?? 0),
         e.rotation,
       );
@@ -1084,10 +1162,11 @@ export function CanvasStage({
       changeDuringGesture(
         g,
         g.base.map((item) => (item.id === e.id ? fitTextElement({ ...item, x, y, width, height,
-          ...(e.kind === 'text' && e.textCurve ? {
-            fontSize: (e.fontSize ?? 48) * width / e.width,
-            ...(e.letterSpacing == null ? {} : { letterSpacing: e.letterSpacing * width / e.width }),
+          ...(e.kind === 'text' && (e.textCurve || scaleText) ? {
+            fontSize: (e.fontSize ?? 48) * textScale,
+            ...(e.letterSpacing == null ? {} : { letterSpacing: e.letterSpacing * textScale }),
           } : {}),
+          ...(plainText ? {textWidth:undefined}:{}),
           ...(item.note && (north || south) ? { note: { ...item.note, minHeight: height } } : {}),
         }) : item)),
       );
@@ -1163,10 +1242,14 @@ export function CanvasStage({
       }
     }
     gesture.current = null;
+    if (event?.pointerType === 'touch') touchPoints.current.delete(event.pointerId);
+    touchPoints.current.delete(g.pointerId);
+    if (event?.type === 'pointercancel' && g.checkpointed) onChangeElements(g.base, false);
     if (g.capture.hasPointerCapture(g.pointerId)) g.capture.releasePointerCapture(g.pointerId);
     setMarquee(null);
     setGuides({});
     setRotationHint(null);
+    setTextResizeHint(null);
     setMoving(false);
     if (editOnRelease) {
       // A completed, unmoved second tap distinguishes editing from a second-tap drag.
@@ -1195,6 +1278,7 @@ export function CanvasStage({
       const g = gesture.current;
       if (g.checkpointed) callbacks.current.onChangeElements(g.base, false);
       gesture.current = null;
+      setTextResizeHint(null);
       if (g.capture.hasPointerCapture(g.pointerId)) g.capture.releasePointerCapture(g.pointerId);
       setMarquee(null);
       setGuides({});
@@ -1216,17 +1300,22 @@ export function CanvasStage({
         ['w', 0, frame.height / 2],
       ]
     : [];
+  const textHandles = single?.kind === 'text' && !single.note && !single.textCurve;
+  const visibleHandles = textHandles ? handlePoints.filter(([handle]) => handle !== 'n' && handle !== 's') : handlePoints;
   const cornerRadiusHandlePoints: [CornerName, number, number][] = single && isCornerRoundingEnabled(single) &&
-    ['rect', 'image', 'video'].includes(single.kind) && !single.imageFrame &&
-    Math.min(single.width,single.height)*zoom >= 96
+    ['rect', 'image', 'video'].includes(single.kind) && !single.imageFrame
     ? (() => {
-        // Fixed inset controls stay apart even at 100% rounding and low zoom.
-        // Small on-screen elements use the precise percentage fields instead.
-        const inset=Math.min(24/zoom,single.width/4,single.height/4);
+        const radii = resolveCornerRadii(single);
+        const inset = Math.min(14 / zoom, single.width / 6, single.height / 6);
+        const offset = (radius: number, dimension: number) =>
+          Math.min(inset + radius / Math.SQRT2, Math.max(0, dimension / 2 - 6 / zoom));
         return [
-          ['topLeft',inset,inset],['topRight',single.width-inset,inset],
-          ['bottomRight',single.width-inset,single.height-inset],['bottomLeft',inset,single.height-inset],
-        ] as [CornerName,number,number][];
+          ['topLeft', offset(radii.topLeft, single.width), offset(radii.topLeft, single.height)],
+          ['topRight', single.width - offset(radii.topRight, single.width), offset(radii.topRight, single.height)],
+          ['bottomRight', single.width - offset(radii.bottomRight, single.width),
+            single.height - offset(radii.bottomRight, single.height)],
+          ['bottomLeft', offset(radii.bottomLeft, single.width), single.height - offset(radii.bottomLeft, single.height)],
+        ] as [CornerName, number, number][];
       })()
     : [];
   const contextItems = contextMenu
@@ -1238,8 +1327,48 @@ export function CanvasStage({
   return (
     <div
       ref={stageRoot}
-      className={`canvas-stage${preview ? ' stage-preview' : ''}${board ? ' whiteboard-stage' : ''}${(panMode || spacePan) ? ' stage-panning' : ''}`}
+      className={`canvas-stage${preview ? ' stage-preview' : ''}${board ? ' whiteboard-stage' : ''}${(panMode || spacePan) ? ' stage-panning' : ''}${colorPickerActive ? ' stage-eyedropper' : ''}`}
       onPointerDownCapture={(event) => {
+        if (colorPickerActive && onPickColor && !preview && svg.current) {
+          const target = event.target instanceof Element ? event.target : null;
+          if (target?.closest('.axis-eyedropper-bar, .floating-tools, .placement-hint')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const elNode = target?.closest('[data-element-id]');
+          const elementId = elNode?.getAttribute('data-element-id');
+          const pickedEl = elementId ? elementsRef.current.find((item) => item.id === elementId) : undefined;
+          const pt = point(event);
+          if (pickedEl) {
+            if (pickedEl.kind === 'image') {
+              void sampleImagePixel(pickedEl, pt).then((sampled) => {
+                const fallback = pickElementColorValue(pickedEl) ?? page.background;
+                const hex = sampled ?? fallback;
+                if (hex) {
+                  onPickColor({
+                    hex,
+                    rgb: hexToRgbString(hex),
+                    source: pickedEl.name || 'Imagem',
+                  });
+                }
+              });
+            } else {
+              const hex = pickElementColorValue(pickedEl) ?? page.background;
+              onPickColor({
+                hex,
+                rgb: hexToRgbString(hex),
+                source: pickedEl.name || (pickedEl.kind === 'text' ? 'Texto' : 'Elemento'),
+              });
+            }
+          } else if (target?.closest('.stage-canvas')) {
+            const hex = page.background.toUpperCase();
+            onPickColor({
+              hex,
+              rgb: hexToRgbString(hex),
+              source: 'Fundo da página',
+            });
+          }
+          return;
+        }
         const target = event.target instanceof Element ? event.target : null;
         if (!target?.closest('.stage-element, .stage-element-locked')) {
           lastTextTap.current = null;
@@ -1253,7 +1382,7 @@ export function CanvasStage({
           !target?.closest('.stage-text-editor, .stage-context-menu')
         ) {
           finishText(true);
-          if (!target?.closest('.stage-element, .stage-element-locked, .stage-handle, .stage-rotate'))
+          if (!target?.closest('.stage-element, .stage-element-locked, .stage-handle, .stage-rotate, .stage-corner-radius-handle'))
             onSelect([]);
         }
       }}
@@ -1344,38 +1473,28 @@ export function CanvasStage({
           if (!(event.target as Element).closest('.stage-text-editor')) openContextMenu(event);
         }}
         onDragOver={event => {
-          if(preview)return;
-          const types=event.dataTransfer.types;
-          const isTemplate=types.includes('application/x-axis-template') && onTemplateDrop;
-          const isImage=(types.includes('Files') || types.includes('application/x-axis-image')) && (onFrameImage || onImageDrop);
-          if(!isTemplate && !isImage){setDropFrameId(null);return;}
-          event.preventDefault();event.dataTransfer.dropEffect='copy';
-          const id=(event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
-          const frame=page.elements.find(item=>item.id===id && item.imageFrame && !item.locked && !item.hidden);
-          setDropFrameId(!isTemplate && frame ? frame.id : null);
+          const id = (event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
+          const frame = page.elements.find(item => item.id === id && item.imageFrame && !item.locked && !item.hidden);
+          if (!preview && frame && onFrameImage && (event.dataTransfer.types.includes('Files') || event.dataTransfer.types.includes('application/x-axis-image'))) {
+            event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDropFrameId(frame.id);
+          } else setDropFrameId(null);
         }}
         onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropFrameId(null); }}
         onDrop={event => {
           setDropFrameId(null);
-          if(preview)return;
-          const templateId=event.dataTransfer.getData('application/x-axis-template');
-          if(templateId && onTemplateDrop){event.preventDefault();onTemplateDrop(templateId.slice(0,200));return;}
-          const id=(event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
-          const frame=page.elements.find(item=>item.id===id && item.imageFrame && !item.locked && !item.hidden);
-          const receive=(source:File | {src:string;name:string})=>{
-            event.preventDefault();
-            if(frame && onFrameImage){onSelect([frame.id]);onFrameImage(frame.id,source);}
-            else onImageDrop?.(source,point(event));
-          };
-          const file=Array.from(event.dataTransfer.files).find(file=>file.type.startsWith('image/') || /\.jxl$/i.test(file.name));
-          if(file){receive(file);return;}
+          const id = (event.target as Element).closest('[data-element-id]')?.getAttribute('data-element-id');
+          const frame = page.elements.find(item => item.id === id && item.imageFrame && !item.locked && !item.hidden);
+          if (preview || !frame || !onFrameImage) return;
+          event.preventDefault();
+          const file = Array.from(event.dataTransfer.files).find(file => file.type.startsWith('image/'));
+          if (file) { onSelect([frame.id]); onFrameImage(frame.id, file); return; }
           try {
-            const payload=event.dataTransfer.getData('application/x-axis-image');
-            if(payload.length>36*1024*1024)return;
-            const image=JSON.parse(payload);
-            if(typeof image.src==='string' && typeof image.name==='string' &&
-              (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(image.src) || /^\/photos\/[a-z-]+\.jpg$/.test(image.src)))receive({src:image.src,name:image.name.slice(0,200)});
-          } catch { /* Unrecognized drag payloads do not modify the project. */ }
+            const image = JSON.parse(event.dataTransfer.getData('application/x-axis-image'));
+            if (typeof image.src === 'string' && typeof image.name === 'string' &&
+              (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(image.src) || /^\/photos\/[a-z-]+\.jpg$/.test(image.src))) {
+              onSelect([frame.id]); onFrameImage(frame.id, image);
+            }
+          } catch { /* Other drag payloads are not image assets. */ }
         }}
       >
         <div
@@ -1506,13 +1625,12 @@ export function CanvasStage({
                   pointerEvents="none"
                 />
               )}
-              {doc.printFormat === 'a4' && printGuides && !preview && <PrintGuides width={doc.width} height={doc.height} settings={printGuides} zoom={zoom} />}
               {placement && !preview && <g opacity={0.62} pointerEvents="none">
                 <ElementView e={placementAt(placementPoint ?? { x: doc.width / 2, y: doc.height / 2 })!} />
               </g>}
             </g>
-            {!preview && !editing && drawingTool === 'select' && (
-              <g className="stage-selection" fill="none" stroke="#1556f5" strokeWidth={1.5 / zoom}>
+            {!preview && !editing && (
+              <g className="stage-selection" fill="none" stroke="#7955e8" strokeWidth={1.5 / zoom}>
                 {page.elements
                   .filter((e) => selected.includes(e.id) && e.locked && !e.hidden)
                   .map((e) => (
@@ -1598,11 +1716,11 @@ export function CanvasStage({
                       <circle r={18 / zoom} fill="transparent" stroke="none" className="stage-control-hit stage-control-touch" />
                       <circle r={6 / zoom} fill="white" className="stage-control-dot" pointerEvents="none" />
                     </g>
-                    {handlePoints.map(([handle, x, y]) => (
+                    {visibleHandles.map(([handle, x, y]) => (
                       <g
                         key={handle}
                         transform={`translate(${x} ${y})`}
-                        className={`stage-handle stage-handle-${handle}`}
+                        className={`stage-handle stage-handle-${handle}${textHandles ? ' stage-text-handle' : ''}`}
                         style={{ cursor: resizeCursor(handle, single?.rotation ?? 0) }}
                         aria-label={`Redimensionar ${handle}`}
                         onPointerDown={(event) =>
@@ -1628,8 +1746,11 @@ export function CanvasStage({
                             width={left + right} height={top + bottom} fill="transparent" stroke="none"
                             className={`stage-control-hit stage-control-${device}`} />;
                         })}
-                        <rect x={-5 / zoom} y={-5 / zoom} width={10 / zoom} height={10 / zoom}
-                          rx={2 / zoom} fill="white" className="stage-control-dot" pointerEvents="none"
+                        <rect x={(textHandles && (handle === 'e' || handle === 'w') ? -3 : -5) / zoom}
+                          y={(textHandles && (handle === 'e' || handle === 'w') ? -10 : -5) / zoom}
+                          width={(textHandles && (handle === 'e' || handle === 'w') ? 6 : 10) / zoom}
+                          height={(textHandles && (handle === 'e' || handle === 'w') ? 20 : 10) / zoom}
+                          rx={(textHandles ? 3 : 2) / zoom} fill="white" className="stage-control-dot" pointerEvents="none"
                           data-testid={`resize-${handle}`} />
                       </g>
                     ))}
@@ -1651,27 +1772,25 @@ export function CanvasStage({
                         tabIndex={0}
                         aria-label={`Arredondamento do canto ${label}`}
                         aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={Math.round(radii[corner]/Math.max(radiusMax,.001)*100)}
-                        aria-valuetext={`${Math.round(radii[corner]/Math.max(radiusMax,.001)*100)}%`}
+                        aria-valuemax={Math.round(radiusMax)}
+                        aria-valuenow={Math.round(radii[corner])}
                         onPointerDown={event => startGesture(event, 'corner', [element.id], undefined, corner)}
                         onKeyDown={event => {
-                          const step = radiusMax * (event.shiftKey ? .1 : .01);
+                          const step = event.shiftKey ? 10 : 1;
                           const direction = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1
                             : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 0;
-                          if (!direction && event.key !== 'Home' && event.key !== 'End') return;
-                          event.preventDefault();event.stopPropagation();
-                          const radius = event.key === 'Home' ? 0 : event.key === 'End' ? radiusMax : Math.max(0, Math.min(radiusMax, radii[corner] + direction * step));
+                          if (!direction) return;
+                          event.preventDefault();
+                          const radius = Math.max(0, Math.min(radiusMax, radii[corner] + direction * step));
                           onCheckpoint();
                           onChangeElements(page.elements.map(item => item.id === element.id
                             ? { ...item, cornerRadii: { ...radii, [corner]: radius }, cornerRoundingEnabled: true }
                             : item));
                         }}
                       >
-                        <title>{label}: {Math.round(radii[corner]/Math.max(radiusMax,.001)*100)}%</title>
-                        <circle r={9 / zoom} fill="transparent" className="stage-control-hit stage-control-mouse" />
-                        <circle r={22 / zoom} fill="transparent" className="stage-control-hit stage-control-touch" />
-                        <circle r={3.5 / zoom} fill="white" stroke="#1556f5" strokeWidth={1.4/zoom} className="stage-control-dot" pointerEvents="none" data-testid={`corner-radius-${corner}`} />
+                        <circle r={11 / zoom} fill="transparent" className="stage-control-hit stage-control-mouse" />
+                        <circle r={20 / zoom} fill="transparent" className="stage-control-hit stage-control-touch" />
+                        <circle r={5.5 / zoom} fill="white" stroke="#7955e8" className="stage-control-dot" pointerEvents="none" data-testid={`corner-radius-${corner}`} />
                       </g>;
                     })}
                   </g>
@@ -1712,7 +1831,7 @@ export function CanvasStage({
                     y={Math.min(marquee.start.y, marquee.end.y)}
                     width={Math.abs(marquee.end.x - marquee.start.x)}
                     height={Math.abs(marquee.end.y - marquee.start.y)}
-                    fill="#1556f5"
+                    fill="#7955e8"
                     fillOpacity=".09"
                     strokeWidth={1 / zoom}
                     pointerEvents="none"
@@ -1778,6 +1897,16 @@ export function CanvasStage({
         <output className="stage-rotation-hint" data-testid="rotation-angle" aria-label="Ângulo de rotação"
           style={{ left: rotationHint.x, top: rotationHint.y }}>
           {rotationHint.angle}°
+        </output>
+      )}
+      {textResizeHint && single?.id === textResizeHint.id && !preview && (
+        <output className="stage-text-resize-hint" data-testid="text-resize-hint" aria-label="Medidas do texto"
+          style={{ left: Math.max(12, Math.min(textResizeHint.x - 88, window.innerWidth - 190)),
+            top: Math.max(12, Math.min(textResizeHint.y - 76, window.innerHeight - 64)) }}>
+          <strong>{textResizeHint.mode === 'width' ? 'Largura do texto' : 'Tamanho da fonte'}</strong>
+          <span>{textResizeHint.mode === 'width' ? `${Math.round(single.width)} px` : `${Number((single.fontSize ?? 48).toFixed(1))}`}
+            <small>{textResizeHint.mode === 'width' ? `${Math.round(single.height)} px de altura` : `${Math.round(single.width)} × ${Math.round(single.height)} px`}</small>
+          </span>
         </output>
       )}
       {contextMenu && !preview && (

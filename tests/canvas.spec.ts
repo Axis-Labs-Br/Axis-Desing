@@ -112,6 +112,146 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.up();
 }
 
+test('a small diagonal finger movement does not amplify resizing a wide text box', async ({ page }) => {
+  await fixture(page, [element('wide-title', 50, 180, 700, 50, {
+    kind: 'text', text: 'Um título', fontSize: 36, fontFamily: 'DM Sans',
+  })]);
+  await page.getByLabel('Zoom', { exact: true }).fill('50');
+  const title = page.getByTestId('design-canvas').locator('[data-kind="text"]');
+  await title.click();
+  const before = await geometry(title);
+  const h = (await page.getByTestId('resize-se').boundingBox())!;
+  const x = h.x + h.width / 2, y = h.y + h.height / 2;
+  const touch = await page.context().newCDPSession(page);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 8, y: y + 6 }] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const after = await geometry(title);
+  // 8 screen pixels must not turn into 100+ pixels along the wide edge.
+  expect((after.width - before.width) * .5).toBeLessThan(12);
+});
+
+test('text side grips respond to two-pixel touches and Escape restores the original box', async ({ page }) => {
+  await fixture(page, [element('precise-title', 90, 180, 600, 70, {
+    kind: 'text', text: 'Controle preciso', fontSize: 40, fontFamily: 'DM Sans',
+  })]);
+  await page.getByLabel('Zoom', { exact: true }).fill('50');
+  const title = page.getByTestId('design-canvas').locator('[data-kind="text"]');
+  await title.click();
+  await expect(page.getByTestId('resize-n')).toHaveCount(0);
+  const before = await geometry(title);
+  const handle = (await page.getByTestId('resize-e').boundingBox())!;
+  expect(handle.height).toBeGreaterThan(handle.width * 2);
+  const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
+  const touch = await page.context().newCDPSession(page);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await expect(page.getByTestId('text-resize-hint')).toContainText('Largura do texto');
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 2, y }] });
+  expect((await geometry(title)).width).toBeCloseTo(before.width + 4, 1);
+  await page.keyboard.press('Escape');
+  expect(await geometry(title)).toEqual(before);
+  await expect(page.getByTestId('text-resize-hint')).toHaveCount(0);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+});
+
+test('touch resize uses finger displacement even when the page moves during text reflow', async ({ page }) => {
+  await fixture(page, [element('touch-title', 80, 100, 500, 100, {
+    kind: 'text', text: 'Inserir um título', fontSize: 60, fontFamily: 'DM Sans',
+  })]);
+  await page.getByLabel('Zoom', { exact: true }).fill('45');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const title = page.getByTestId('design-canvas').locator('[data-kind="text"]');
+  await title.click();
+  const before = await geometry(title);
+  const handle = (await page.getByTestId('resize-e').boundingBox())!;
+  const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+  // Reproduce layout movement from a panel/scroll change during the gesture.
+  await page.getByTestId('design-canvas').evaluate(node => {
+    (node as SVGElement).style.transform = 'translateX(25px)';
+  });
+  const finger = { x: start.x - 18, y: start.y };
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [finger] });
+  const resized = await geometry(title);
+  const zoom = await page.getByTestId('design-canvas').evaluate(node => node.getBoundingClientRect().width / 800);
+  expect(resized.width).toBeCloseTo(before.width - 18 / zoom, 1);
+  for (let i = 0; i < 4; i++)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [finger] });
+  expect(await geometry(title)).toEqual(resized);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+});
+
+for (const zoom of [50, 85]) {
+  test(`text handles reflow the box and scale the font without crossing the text at ${zoom}% zoom`, async ({ page }) => {
+    await fixture(page, [element('resize-title', 70, 100, 650, 150, {
+      kind: 'text', text: 'Inserir um título', fontSize: 68,
+      fontFamily: 'DM Sans', fontWeight: 700, fill: '#192034',
+    })]);
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByLabel('Zoom', { exact: true }).fill(String(zoom));
+    const canvas = page.getByTestId('design-canvas');
+    const title = canvas.locator('[data-kind="text"]');
+    await title.click();
+    const before = await geometry(title);
+    const scale = (await canvas.boundingBox())!.width / 800;
+    const handle = (await page.getByTestId('resize-e').boundingBox())!;
+    const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+    const end = { x: start.x - 250 * scale, y: start.y };
+    await drag(page, start, end);
+    const wrapped = await geometry(title);
+    expect(wrapped.width).toBeCloseTo(before.width - 250, 2);
+    expect(wrapped.x).toBeCloseTo(before.x, 2);
+    expect(wrapped.y).toBeCloseTo(before.y, 2);
+    expect(wrapped.height).toBeGreaterThan(before.height);
+    await expect(title.locator('text')).toHaveAttribute('font-size', '68');
+    expect(await title.locator('tspan').count()).toBeGreaterThan(1);
+    const movedHandle = (await page.getByTestId('resize-e').boundingBox())!;
+    expect(movedHandle.x + movedHandle.width / 2).toBeCloseTo(end.x, 1);
+    const content = await title.locator('text').evaluate(node => {
+      const context = document.createElement('canvas').getContext('2d')!;
+      context.font = getComputedStyle(node).font;
+      const lines = Array.from(node.querySelectorAll('tspan')).map(span => {
+        const metrics = context.measureText(span.textContent ?? '');
+        const x = Number(span.getAttribute('x')), y = Number(span.getAttribute('y'));
+        return { x: x - metrics.actualBoundingBoxLeft, y: y - metrics.actualBoundingBoxAscent,
+          right: x + metrics.actualBoundingBoxRight, bottom: y + metrics.actualBoundingBoxDescent };
+      });
+      return { x: Math.min(...lines.map(line => line.x)), y: Math.min(...lines.map(line => line.y)),
+        right: Math.max(...lines.map(line => line.right)), bottom: Math.max(...lines.map(line => line.bottom)) };
+    });
+    expect(content.x).toBeGreaterThanOrEqual(-1);
+    expect(content.y).toBeGreaterThanOrEqual(-1);
+    expect(content.right).toBeLessThanOrEqual(wrapped.width + 1);
+    expect(content.bottom).toBeLessThanOrEqual(wrapped.height + 1);
+
+    const corner = (await page.getByTestId('resize-se').boundingBox())!;
+    const cornerStart = { x: corner.x + corner.width / 2, y: corner.y + corner.height / 2 };
+    await drag(page, cornerStart, { x: cornerStart.x - wrapped.width * .25 * scale, y: cornerStart.y - wrapped.height * .25 * scale });
+    const scaled = await geometry(title);
+    const font = Number(await title.locator('text').getAttribute('font-size'));
+    expect(font).toBeCloseTo(68 * .75, 1);
+    expect(scaled.width).toBeCloseTo(wrapped.width * .75, 1);
+    expect(scaled.x).toBeCloseTo(wrapped.x, 1);
+    expect(scaled.y).toBeCloseTo(wrapped.y, 1);
+    await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
+    expect(await geometry(title)).toEqual(wrapped);
+    // A side handle stops at the longest word, rather than covering its letters.
+    const side = (await page.getByTestId('resize-e').boundingBox())!;
+    const sideStart = { x: side.x + side.width / 2, y: side.y + side.height / 2 };
+    await drag(page, sideStart, { x: sideStart.x - wrapped.width * scale, y: sideStart.y });
+    const narrow = await geometry(title);
+    const longestWord = await title.locator('text').evaluate(node => {
+      const context = document.createElement('canvas').getContext('2d')!;
+      context.font = getComputedStyle(node).font;
+      return context.measureText('Inserir').width;
+    });
+    expect(narrow.width).toBeGreaterThanOrEqual(longestWord);
+    expect(narrow.y).toBeCloseTo(wrapped.y, 1);
+    await expect(title.locator('text')).toHaveAttribute('font-size', '68');
+  });
+}
+
 test('canvas drag uses design coordinates, one undo restores gesture, resize and rotation work', async ({
   page,
 }) => {
@@ -1363,93 +1503,4 @@ test.describe('mobile canvas navigation', () => {
     await expect.poll(() => workspace.evaluate((node) => node.scrollLeft)).toBeGreaterThan(before + 20);
     await client.detach();
   });
-});
-
-test.describe('continuous touch drawing', () => {
-  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-  test('touch strokes remain unselected and undo removes only the last stroke', async ({page}) => {
-    await fixture(page, []);
-    await page.getByRole('button', {name:'Desenho',exact:true}).click();
-    const tools=page.getByRole('toolbar',{name:'Ferramentas de desenho'});
-    await tools.getByRole('button',{name:'Lápis',exact:true}).click();
-    await page.getByRole('button',{name:'Fechar ajustes do desenho'}).click();
-    const client=await page.context().newCDPSession(page);
-    const stroke=async(y:number)=>{
-      const from=await canvasPoint(page,180,y),to=await canvasPoint(page,580,y);
-      const touch=(x:number,yy:number)=>[{id:1,x,y:yy,radiusX:2,radiusY:2,force:1}];
-      await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touch(from.x,from.y)});
-      await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touch(to.x,to.y)});
-      await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    };
-    const canvas=page.getByTestId('design-canvas');
-    await stroke(200);await stroke(320);
-    await expect(canvas.locator('[data-kind="vector"]')).toHaveCount(2);
-    await expect(page.getByTestId('resize-se')).toHaveCount(0);
-    await expect(tools.getByRole('button',{name:'Lápis',exact:true})).toHaveAttribute('aria-pressed','true');
-    await page.getByRole('button',{name:'Desfazer',exact:true}).click();
-    await expect(canvas.locator('[data-kind="vector"]')).toHaveCount(1);
-    await stroke(420);
-    await expect(canvas.locator('[data-kind="vector"]')).toHaveCount(2);
-    await tools.getByRole('button',{name:'Selecionar',exact:true}).click();
-    await expect(tools.getByRole('button',{name:'Selecionar',exact:true})).toHaveAttribute('aria-pressed','true');
-    await client.detach();
-  });
-});
-
-test('dragging a model onto the page preserves replacement confirmation and native elements', async ({page}) => {
-  await fixture(page,[element('keep-me',100,100,160,100)]);
-  const preservedId=await page.getByTestId('design-canvas').locator('[data-element-id]').first().getAttribute('data-element-id');
-  await page.getByRole('navigation',{name:'Ferramentas do editor'}).getByRole('button',{name:'Modelos',exact:true}).click();
-  const model=page.locator('.panel-template[title^="Aplicar modelo"]').filter({hasNot:page.locator('small').filter({hasText:'páginas'})}).first();
-  await expect(model).toBeVisible();
-  const canvas=page.getByTestId('design-canvas');
-  await model.dragTo(canvas);
-  const confirmation=page.getByRole('dialog',{name:'Usar este modelo na página?'});
-  await expect(confirmation).toBeVisible();
-  await expect(canvas.locator(`[data-element-id="${preservedId}"]`)).toHaveCount(1);
-  await confirmation.getByRole('button',{name:'Cancelar',exact:true}).click();
-  await expect(canvas.locator(`[data-element-id="${preservedId}"]`)).toHaveCount(1);
-  await model.dragTo(canvas);
-  await confirmation.getByRole('button',{name:'Aplicar modelo',exact:true}).click();
-  await expect(canvas.locator(`[data-element-id="${preservedId}"]`)).toHaveCount(0);
-  await expect.poll(()=>canvas.locator('[data-element-id]').count()).toBeGreaterThan(1);
-  await expect(canvas.locator('[data-kind="text"]').first()).toBeVisible();
-});
-
-test('photos and image files can be dropped onto a plain page without a frame', async ({page}) => {
-  await fixture(page,[]);
-  await page.getByRole('navigation',{name:'Ferramentas do editor'}).getByRole('button',{name:'Fotos',exact:true}).click();
-  const canvas=page.getByTestId('design-canvas');
-  await page.locator('.panel-photo-grid > button').first().dragTo(canvas);
-  await expect(canvas.locator('[data-kind="image"]')).toHaveCount(1);
-  await canvas.evaluate(async node=>{
-    const bytes=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),c=>c.charCodeAt(0));
-    const transfer=new DataTransfer();transfer.items.add(new File([bytes],'drop.png',{type:'image/png'}));
-    const rect=node.getBoundingClientRect();
-    node.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:transfer,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2}));
-    node.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:transfer,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2}));
-  });
-  await expect(canvas.locator('[data-kind="image"]')).toHaveCount(2);
-});
-
-test('individual corner percentages link, unlink, undo and stay editable at low zoom',async({page})=>{
-  await fixture(page,[element('corner-box',150,100,400,300,{radius:30,cornerRoundingEnabled:true})]);
-  const shape=page.getByTestId('design-canvas').locator('[data-kind="rect"]').first();
-  await shape.click();
-  await page.getByRole('button',{name:'Ajustar elemento',exact:true}).click();
-  const topLeft=page.getByRole('spinbutton',{name:'Canto superior esquerdo (%)',exact:true});
-  const topRight=page.getByRole('spinbutton',{name:'Canto superior direito (%)',exact:true});
-  await expect(topLeft).toHaveValue('20');
-  await topLeft.fill('40');
-  await expect(topRight).toHaveValue('40');
-  await page.getByRole('button',{name:'Desfazer',exact:true}).click();
-  await expect(topLeft).toHaveValue('20');await expect(topRight).toHaveValue('20');
-  await page.getByRole('button',{name:'Vincular os quatro cantos',exact:true}).click();
-  await topLeft.fill('70');await expect(topRight).toHaveValue('20');
-  const handle=page.getByRole('slider',{name:'Arredondamento do canto superior esquerdo',exact:true});
-  await handle.focus();await handle.press('ArrowRight');await expect(topLeft).toHaveValue('71');
-  await handle.press('Home');await expect(topLeft).toHaveValue('0');await expect(topRight).toHaveValue('20');
-  await page.getByRole('slider',{name:'Zoom',exact:true}).fill('14');
-  await expect(page.locator('.stage-corner-radius-handle')).toHaveCount(0);
-  await topLeft.fill('55');await expect(topLeft).toHaveValue('55');await expect(topRight).toHaveValue('20');
 });

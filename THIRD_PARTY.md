@@ -49,18 +49,26 @@ React/React DOM, Vite, TypeScript, jsPDF, Playwright e Vitest são instalados pe
 
 O editor de documentos usa Tiptap e ProseMirror, publicados sob MIT, para edição de texto rico; `docx` gera arquivos Word OOXML editáveis sob MIT. DOMPurify higieniza o HTML salvo e compartilhado.
 
+O recorte inteligente usa o modelo ONNX IS-Net de `Ko033/isnet-general-use-onnx`, publicado sob Apache 2.0. O arquivo quantizado é baixado sob demanda e mantido no cache local do servidor em `.axis-data/models`; ele não é incluído no repositório. A inferência no servidor usa `onnxruntime-node`; o worker com `onnxruntime-web` permanece como alternativa quando a API não estiver disponível. Consulte a [página do modelo](https://huggingface.co/Ko033/isnet-general-use-onnx) e o texto da [licença Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 Os modelos em `src/templates.ts`, a identidade Axis Design e a implementação do editor foram criados para este projeto.
 # Imagens de acervo para o modelo Da argila ao livro
 
 - `public/photos/archive-book-of-hours.jpg` — [Book of Hours, Gilles Hardouyn, 1518–21](https://www.metmuseum.org/art/collection/search/468941). The Metropolitan Museum of Art, Open Access, domínio público.
 - `public/photos/archive-cuneiform.jpg` — [Cuneiform tablet: school exercise tablet](https://www.metmuseum.org/art/collection/search/321985). The Metropolitan Museum of Art, Open Access, domínio público.
+## Acervo editorial adicional — The Metropolitan Museum of Art
 
+As imagens `met-436535.jpg`, `met-436532.jpg` e `met-437853.jpg` foram obtidas pela API oficial do The Met em 8 de dezembro de 2026, com `isPublicDomain: true`. São disponibilizadas pelo programa Open Access (CC0). Títulos, autores, URLs de origem e arquivos oficiais constam em `public/photos/met-open-access.json`.
 
-## Biblioteca de fotografias Commons
+Documentação do programa: https://www.metmuseum.org/about-the-met/policies-and-documents/open-access
 
-600 fotografias distintas com origem, autor, licença e link da licença em `public/photos/stock-catalog.json`. As imagens são miniaturas locais do Wikimedia Commons, sob domínio público, CC0, CC BY ou CC BY-SA conforme cada registro. Mantenha os créditos e a licença do registro ao redistribuir a fotografia. O script `scripts/collect-stock-photos.py` registra as atribuições e não usa APIs com chaves privadas.
+Os ícones raster de formato do Axis em `public/ui/formats` foram gerados com a ferramenta integrada image_gen. Os prompts e hashes estão em `docs/format-icon-prompts.json`. As composições dos modelos Caderno de criação/Olhar a paisagem foram criadas para o projeto. Não foram extraídos assets do catálogo pago Iconly Pro.
 
-## Componente nativo de imagens
+## Papéis e texturas de colagem
 
-O worker Rust utiliza `image` (MIT/Apache-2.0), `base64` (MIT/Apache-2.0), `sha2` (MIT/Apache-2.0) e `serde_json` (MIT/Apache-2.0). Versões transitivas são fixadas em `native/image-upload/Cargo.lock`; os avisos/licenças completos acompanham os respectivos pacotes no registro Cargo. O binário de desenvolvimento e a pasta `target` não são distribuídos neste repositório.
+17 imagens raster em `public/elements/paper`, com origem e licença por arquivo em `public/elements/paper.json`:
+
+- 14 papéis e recortes transparentes de The Yesterday Times, disponibilizados sob CC0 em https://theyesterdaytimes.com/old-paper-background.
+- 3 texturas de ambientCG (Paper002, Paper003 e Paper004), sob CC0 conforme https://docs.ambientcg.com/license/.
+
+Os arquivos originais foram redimensionados para até 2400 px e convertidos para WebP, mantendo o canal de transparência dos recortes. Não são SVGs desenhados pelo Axis. O importador `scripts/import-paper-assets.py` reproduz o download e a otimização. A licença e as fontes estão registradas também em `public/licenses/paper-CC0.txt`.

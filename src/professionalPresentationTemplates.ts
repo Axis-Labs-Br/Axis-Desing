@@ -8,14 +8,14 @@ interface Theme {
   chapters: [string, string, string]; principles: [string, string, string];
 }
 const themes: Theme[] = [
-  { id: 'business', name: 'Visão executiva · Apresentação corporativa', cover: 'Estratégia que\nmove negócios.', eyebrow: 'BUSINESS / PLANEJAMENTO ESTRATÉGICO', subtitle: 'Da visão ao resultado. Uma direção clara para o próximo ciclo.', sector: 'Negócios', paper: '#f7f8fa', ink: '#1f3044', accent: '#48617e', soft: '#e9edf2', muted: '#667487', font: 'Manrope', photo: 'deck-office', photoSecondary: 'deck-boardroom', style: 'executive', chapters: ['O cenário', 'Nossa estratégia', 'O plano de execução'], principles: ['Foco no cliente', 'Decisões com dados', 'Execução consistente'] },
-  { id: 'editorial', name: 'Perspectiva · Editorial minimalista', cover: 'Novas ideias.\nOutras perspectivas.', eyebrow: 'PERSPECTIVA / APRESENTAÇÃO EDITORIAL', subtitle: 'Um olhar atento para o que importa. Clareza, contexto e intenção.', sector: 'Criatividade', paper: '#f8f6f1', ink: '#292d2b', accent: '#8f7059', soft: '#eee9e0', muted: '#74766f', font: 'Georgia', photo: 'deck-architecture', photoSecondary: 'editorial-architecture', style: 'editorial', chapters: ['Um novo olhar', 'A ideia central', 'Os próximos movimentos'], principles: ['Observar com atenção', 'Encontrar o essencial', 'Criar com intenção'] },
-  { id: 'technology', name: 'Nexus · Tecnologia e inovação', cover: 'O próximo\nmovimento é digital.', eyebrow: 'NEXUS / TECNOLOGIA & INOVAÇÃO', subtitle: 'Conectando pessoas, processos e possibilidades. Uma visão prática para transformar.', sector: 'Tecnologia', paper: '#17232f', ink: '#f3f5f7', accent: '#87b4c2', soft: '#243644', muted: '#b5c1cc', font: 'Manrope', photo: 'deck-data', photoSecondary: 'deck-workspace', style: 'digital', chapters: ['O desafio atual', 'A solução conectada', 'A jornada de adoção'], principles: ['Experiência simples', 'Integração inteligente', 'Evolução contínua'] },
-  { id: 'consulting', name: 'Método · Consultoria e planejamento', cover: 'Clareza para\nresolver. Método\npara transformar.', eyebrow: 'MÉTODO / CONSULTORIA ESTRATÉGICA', subtitle: 'Diagnóstico, escolhas e ação. Um plano que cabe na realidade.', sector: 'Consultoria', paper: '#f8f9f7', ink: '#293b37', accent: '#557368', soft: '#e9efeb', muted: '#697973', font: 'Manrope', photo: 'deck-planning', photoSecondary: 'deck-meeting', style: 'consulting', chapters: ['Entender o contexto', 'Definir prioridades', 'Colocar em prática'], principles: ['Escuta ativa', 'Análise estruturada', 'Ação mensurável'] },
-  { id: 'education', name: 'Horizonte · Educação e pesquisa', cover: 'Conhecimento\nque abre caminhos.', eyebrow: 'HORIZONTE / EDUCAÇÃO & PESQUISA', subtitle: 'Compartilhar descobertas, conectar ideias e estimular a reflexão.', sector: 'Educação', paper: '#f8f7f3', ink: '#303c48', accent: '#607b91', soft: '#e9eef1', muted: '#747f87', font: 'Georgia', photo: 'deck-workshop', photoSecondary: 'deck-desk', style: 'education', chapters: ['A pergunta de partida', 'O que descobrimos', 'Como avançar'], principles: ['Curiosidade', 'Pensamento crítico', 'Aprendizagem prática'] },
-  { id: 'sustainability', name: 'Origem · Sustentabilidade e impacto', cover: 'Crescer com\nresponsabilidade.', eyebrow: 'ORIGEM / SUSTENTABILIDADE & IMPACTO', subtitle: 'Criar valor hoje e preservar possibilidades para amanhã.', sector: 'Sustentabilidade', paper: '#f7f8f5', ink: '#303f36', accent: '#5b7564', soft: '#e8ede8', muted: '#717d74', font: 'Manrope', photo: 'editorial-wellness', photoSecondary: 'deck-project', style: 'nature', chapters: ['Nosso contexto', 'Compromissos', 'Impacto em movimento'], principles: ['Uso consciente', 'Valor compartilhado', 'Visão de longo prazo'] },
-  { id: 'commercial', name: 'Parceria · Proposta comercial', cover: 'Uma proposta.\nNovas possibilidades.', eyebrow: 'PARCERIA / PROPOSTA COMERCIAL', subtitle: 'Um caminho claro para construir resultados, entregas e próximos passos.', sector: 'Propostas', paper: '#f7f6f2', ink: '#273642', accent: '#9b8054', soft: '#ece9e1', muted: '#6f777b', font: 'Manrope', photo: 'deck-boardroom', photoSecondary: 'deck-partnership', style: 'proposal', chapters: ['O que entendemos', 'O que propomos', 'Como vamos entregar'], principles: ['Escopo bem definido', 'Entregas com propósito', 'Parceria transparente'] },
-  { id: 'creative', name: 'Forma · Portfólio de projetos', cover: 'Ideias em forma.\nProjetos em movimento.', eyebrow: 'FORMA / ESTÚDIO CRIATIVO', subtitle: 'Estratégia, identidade e experiência. Uma seleção de projetos e possibilidades.', sector: 'Portfólio', paper: '#f7f7f2', ink: '#292f2d', accent: '#a88642', soft: '#efeee5', muted: '#777d76', font: 'Manrope', photo: 'deck-craft', photoSecondary: 'deck-project', style: 'portfolio', chapters: ['Nosso ponto de vista', 'Projetos selecionados', 'O que vem a seguir'], principles: ['Conceito forte', 'Design consistente', 'Detalhes que importam'] },
+  { id: 'business', name: 'Visão executiva · Apresentação corporativa', cover: 'Estratégia que\nmove negócios.', eyebrow: 'BUSINESS / PLANEJAMENTO ESTRATÉGICO', subtitle: 'Da visão ao resultado. Uma direção clara para o próximo ciclo.', sector: 'Negócios', paper: '#f7f8fa', ink: '#1f3044', accent: '#1647a8', soft: '#e9edf2', muted: '#566477', font: 'DM Sans', photo: 'deck-office', photoSecondary: 'deck-boardroom', style: 'executive', chapters: ['O cenário', 'Nossa estratégia', 'O plano de execução'], principles: ['Foco no cliente', 'Decisões com dados', 'Execução consistente'] },
+  { id: 'editorial', name: 'Perspectiva · Editorial minimalista', cover: 'Novas ideias.\nOutras perspectivas.', eyebrow: 'PERSPECTIVA / APRESENTAÇÃO EDITORIAL', subtitle: 'Um olhar atento para o que importa. Clareza, contexto e intenção.', sector: 'Criatividade', paper: '#efeee9', ink: '#292d2b', accent: '#605344', soft: '#eee9e0', muted: '#62645d', font: 'Georgia', photo: 'deck-architecture', photoSecondary: 'editorial-architecture', style: 'editorial', chapters: ['Um novo olhar', 'A ideia central', 'Os próximos movimentos'], principles: ['Observar com atenção', 'Encontrar o essencial', 'Criar com intenção'] },
+  { id: 'technology', name: 'Nexus · Tecnologia e inovação', cover: 'O próximo\nmovimento é digital.', eyebrow: 'NEXUS / TECNOLOGIA & INOVAÇÃO', subtitle: 'Conectando pessoas, processos e possibilidades. Uma visão prática para transformar.', sector: 'Tecnologia', paper: '#17232f', ink: '#f3f5f7', accent: '#a8d4ff', soft: '#243644', muted: '#b5c1cc', font: 'Manrope', photo: 'deck-data', photoSecondary: 'deck-workspace', style: 'digital', chapters: ['O desafio atual', 'A solução conectada', 'A jornada de adoção'], principles: ['Experiência simples', 'Integração inteligente', 'Evolução contínua'] },
+  { id: 'consulting', name: 'Método · Consultoria e planejamento', cover: 'Clareza para\nresolver. Método\npara transformar.', eyebrow: 'MÉTODO / CONSULTORIA ESTRATÉGICA', subtitle: 'Diagnóstico, escolhas e ação. Um plano que cabe na realidade.', sector: 'Consultoria', paper: '#f8f9f7', ink: '#293b37', accent: '#17624d', soft: '#e9efeb', muted: '#596a63', font: 'DM Sans', photo: 'deck-planning', photoSecondary: 'deck-meeting', style: 'consulting', chapters: ['Entender o contexto', 'Definir prioridades', 'Colocar em prática'], principles: ['Escuta ativa', 'Análise estruturada', 'Ação mensurável'] },
+  { id: 'education', name: 'Horizonte · Educação e pesquisa', cover: 'Conhecimento\nque abre caminhos.', eyebrow: 'HORIZONTE / EDUCAÇÃO & PESQUISA', subtitle: 'Compartilhar descobertas, conectar ideias e estimular a reflexão.', sector: 'Educação', paper: '#f8f7f3', ink: '#303c48', accent: '#3a4e9b', soft: '#e9eef1', muted: '#5e6972', font: 'Georgia', photo: 'deck-workshop', photoSecondary: 'deck-desk', style: 'education', chapters: ['A pergunta de partida', 'O que descobrimos', 'Como avançar'], principles: ['Curiosidade', 'Pensamento crítico', 'Aprendizagem prática'] },
+  { id: 'sustainability', name: 'Origem · Sustentabilidade e impacto', cover: 'Crescer com\nresponsabilidade.', eyebrow: 'ORIGEM / SUSTENTABILIDADE & IMPACTO', subtitle: 'Criar valor hoje e preservar possibilidades para amanhã.', sector: 'Sustentabilidade', paper: '#f7f8f5', ink: '#303f36', accent: '#325d40', soft: '#e8ede8', muted: '#5d6b60', font: 'Georgia', photo: 'editorial-wellness', photoSecondary: 'deck-project', style: 'nature', chapters: ['Nosso contexto', 'Compromissos', 'Impacto em movimento'], principles: ['Uso consciente', 'Valor compartilhado', 'Visão de longo prazo'] },
+  { id: 'commercial', name: 'Parceria · Proposta comercial', cover: 'Uma proposta.\nNovas possibilidades.', eyebrow: 'PARCERIA / PROPOSTA COMERCIAL', subtitle: 'Um caminho claro para construir resultados, entregas e próximos passos.', sector: 'Propostas', paper: '#f7f6f2', ink: '#273642', accent: '#81532b', soft: '#ece9e1', muted: '#5d676d', font: 'Manrope', photo: 'deck-boardroom', photoSecondary: 'deck-partnership', style: 'proposal', chapters: ['O que entendemos', 'O que propomos', 'Como vamos entregar'], principles: ['Escopo bem definido', 'Entregas com propósito', 'Parceria transparente'] },
+  { id: 'creative', name: 'Forma · Portfólio de projetos', cover: 'Ideias em forma.\nProjetos em movimento.', eyebrow: 'FORMA / ESTÚDIO CRIATIVO', subtitle: 'Estratégia, identidade e experiência. Uma seleção de projetos e possibilidades.', sector: 'Portfólio', paper: '#f7f7f2', ink: '#292f2d', accent: '#7c381b', soft: '#efeee5', muted: '#62685f', font: 'Manrope', photo: 'deck-craft', photoSecondary: 'deck-project', style: 'portfolio', chapters: ['Nosso ponto de vista', 'Projetos selecionados', 'O que vem a seguir'], principles: ['Conceito forte', 'Design consistente', 'Detalhes que importam'] },
 ];
 
 const rect = (x: number, y: number, width: number, height: number, fill: string, extra: Partial<DesignElement> = {}) => element('rect', { x, y, width, height, fill, ...extra });
@@ -26,7 +26,7 @@ function text(theme: Theme, value: string, x: number, y: number, width: number, 
   return element('text', { text: value, name: value.split('\n')[0].slice(0, 48), x, y, width, height: size * (1.3 + (count - 1) * lineHeight), fontSize: size, fontFamily: 'Manrope', fontWeight: 400, fill: theme.ink, lineHeight, ...extra });
 }
 const heading = (theme: Theme, value: string, x: number, y: number, width: number, size = 76, extra: Partial<DesignElement> = {}) => text(theme, value, x, y, width, size, { fontFamily: theme.font, fontWeight: theme.font === 'Georgia' ? 400 : 700, lineHeight: 1.08, letterSpacing: -1.5, ...extra });
-const label = (theme: Theme, value: string, x: number, y: number, width: number, extra: Partial<DesignElement> = {}) => text(theme, value, x, y, width, 18, { fontWeight: 700, letterSpacing: 2.4, fill: theme.accent, ...extra });
+const label = (theme: Theme, value: string, x: number, y: number, width: number, extra: Partial<DesignElement> = {}) => text(theme, value, x, y, width, 18, { fontWeight: 700, letterSpacing: .7, fill: theme.accent, ...extra });
 const page = (name: string, theme: Theme, elements: DesignElement[], background = theme.paper): DesignPage => ({ id: uid(), name, background, elements });
 function footer(theme: Theme, index: number): DesignElement[] {
   return [rect(96, 986, 1728, 1, theme.muted, { opacity: .25 }), label(theme, theme.eyebrow, 96, 1010, 1280, { fontSize: 14, fill: theme.muted }), text(theme, `${String(index).padStart(2, '0')} / 08`, 1654, 1007, 170, 17, { textAlign: 'right', fill: theme.muted })];
@@ -48,12 +48,12 @@ function cover(theme: Theme): DesignPage {
   } else if (theme.style === 'digital') {
     background = theme.paper;
     art = [photo(theme.photo, 1070, 0, 850, 1080), rect(1070, 0, 850, 1080, '#101923', { opacity: .22 }), rect(96, 844, 850, 2, theme.accent, { opacity: .65 })];
-    ink = '#f3f5f7'; width = 900; y = 306; size = 76; subtitleY = 628;
+    ink = '#f3f5f7'; width = 870; y = 315; size = 80; subtitleY = 635;
   } else if (theme.style === 'consulting') {
-    art = [photo(theme.photo, 1280, 0, 640, 1080), rect(96, 168, 92, 5, theme.accent), label(theme, 'MÉTODO  /  PRÁTICA', 96, 120, 1000, { fill: theme.muted })];
+    art = [photo(theme.photo, 1280, 0, 640, 1080), rect(96, 168, 92, 5, theme.accent), label(theme, 'MÉTODO  /  PRÁTICA', 96, 216, 1000, { fill: theme.muted })];
     width = 1020; y = 310; size = 93; subtitleY = 692;
   } else if (theme.style === 'education') {
-    art = [photo('deck-desk', 1160, 88, 664, 566), photo(theme.photoSecondary, 1450, 686, 374, 264), rect(1160, 88, 664, 5, theme.accent)];
+    art = [photo(theme.photo, 1160, 88, 664, 566), photo(theme.photoSecondary, 1450, 686, 374, 264), rect(1160, 88, 664, 5, theme.accent)];
     width = 990; y = 310; size = 84; subtitleY = 638;
   } else if (theme.style === 'nature') {
     art = [photo(theme.photo, 0, 0, 900, 1080), rect(900, 0, 1020, 1080, theme.paper), label(theme, 'ORIGEM  /  IMPACTO', 1010, 150, 790, { fill: theme.muted })];
@@ -74,93 +74,116 @@ function cover(theme: Theme): DesignPage {
     label(theme, 'SUA ORGANIZAÇÃO  /  2026', x, 974, Math.min(width, 1070), { fontSize: 15, fill: dark ? '#c6d0d9' : theme.muted }),
   ], background);
 }
-function buildDeck(theme: Theme): Template {
+interface Story {
+  cover: string; intro: string; context: string; observation: string; detail: string;
+  direction: string; pillars: [string, string, string]; metric: string; metricLabel: string;
+  stats: [string, string]; chart: string; values: number[]; plan: [string, string, string, string];
+  project: string; challenge: string; approach: string; result: string; closing: string; next: string;
+}
+const stories: Record<string, Story> = {
+  business: { cover: 'Crescer exige\nescolhas.', intro: 'Plano estratégico / 2026', context: 'O próximo ciclo começa pelo foco.', observation: 'Mais receita.\nMenos dispersão.', detail: 'Concentrar investimento nos clientes de maior valor e remover os atritos que limitam a operação.', direction: 'Onde vamos concentrar energia', pillars: ['Clientes de alto valor', 'Operação eficiente', 'Receita recorrente'], metric: '+32%', metricLabel: 'receita no primeiro semestre', stats: ['84% de retenção', '12 contas estratégicas'], chart: 'Receita por trimestre / índice', values: [42, 55, 69, 88], plan: ['Priorizar contas', 'Revisar operação', 'Ativar canais', 'Medir margem'], project: 'Uma operação mais próxima do cliente.', challenge: 'O crescimento ampliou o tempo entre a proposta e a primeira entrega.', approach: 'Uma célula comercial e operacional passou a acompanhar cada conta.', result: '18 dias a menos no ciclo de ativação', closing: 'O próximo ciclo\ncomeça agora.', next: 'Decisão proposta: aprovar as prioridades e os responsáveis pelo plano.' },
+  editorial: { cover: 'Habitar\no essencial.', intro: 'Perspectiva / Arquitetura', context: 'O espaço também organiza a vida.', observation: 'Luz, matéria\ne permanência.', detail: 'Um estudo sobre ambientes que acolhem o cotidiano sem acrescentar ruído à experiência.', direction: 'A linguagem do projeto', pillars: ['Luz natural', 'Matéria honesta', 'Escala humana'], metric: '68%', metricLabel: 'da área com iluminação natural', stats: ['3 materiais principais', '120 m² de convivência'], chart: 'Distribuição dos ambientes / m²', values: [88, 62, 41, 28], plan: ['Ler o lugar', 'Desenhar usos', 'Escolher materiais', 'Detalhar encontros'], project: 'Uma casa em torno do encontro.', challenge: 'Integrar trabalho e convivência preservando momentos de privacidade.', approach: 'Volumes independentes conectados por um pátio central iluminado.', result: 'O pátio como centro da vida cotidiana', closing: 'Projetar espaços.\nAcolher vidas.', next: 'Próxima conversa: programa, implantação e possibilidades do lugar.' },
+  technology: { cover: 'Sistemas prontos\npara escalar.', intro: 'Nexus / Plataforma digital', context: 'A complexidade não precisa crescer.', observation: 'Uma plataforma.\nMenos fricção.', detail: 'Conectar dados e processos em uma experiência que acompanha o ritmo das equipes.', direction: 'A arquitetura da próxima versão', pillars: ['Interface direta', 'Dados conectados', 'Entrega contínua'], metric: '99,9%', metricLabel: 'disponibilidade da plataforma', stats: ['−42% no tempo de resposta', '6 integrações nativas'], chart: 'Adoção da plataforma / equipes', values: [22, 48, 72, 96], plan: ['Mapear fluxos', 'Integrar dados', 'Lançar piloto', 'Escalar acesso'], project: 'Do processo manual ao fluxo contínuo.', challenge: 'Informações em ferramentas separadas atrasavam decisões operacionais.', approach: 'Uma camada de integração reúne eventos e apresenta o próximo passo.', result: 'Uma visão operacional em tempo real', closing: 'Da integração\nà próxima versão.', next: 'Próxima entrega: validar o piloto com as primeiras equipes.' },
+  consulting: { cover: 'Decisões claras.\nExecução possível.', intro: 'Método / Plano de transformação', context: 'O diagnóstico precisa levar à ação.', observation: 'Resolver a causa.\nOrganizar a mudança.', detail: 'Ouvir a operação, localizar os gargalos e definir um plano com responsáveis e medidas de sucesso.', direction: 'Uma transformação que cabe na operação', pillars: ['Diagnóstico de campo', 'Prioridades objetivas', 'Gestão de resultados'], metric: '−28%', metricLabel: 'no tempo do processo analisado', stats: ['16 entrevistas realizadas', '4 frentes de melhoria'], chart: 'Tempo por etapa / minutos', values: [92, 70, 56, 44], plan: ['Ouvir a equipe', 'Definir alavancas', 'Testar mudanças', 'Acompanhar ganhos'], project: 'Redesenhar o processo sem parar a operação.', challenge: 'A passagem entre áreas acumulava retrabalho e decisões pendentes.', approach: 'Definição de critérios de entrada, acordos de serviço e uma rotina semanal.', result: 'Menos espera entre áreas', closing: 'Do diagnóstico\nà decisão.', next: 'Decisão proposta: selecionar a frente piloto e nomear seu responsável.' },
+  education: { cover: 'Aprender fazendo.\nInvestigar juntos.', intro: 'Horizonte / Pesquisa e aprendizagem', context: 'O que muda quando o aluno investiga?', observation: 'Uma pergunta real.\nMuitas descobertas.', detail: 'Uma proposta de aprendizagem por projetos que aproxima pesquisa, colaboração e prática.', direction: 'Como construímos conhecimento', pillars: ['Perguntas relevantes', 'Evidências em campo', 'Reflexão coletiva'], metric: '86%', metricLabel: 'de participação nas atividades', stats: ['120 estudantes envolvidos', '8 projetos de pesquisa'], chart: 'Participação por ciclo / %', values: [51, 68, 79, 86], plan: ['Formular perguntas', 'Investigar fontes', 'Testar hipóteses', 'Compartilhar achados'], project: 'O território como sala de aula.', challenge: 'Conectar os conteúdos à realidade observada pelos estudantes.', approach: 'Equipes investigaram o bairro e apresentaram propostas baseadas em evidências.', result: 'Pesquisa que volta para a comunidade', closing: 'A próxima pergunta\nabre o caminho.', next: 'Próxima atividade: definir a questão de pesquisa com a turma.' },
+  sustainability: { cover: 'O futuro começa\nna origem.', intro: 'Origem / Relatório de impacto', context: 'Medir a pegada para mudar a trajetória.', observation: 'Menos recursos.\nMais valor.', detail: 'Um plano de redução de impacto que começa na escolha dos materiais e acompanha toda a cadeia.', direction: 'Compromissos com o próximo ciclo', pillars: ['Circularidade', 'Origem rastreável', 'Eficiência no uso'], metric: '−24%', metricLabel: 'no consumo de água por unidade', stats: ['72% de matéria reciclada', '18 fornecedores locais'], chart: 'Consumo de água / índice', values: [100, 91, 84, 76], plan: ['Medir a origem', 'Rever materiais', 'Reduzir perdas', 'Publicar avanços'], project: 'Um novo ciclo para a matéria.', challenge: 'Resíduos de produção ainda não tinham destino de valor.', approach: 'Triagem na origem e parceria local para reaproveitar as aparas.', result: 'Resíduo transformado em matéria-prima', closing: 'Cada escolha\ndeixa uma marca.', next: 'Próximo compromisso: ampliar a rastreabilidade dos materiais.' },
+  commercial: { cover: 'Uma parceria.\nUm plano concreto.', intro: 'Parceria / Proposta de serviços', context: 'Alinhar expectativas antes de começar.', observation: 'Escopo claro.\nValor em cada entrega.', detail: 'Uma proposta para organizar prioridades, executar com transparência e acompanhar os resultados.', direction: 'O que está incluído na proposta', pillars: ['Estratégia e escopo', 'Produção e entrega', 'Acompanhamento'], metric: '8', metricLabel: 'semanas até a primeira entrega', stats: ['3 marcos de aprovação', '1 equipe dedicada'], chart: 'Distribuição de esforço / horas', values: [35, 88, 65, 30], plan: ['Alinhar escopo', 'Desenvolver solução', 'Validar entregas', 'Acompanhar uso'], project: 'Da necessidade à entrega aprovada.', challenge: 'Criar uma solução consistente dentro do prazo e do investimento previstos.', approach: 'Sprints de produção com pontos de aprovação e visibilidade do progresso.', result: 'Entregas acompanhadas de ponta a ponta', closing: 'Vamos definir\no primeiro passo.', next: 'Para começar: aprovar o escopo e agendar a reunião de abertura.' },
+  creative: { cover: 'FORMA\nEM AÇÃO.', intro: 'Estúdio Forma / Projetos selecionados', context: 'Uma boa identidade se reconhece no uso.', observation: 'Estratégia visível.\nDesign em movimento.', detail: 'Projetos que traduzem o posicionamento de uma marca em linguagem, imagem e experiência.', direction: 'Do conceito ao mundo real', pillars: ['Ideia central', 'Sistema visual', 'Experiência de marca'], metric: '24', metricLabel: 'pontos de contato redesenhados', stats: ['6 projetos selecionados', '3 disciplinas conectadas'], chart: 'Aplicações por frente / peças', values: [80, 56, 96, 68], plan: ['Investigar a marca', 'Encontrar a ideia', 'Criar o sistema', 'Colocar no mundo'], project: 'Uma marca que ocupa o seu lugar.', challenge: 'Dar unidade a uma marca que cresceu em diferentes canais.', approach: 'Uma linguagem modular conecta identidade, comunicação e presença digital.', result: 'Coerência sem perder expressão', closing: 'Seu próximo\nprojeto toma forma.', next: 'Conte o desafio. Vamos desenhar as possibilidades.' },
+};
+function buildDeck(original: Theme): Template {
+  const story = stories[original.id];
+  const theme = { ...original, cover: story.cover, subtitle: story.detail, eyebrow: story.intro };
+  const variant = themes.findIndex(t => t.id === theme.id);
+  const reverse = variant % 2 === 1;
   const pages: DesignPage[] = [cover(theme)];
+  // The section opener uses the photograph as a large visual pause, rather than another content grid.
   pages.push(page('Roteiro', theme, [
-    ...title(theme, '01 / ROTEIRO', 'Uma conversa com direção.'),
-    ...theme.chapters.flatMap((chapter, index) => [
-      text(theme, `0${index + 1}`, 104, 377 + index * 165, 100, 44, { fill: theme.accent, fontWeight: 700 }),
-      heading(theme, chapter, 270, 374 + index * 165, 965, 46), rect(270, 475 + index * 165, 965, 1, theme.muted, { opacity: .25 }),
-    ]),
-    photo(theme.photoSecondary, 1360, 330, 464, 550), ...footer(theme, 2),
+    photo(theme.photoSecondary, reverse ? 0 : 1050, 0, 870, 940),
+    rect(reverse ? 870 : 0, 0, 1050, 940, theme.soft),
+    label(theme, 'Nesta apresentação', reverse ? 990 : 96, 108, 800),
+    heading(theme, theme.chapters[1], reverse ? 984 : 90, 208, 830, 74),
+    ...theme.chapters.flatMap((chapter, i) => [
+      text(theme, `0${i + 1}`, reverse ? 990 : 96, 540 + i * 112, 90, 24, { fill: theme.accent }),
+      text(theme, chapter, reverse ? 1090 : 196, 535 + i * 112, 680, 30),
+      rect(reverse ? 1090 : 196, 601 + i * 112, 640, 1, theme.muted, { opacity: .3 }),
+    ]), ...footer(theme, 2),
   ]));
   pages.push(page('Contexto e oportunidade', theme, [
-    ...title(theme, '02 / CONTEXTO', theme.chapters[0]),
-    photo(theme.photoSecondary, 96, 334, 780, 548),
-    label(theme, 'O PONTO DE PARTIDA', 1004, 362, 800),
-    heading(theme, 'Entender antes\nde decidir.', 1000, 424, 804, 62),
-    text(theme, 'Apresente aqui o contexto do seu projeto,\nas necessidades identificadas e a oportunidade\nque merece atenção.', 1004, 622, 800, 28, { fill: theme.muted, lineHeight: 1.6 }),
-    rect(1004, 820, 800, 2, theme.accent), ...footer(theme, 3),
+    ...title(theme, 'Contexto e oportunidade', story.context),
+    photo(theme.photoSecondary, reverse ? 1080 : 96, 340, 744, 550),
+    heading(theme, story.observation, reverse ? 96 : 960, 387, 850, 61),
+    text(theme, story.detail, reverse ? 96 : 960, 612, 760, 29, { fill: theme.muted, lineHeight: 1.45 }),
+    rect(reverse ? 96 : 960, 842, 110, 6, theme.accent), ...footer(theme, 3),
   ]));
   pages.push(page('Pilares da proposta', theme, [
-    ...title(theme, '03 / DIREÇÃO', 'Três pilares. Um caminho claro.'),
-    ...theme.principles.flatMap((principle, index) => {
-      const x = 96 + index * 584;
-      return [
-        ...(index ? [rect(x - 28, 370, 1, 480, theme.muted, { opacity: .3 })] : []),
-        text(theme, `0${index + 1}`, x, 385, 500, 54, { fontSize: 44, fill: theme.accent, fontWeight: 500 }),
-        rect(x, 462, 495, 2, theme.accent, { opacity: .65 }),
-        heading(theme, principle, x, 510, 492, 39),
-        text(theme, ['Defina o que deve orientar as escolhas e mantenha o objetivo em evidência.', 'Conecte informações, pessoas e recursos para construir uma resposta consistente.', 'Traduza a estratégia em entregas claras e acompanhe o que faz diferença.'][index], x, 650, 492, 24, { fill: theme.muted, lineHeight: 1.55 }),
+    ...title(theme, 'Direção do projeto', story.direction),
+    ...(reverse ? [rect(96, 340, 1728, 550, theme.soft)] : []),
+    ...story.pillars.flatMap((pillar, i) => {
+      const x = reverse ? 156 : 96 + i * 584;
+      const y = reverse ? 380 + i * 165 : 390;
+      return reverse ? [
+        text(theme, `0${i + 1}`, x, y, 100, 30, { fill: theme.accent }),
+        heading(theme, pillar, x + 136, y - 5, 680, 45),
+        text(theme, theme.principles[i], 1110, y + 6, 580, 27, { fill: theme.muted }),
+        ...(i < 2 ? [rect(x + 136, y + 115, 1390, 1, theme.muted, { opacity: .25 })] : []),
+      ] : [
+        rect(x, y, 500, 8, theme.accent),
+        heading(theme, pillar, x, y + 66, 480, 48),
+        text(theme, theme.principles[i], x, 693, 470, 29, { fill: theme.muted }),
+        text(theme, `0${i + 1}`, x, 834, 100, 23, { fill: theme.accent }),
       ];
     }), ...footer(theme, 4),
   ]));
   pages.push(page('Dados e indicadores', theme, [
-    ...title(theme, '04 / DADOS ILUSTRATIVOS', 'Resultados que contam uma história.'),
-    ...[['32%', 'crescimento'], ['84%', 'satisfação'], ['12', 'entregas']].flatMap(([number, name], index) => [
-      heading(theme, number, 96 + index * 350, 346, 300, 84, { fill: theme.accent }), label(theme, name.toUpperCase(), 100 + index * 350, 459, 300, { fontSize: 16, fill: theme.muted }),
-    ]),
-    ...[0, 1, 2, 3].map((index) => rect(112, 600 + index * 66, 1010, 1, theme.muted, { opacity: .16 })),
-    ...[.42, .58, .51, .73, .81, .95].flatMap((value, index) => [
-      rect(170 + index * 155, 810 - value * 198, 68, value * 198, index === 5 ? theme.accent : theme.muted, { opacity: index === 5 ? .9 : .38 }),
-      text(theme, ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN'][index], 145 + index * 165, 841, 110, 15, { textAlign: 'center', fill: theme.muted }),
-    ]),
-    label(theme, 'O QUE OS DADOS INDICAM', 1280, 368, 540),
-    heading(theme, 'Evolução\ncom consistência.', 1276, 432, 548, 50),
-    text(theme, 'Substitua os números de exemplo\npelos indicadores do seu projeto.\nCada barra é um elemento editável.', 1280, 640, 540, 26, { fill: theme.muted, lineHeight: 1.6 }), ...footer(theme, 5),
+    ...title(theme, 'Indicadores / dados ilustrativos', 'O avanço em números.'),
+    rect(96, 330, 670, 570, theme.soft),
+    heading(theme, story.metric, 128, 370, 590, 148, { fill: theme.accent, letterSpacing: -5 }),
+    text(theme, story.metricLabel, 136, 565, 550, 31),
+    ...story.stats.map((stat, i) => text(theme, stat, 136, 715 + i * 76, 540, 25, { fill: theme.muted })),
+    label(theme, story.chart, 866, 356, 920, { fill: theme.muted, fontSize: 20 }),
+    ...[0, 1, 2, 3].map(i => rect(866, 490 + i * 100, 930, 1, theme.muted, { opacity: .2 })),
+    ...story.values.flatMap((value, i) => [
+      rect(920 + i * 222, 790 - value * 3.4, 118, value * 3.4, i === 3 ? theme.accent : theme.muted),
+      text(theme, `${value}`, 914 + i * 222, 739 - value * 3.4, 130, 24, { textAlign: 'center', fill: theme.ink }),
+      text(theme, ['Ciclo 1', 'Ciclo 2', 'Ciclo 3', 'Ciclo 4'][i], 898 + i * 222, 826, 162, 21, { textAlign: 'center', fill: theme.muted }),
+    ]), ...footer(theme, 5),
   ]));
   pages.push(page('Plano de execução', theme, [
-    ...title(theme, '05 / PLANO DE AÇÃO', theme.chapters[2]),
-    ...['Descobrir', 'Construir', 'Validar', 'Evoluir'].flatMap((step, index) => {
-      const x = 96 + index * 440;
-      return [label(theme, `0${index + 1}  /  ETAPA`, x, 390, 408), rect(x, 441, 380, 2, theme.accent, { opacity: .65 }), heading(theme, step, x, 485, 408, 39),
-        text(theme, ['Alinhar expectativas e mapear o que precisa ser resolvido.', 'Transformar as prioridades em entregas concretas.', 'Testar, ouvir e ajustar com base no aprendizado.', 'Consolidar os resultados e definir o próximo ciclo.'][index], x, 580, 380, 24, { fill: theme.muted, lineHeight: 1.55 }),
-        label(theme, ['SEMANA 01', 'SEMANAS 02–03', 'SEMANA 04', 'PRÓXIMO CICLO'][index], x, 800, 380, { fontSize: 14 })];
+    ...title(theme, 'Plano de execução', theme.chapters[2]),
+    rect(118, 462, 1580, 3, theme.accent),
+    ...story.plan.flatMap((step, i) => {
+      const x = 96 + i * 440;
+      const raised = reverse && i % 2 === 1;
+      return [
+        rect(x, 434, 58, 58, theme.accent),
+        text(theme, `${i + 1}`, x, 440, 58, 28, { fill: theme.paper, fontWeight: 700, textAlign: 'center' }),
+        label(theme, ['Preparar', 'Desenvolver', 'Validar', 'Consolidar'][i], x, raised ? 355 : 535, 390, { fontSize: 18 }),
+        heading(theme, step, x, raised ? 560 : 610, 385, 43),
+        text(theme, ['Alinhamento e critérios de sucesso.', 'Responsáveis e entregas definidos.', 'Revisão com as pessoas envolvidas.', 'Indicadores e próximo ciclo.'][i], x, 765, 370, 25, { fill: theme.muted }),
+      ];
     }), ...footer(theme, 6),
   ]));
   pages.push(page('Projeto em destaque', theme, [
-    ...title(theme, '06 / PROJETO EM DESTAQUE', 'Da intenção à experiência.'),
-    photo(theme.photoSecondary, 96, 340, 1020, 550),
-    label(theme, 'DESAFIO', 1220, 372, 600), text(theme, 'Descreva o ponto de partida\ne a necessidade do projeto.', 1220, 426, 600, 27, { fill: theme.muted, lineHeight: 1.5 }),
-    label(theme, 'ABORDAGEM', 1220, 570, 600), text(theme, 'Mostre as principais escolhas\ne o que orientou a solução.', 1220, 624, 600, 27, { fill: theme.muted, lineHeight: 1.5 }),
-    rect(1220, 782, 604, 2, theme.accent), text(theme, 'SEU PRINCIPAL RESULTADO AQUI', 1220, 818, 600, 19, { fontWeight: 700, fill: theme.accent }), ...footer(theme, 7),
+    photo(theme.photoSecondary, 0, 0, reverse ? 1920 : 1080, reverse ? 505 : 940),
+    ...(reverse ? [rect(0, 505, 1920, 435, theme.soft)] : []),
+    label(theme, 'Projeto em destaque', reverse ? 96 : 1160, reverse ? 550 : 96, reverse ? 1728 : 660),
+    heading(theme, story.project, reverse ? 96 : 1154, reverse ? 615 : 170, reverse ? 890 : 650, reverse ? 58 : 57),
+    text(theme, story.challenge, reverse ? 1100 : 1160, reverse ? 565 : 450, reverse ? 700 : 620, 27, { fill: theme.muted, lineHeight: 1.4 }),
+    text(theme, story.approach, reverse ? 1100 : 1160, reverse ? 715 : 610, reverse ? 700 : 620, 27, { fill: theme.muted, lineHeight: 1.4 }),
+    text(theme, story.result, 96, reverse ? 840 : 960, reverse ? 900 : 980, 23, { fill: theme.accent, fontWeight: 700 }),
+    ...(reverse ? footer(theme, 7) : [text(theme, '07 / 08', 1650, 1007, 174, 17, { fill: theme.muted, textAlign: 'right' })]),
   ]));
   pages.push(page('Encerramento', theme, [
-    rect(0, 0, 1920, 1080, theme.ink), photo(theme.photoSecondary, 1240, 0, 680, 1080),
-    rect(1240, 0, 680, 1080, theme.ink, { opacity: .22 }),
-    label(theme, 'VAMOS CONSTRUIR O PRÓXIMO PASSO', 96, 100, 1100, { fill: theme.style === 'digital' ? theme.paper : '#d9e1e5' }),
-    heading(theme, 'Boas ideias\nmerecem seguir\nem frente.', 90, 282, 1080, 96, { fill: theme.style === 'digital' ? theme.paper : '#ffffff' }),
-    rect(96, 746, 120, 4, theme.accent),
-    text(theme, 'Seu nome · Sua organização\ncontato@suaempresa.com · seusite.com', 96, 814, 1050, 28, { fill: theme.style === 'digital' ? theme.paper : '#d9e1e5', lineHeight: 1.6 }),
-    label(theme, '08 / 08', 96, 994, 1050, { fill: theme.accent, fontSize: 16 }),
+    photo(theme.photoSecondary, reverse ? 0 : 1240, 0, reverse ? 780 : 680, 1080),
+    rect(reverse ? 780 : 0, 0, reverse ? 1140 : 1240, 1080, theme.ink),
+    label(theme, story.intro, reverse ? 890 : 96, 110, 950, { fill: theme.paper }),
+    heading(theme, story.closing, reverse ? 884 : 90, 300, reverse ? 940 : 1090, 88, { fill: theme.paper }),
+    text(theme, story.next, reverse ? 890 : 96, 660, reverse ? 900 : 1000, 29, { fill: theme.paper, lineHeight: 1.4 }),
+    rect(reverse ? 890 : 96, 846, 140, 4, theme.paper),
+    text(theme, 'Seu nome / sua organização\ncontato@suaempresa.com', reverse ? 890 : 96, 900, 900, 24, { fill: theme.paper }),
   ], theme.ink));
   return { id: `professional-deck-${theme.id}`, title: theme.name, category: 'Apresentações', width: 1920, height: 1080, color: theme.paper, page: pages[0], pages, featured: true };
 }
 
 export const professionalPresentationTemplates: Template[] = themes.map(buildDeck);
 
-// Six-page additions use the established editorial system and keep existing decks intact.
-const focusedThemes: Theme[] = [
-  { ...themes[1], id: 'architecture', name: 'Estrutura · Proposta de arquitetura', cover: 'Luz, matéria\ne permanência.', eyebrow: 'ESTRUTURA / ARQUITETURA & ESPAÇOS', subtitle: 'Uma proposta para espaços que acolhem a vida e resistem ao tempo.', sector: 'Arquitetura', photo: 'editorial-architecture', photoSecondary: 'deck-architecture', accent: '#75563d', paper: '#f5f1e8', soft: '#e9dfd0', ink: '#302d28', muted: '#696257', chapters: ['O lugar e suas possibilidades', 'Uma linguagem para habitar', 'Do conceito à construção'], principles: ['Luz natural', 'Materiais duráveis', 'Escala humana'] },
-  { ...themes[0], id: 'research', name: 'Prisma · Pesquisa e insights', cover: 'Evidências para\nmelhores escolhas.', eyebrow: 'PRISMA / PESQUISA & ESTRATÉGIA', subtitle: 'Das perguntas certas a decisões que fazem sentido. Um estudo para orientar o próximo passo.', sector: 'Pesquisa', photo: 'deck-desk', photoSecondary: 'deck-workspace', accent: '#386c78', paper: '#f2f7f6', soft: '#e2eeeb', ink: '#18343c', muted: '#526c72', chapters: ['A pergunta que orienta', 'O que os sinais revelam', 'Da descoberta à decisão'], principles: ['Escuta e observação', 'Síntese com contexto', 'Recomendações claras'] },
-];
-for (const theme of focusedThemes) {
-  const deck = buildDeck(theme);
-  deck.pages = [0, 1, 2, 3, 5, 7].map((source, index) => {
-    const selected = deck.pages![source];
-    return { ...selected, elements: selected.elements.map((item) => item.kind === 'text' && item.text?.match(/^\d{2} \/ 08$/)
-      ? { ...item, text: `${String(index + 1).padStart(2, '0')} / 06` } : item) };
-  });
-  deck.page = deck.pages[0];
-  professionalPresentationTemplates.push(deck);
-}

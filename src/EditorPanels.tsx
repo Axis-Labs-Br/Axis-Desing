@@ -25,8 +25,6 @@ import { element, uid } from './model';
 import type { DesignDocument, DesignElement, ElementKind, Template } from './model';
 import { templates, formTemplates, photos } from './templates';
 import { presentationTemplates } from './presentationTemplates';
-import { PersonalFonts } from './FontPicker';
-import type { EmbeddedFont } from './fontTypes';
 import { ensureFont } from './fontLibrary';
 import { Scene, Shape } from './Scene';
 import './panels.css';
@@ -36,14 +34,8 @@ import { textPresets } from './textPresets';
 import type { TextPreset } from './textPresets';
 import { prepareImageUpload } from './uploadLibrary';
 import type { ImageUpload } from './uploadLibrary';
+import { useLibraryDrag } from './useLibraryDrag';
 import { VideoPanel } from './VideoPanel';
-
-// Only templates actively dragged from this editor can be resolved on the canvas.
-let draggedTemplate: { id: string; template: Template; openSeparately: boolean } | null = null;
-export function takeDraggedTemplate(id: string) {
-  if (!draggedTemplate || draggedTemplate.id !== id) return null;
-  const result = draggedTemplate; draggedTemplate = null; return result;
-}
 
 export type PanelId = 'design' | 'elements' | 'text' | 'forms' | 'tools' | 'uploads' | 'videos' | 'photos' | 'brand' | 'layers';
 interface Props {
@@ -55,7 +47,6 @@ interface Props {
   pageIndex: number;
   selected: string[];
   onAdd: (element: DesignElement) => void;
-  onAddFont?: (face: EmbeddedFont) => void;
   onAddMany: (elements: DesignElement[]) => void;
   onApplyTemplate: (template: Template) => void;
   onOpenTemplate: (template: Template) => void;
@@ -155,7 +146,6 @@ export function EditorPanel({
   selected,
   onAdd,
   onAddMany,
-  onAddFont,
   onApplyTemplate,
   onOpenTemplate,
   onSelect,
@@ -174,6 +164,8 @@ export function EditorPanel({
   onRemoveUpload,
   toast,
 }: Props) {
+  const assetDrag=useLibraryDrag();
+  const [templateLimit,setTemplateLimit]=useState(18);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Todos');
   const [busy, setBusy] = useState(false);
@@ -185,7 +177,6 @@ export function EditorPanel({
   const [, refreshFontPreviews] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceFileRef = useRef<HTMLInputElement>(null);
-  const [photoLimit, setPhotoLimit] = useState(72);
   const [replaceTab, setReplaceTab] = useState<'uploads' | 'photos' | 'upload'>('uploads');
   const page = doc.pages[pageIndex] ?? doc.pages[0];
   const replacementFrame = selected.length === 1 ? page.elements.find(item => item.id === selected[0] && item.imageFrame) : undefined;
@@ -200,11 +191,12 @@ export function EditorPanel({
     setQuery('');
     setCategory('Todos');
   }, [panel]);
+  useEffect(()=>setTemplateLimit(18),[panel,category,query]);
   useEffect(() => {
     if (!['text', 'forms', 'design'].includes(panel)) return;
     let active = true;
     const pages = panel === 'text' ? textPresets.map((preset) => preset.page)
-      : (panel === 'forms' ? formTemplates : designTemplates).map((template) => template.page);
+      : (panel === 'forms' ? formTemplates : visibleTemplates.slice(0,templateLimit)).map((template) => template.page);
     const faces = new Map(pages.flatMap((page) => page.elements.filter((item) => item.kind === 'text')
       .map((item) => [
         `${item.fontFamily}:${item.fontWeight}:${item.fontStyle}`,
@@ -214,7 +206,7 @@ export function EditorPanel({
       ensureFont(face.family, face.weight, face.style, doc.fonts).catch(() => null)))
       .then(() => { if (active) refreshFontPreviews((value) => value + 1); });
     return () => { active = false; };
-  }, [doc.fonts, panel]);
+  }, [doc.fonts, panel, templateLimit, category, query]);
   useEffect(() => {
     try {
       localStorage.setItem('axis-brand', JSON.stringify(brand));
@@ -295,13 +287,11 @@ export function EditorPanel({
     setBusy(true);
     const added: ImageUpload[] = [];
     let rejected = 0;
-    let firstError = '';
     for (const file of Array.from(files).slice(0, 12)) {
       try {
         added.push(await prepareImageUpload(file));
-      } catch (error) {
+      } catch {
         rejected++;
-        firstError ||= error instanceof Error ? error.message : 'Não foi possível abrir a imagem.';
       }
     }
     if (added.length) await onSaveUploads(added);
@@ -311,7 +301,7 @@ export function EditorPanel({
         `${added.length} ${added.length === 1 ? 'imagem pronta' : 'imagens prontas'} para usar.`,
       );
     if (rejected)
-      toast(`${rejected} arquivo(s) não importado(s). ${firstError}`);
+      toast(`${rejected} arquivo(s) não importado(s). Use PNG, JPG, WebP ou GIF até 15 MB.`);
     if (files.length > 12) toast('Importe até 12 imagens por vez.');
     if (fileRef.current) fileRef.current.value = '';
   };
@@ -398,19 +388,12 @@ export function EditorPanel({
             </div>
             {doc.mode === 'whiteboard' && <p className="panel-help">Os modelos entram no quadro sem apagar os elementos existentes.</p>}
             <div className="panel-template-grid">
-              {visibleTemplates.map((t) => {
+              {visibleTemplates.slice(0,templateLimit).map((t) => {
                 const openSeparately = t.category === 'Apresentações' && Math.abs(t.width / t.height - doc.width / doc.height) > 0.03;
                 return (
                   <button
                     key={t.id}
                     className="panel-template"
-                    draggable
-                    onDragStart={event => {
-                      draggedTemplate = {id:t.id,template:doc.mode === 'whiteboard' || openSeparately ? t : scaleTemplate(t,doc.width,doc.height),openSeparately};
-                      event.dataTransfer.effectAllowed='copy';
-                      event.dataTransfer.setData('application/x-axis-template',t.id);
-                    }}
-                    onDragEnd={() => { draggedTemplate=null; }}
                     onClick={() => openSeparately ? onOpenTemplate(t) : onApplyTemplate(doc.mode === 'whiteboard' ? t : scaleTemplate(t, doc.width, doc.height))}
                     title={openSeparately ? `Criar apresentação com ${t.title}` : `Aplicar modelo ${t.title}`}
                   >
@@ -423,6 +406,7 @@ export function EditorPanel({
                 );
               })}
             </div>
+            {visibleTemplates.length>templateLimit&&<button className="library-load-more" onClick={()=>setTemplateLimit(value=>value+18)}>Mais modelos</button>}
             {!visibleTemplates.length && empty('Nenhum modelo encontrado. Experimente outra palavra.')}
           </>
         )}
@@ -454,10 +438,6 @@ export function EditorPanel({
                 Corpo
               </button>
             </div>
-            <PersonalFonts onChoose={(face) => {
-              onAddFont?.(face);
-              addText('Seu texto aqui', 0.055, 400, face.family);
-            }} />
             <h3 className="panel-section-label">Composições de texto</h3>
             <p className="panel-help">Tipografia, proporções e detalhes prontos para editar. A composição entra como aparece na prévia.</p>
             {search('Buscar estilos de texto')}
@@ -514,7 +494,6 @@ export function EditorPanel({
             <div className="panel-photo-grid">
               {photos
                 .filter((p) => matches(`${p.title} ${p.author} ${p.id}`, query))
-                .slice(0, photoLimit)
                 .map((p) => (
                   <button
                     key={p.id}
@@ -524,6 +503,7 @@ export function EditorPanel({
                       event.dataTransfer.effectAllowed = 'copy';
                       event.dataTransfer.setData('application/x-axis-image', JSON.stringify({ src: `/photos/${p.id}.jpg`, name: p.title }));
                     }}
+                    {...assetDrag.bind(()=>element('image',{name:p.title,src:`/photos/${p.id}.jpg`,width:doc.width*.45,height:doc.height*.35,imageFit:'cover'}))}
                     onClick={() => void addPhoto(p.id, p.title)}
                   >
                     <img loading="lazy" src={`/photos/${p.id}.jpg`} alt={p.title} />
@@ -531,8 +511,6 @@ export function EditorPanel({
                   </button>
                 ))}
             </div>
-            {photos.filter(p => matches(`${p.title} ${p.author} ${p.id}`, query)).length > photoLimit && <button type="button" className="secondary photo-load-more" onClick={() => setPhotoLimit(value => value + 72)}>Carregar mais fotos</button>}
-            <p className="field-hint">{photos.length} fotos disponíveis. <a href="/photos/stock-catalog.json" target="_blank" rel="noreferrer">Créditos e licenças</a></p>
             {!photos.some((p) => matches(`${p.title} ${p.author} ${p.id}`, query)) &&
               empty('Nenhuma foto encontrada. Tente natureza, casa ou retrato.')}
             <p className="panel-footnote">
@@ -550,7 +528,7 @@ export function EditorPanel({
               className="panel-hidden-input"
               type="file"
               aria-label="Enviar imagens para uploads"
-              accept="image/png,image/jpeg,image/webp,image/gif,image/jxl,.jxl"
+              accept="image/png,image/jpeg,image/webp,image/gif"
               multiple
               onChange={(e: ChangeEvent<HTMLInputElement>) => void receiveFiles(e.target.files)}
             />
@@ -583,7 +561,7 @@ export function EditorPanel({
               <UploadCloud size={31} />
               <strong>{uploads.length ? 'Adicionar mais imagens' : 'Suas ideias começam aqui'}</strong>
               <span>Arraste imagens ou cole com Ctrl+V</span>
-              <small>PNG, JPG, WebP, GIF ou JPEG XL · até 15 MB</small>
+              <small>PNG, JPG, WebP ou GIF · até 15 MB</small>
             </div>
             <h3 className="panel-section-label">
               Suas imagens {uploads.length > 0 && <span>({uploads.length})</span>}
@@ -601,7 +579,7 @@ export function EditorPanel({
                       }}
                       onClick={() => addImage(upload.src, upload.name, upload.width, upload.height)}
                     >
-                      <img src={upload.thumbnail ?? upload.src} alt={upload.name} loading="lazy" />
+                      <img src={upload.src} alt={upload.name} loading="lazy" />
                       <span>{upload.name}</span>
                     </button>
                     <button
@@ -852,7 +830,7 @@ export function EditorPanel({
                     aria-label={`Usar upload ${upload.name}`}
                     onClick={() => chooseReplacement(upload.src, upload.name)}
                   >
-                    <img src={upload.thumbnail ?? upload.src} alt="" />
+                    <img src={upload.src} alt="" />
                     <span>{upload.name}</span>
                   </button>
                 ))}
@@ -890,13 +868,13 @@ export function EditorPanel({
                 ref={replaceFileRef}
                 hidden
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif,image/jxl,.jxl"
+                accept="image/png,image/jpeg,image/webp,image/gif"
                 aria-label="Arquivo de imagem para substituir"
                 onChange={(event) => void receiveReplacementFile(event.currentTarget.files?.[0])}
               />
               <UploadCloud size={32} />
               <strong>Escolha uma imagem do seu dispositivo</strong>
-              <span>PNG, JPG, WebP, GIF ou JPEG XL · até 15 MB</span>
+              <span>PNG, JPG, WebP ou GIF · até 15 MB</span>
               <button
                 type="button"
                 className="panel-primary"

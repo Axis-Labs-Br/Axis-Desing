@@ -1,0 +1,458 @@
+[
+  {
+    "id": "raster-torn-strip-white",
+    "name": "Faixa de papel branco rasgado",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-strip-white"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-strip-white.webp",
+    "viewBox": [
+      2319,
+      641
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-strip-white/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "3b13db5d9f23d3892e5ac39a64aa505ba9e895be3ff812ef7d2f38e47f89e579"
+  },
+  {
+    "id": "raster-torn-strip-cream",
+    "name": "Faixa de papel creme rasgado",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-strip-cream"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-strip-cream.webp",
+    "viewBox": [
+      2327,
+      637
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-strip-cream/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "536c5d67c9df62831df3672c85bcf3206c15027a0c10fb698dcc1457243681f3"
+  },
+  {
+    "id": "raster-thin-torn-strip-white",
+    "name": "Tira fina de papel branco",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "thin-torn-strip-white"
+    ],
+    "paths": [],
+    "src": "/elements/paper/thin-torn-strip-white.webp",
+    "viewBox": [
+      2333,
+      295
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/thin-torn-strip-white/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "72faa4e8532a749ea5e8d0b32b76c3dc6c91f89c686147d1dd052f59556d32bf"
+  },
+  {
+    "id": "raster-thin-torn-strip-cream",
+    "name": "Tira fina de papel creme",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "thin-torn-strip-cream"
+    ],
+    "paths": [],
+    "src": "/elements/paper/thin-torn-strip-cream.webp",
+    "viewBox": [
+      2343,
+      290
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/thin-torn-strip-cream/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "627812fa1315c75007af26bdfb3877e3dd7ebec2a807e465a1837aada5180c03"
+  },
+  {
+    "id": "raster-torn-edge-white",
+    "name": "Borda rasgada de papel branco",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-edge-white"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-edge-white.webp",
+    "viewBox": [
+      2400,
+      451
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-edge-white/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "be19dc3164e7690028ff915ba9aad47be4a8ee21ef02fba658fb5d942d1d7247"
+  },
+  {
+    "id": "raster-torn-edge-cream",
+    "name": "Borda rasgada de papel creme",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-edge-cream"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-edge-cream.webp",
+    "viewBox": [
+      2400,
+      432
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-edge-cream/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "4ce0efac91a30f5c050510124345494d20304ee968a470b9f1363aa378f43a3c"
+  },
+  {
+    "id": "raster-torn-band-white",
+    "name": "Faixa larga de papel branco",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-band-white"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-band-white.webp",
+    "viewBox": [
+      2400,
+      377
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-band-white/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "d59a7f950f029dbb7271a23ac1abcf667027b2ff4853cc35fc893475ea2293fb"
+  },
+  {
+    "id": "raster-torn-band-cream",
+    "name": "Faixa larga de papel creme",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-band-cream"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-band-cream.webp",
+    "viewBox": [
+      2400,
+      386
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-band-cream/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "cfe2468938ec7d2b4b9f08c8abe2661dbdb59e1e8c9ad3f0ecfd986c02d9c6c8"
+  },
+  {
+    "id": "raster-torn-notebook-page",
+    "name": "Folha de caderno rasgada",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-notebook-page"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-notebook-page.webp",
+    "viewBox": [
+      1645,
+      2400
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-notebook-page/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "a8e886a99ac19d158b2286cb5f6a0ae9ef93d5751ce3340ac80360de65e79930"
+  },
+  {
+    "id": "raster-torn-in-half",
+    "name": "Papel antigo rasgado ao meio",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-in-half"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-in-half.webp",
+    "viewBox": [
+      2400,
+      1941
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-in-half/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "2cf0b7ff2012766d73d51c143f318bfe4781e5dfe145329f4f1acfb694847f0a"
+  },
+  {
+    "id": "raster-corner-off",
+    "name": "Papel com canto rasgado",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "corner-off"
+    ],
+    "paths": [],
+    "src": "/elements/paper/corner-off.webp",
+    "viewBox": [
+      1697,
+      2400
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/corner-off/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "44702474b06c981e11347d74d3344005225d3fc1e17999abcd0778b65c7d6bbd"
+  },
+  {
+    "id": "raster-rip-from-edge",
+    "name": "Folha antiga com rasgo",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "rip-from-edge"
+    ],
+    "paths": [],
+    "src": "/elements/paper/rip-from-edge.webp",
+    "viewBox": [
+      1697,
+      2400
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/rip-from-edge/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "e6af4899d1b066305466075fefa4ab9f8a6961911f0b8167360b8b5ef06d5cb2"
+  },
+  {
+    "id": "raster-torn-strip",
+    "name": "Faixa de papel envelhecido",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-strip"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-strip.webp",
+    "viewBox": [
+      2338,
+      626
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-strip/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "5bb6cd6288f27927081362600e1c26a5ad4c007b820ca8789fa4acf7c5bd6ba9"
+  },
+  {
+    "id": "raster-torn-clipping",
+    "name": "Recorte de jornal antigo",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "rasgado",
+      "colagem",
+      "textura",
+      "vintage",
+      "raster",
+      "torn-clipping"
+    ],
+    "paths": [],
+    "src": "/elements/paper/torn-clipping.webp",
+    "viewBox": [
+      1001,
+      2253
+    ],
+    "source": "graphic",
+    "credit": "The Yesterday Times · CC0",
+    "license": "CC0 1.0",
+    "sourceUrl": "https://theyesterdaytimes.com/old-paper-background",
+    "downloadUrl": "https://dy01b1c0vo9ne.cloudfront.net/backgrounds/old-paper/torn-clipping/sheet.png",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "4de933b92078a2110d6a921a96b96fda7904b7b51453f73fe71f2fd71da0df81"
+  },
+  {
+    "id": "paper002",
+    "name": "Papel com fibras naturais",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "textura",
+      "colagem",
+      "amassado",
+      "kraft",
+      "fibras"
+    ],
+    "paths": [],
+    "src": "/elements/paper/paper002.webp",
+    "viewBox": [
+      794,
+      1024
+    ],
+    "source": "graphic",
+    "credit": "ambientCG · CC0",
+    "sourceUrl": "https://ambientcg.com/a/Paper002",
+    "license": "CC0 1.0",
+    "downloadUrl": "https://ambientcg.com/get?file=Paper002_1K-JPG.zip",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "cca06180448237a73a47754c25793584de7c0ab1afce1b82ed1c31c50a605b5e"
+  },
+  {
+    "id": "paper003",
+    "name": "Textura de papel amassado",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "textura",
+      "colagem",
+      "amassado",
+      "kraft",
+      "fibras"
+    ],
+    "paths": [],
+    "src": "/elements/paper/paper003.webp",
+    "viewBox": [
+      1024,
+      1024
+    ],
+    "source": "graphic",
+    "credit": "ambientCG · CC0",
+    "sourceUrl": "https://ambientcg.com/a/Paper003",
+    "license": "CC0 1.0",
+    "downloadUrl": "https://ambientcg.com/get?file=Paper003_1K-JPG.zip",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "ae0a3b84ad17f6349ae01c383360d0e6124e5ab73c0f2794861a180dff4b98e8"
+  },
+  {
+    "id": "paper004",
+    "name": "Textura de papel kraft",
+    "category": "Papel e colagem",
+    "tags": [
+      "papel",
+      "textura",
+      "colagem",
+      "amassado",
+      "kraft",
+      "fibras"
+    ],
+    "paths": [],
+    "src": "/elements/paper/paper004.webp",
+    "viewBox": [
+      1024,
+      1024
+    ],
+    "source": "graphic",
+    "credit": "ambientCG · CC0",
+    "sourceUrl": "https://ambientcg.com/a/Paper004",
+    "license": "CC0 1.0",
+    "downloadUrl": "https://ambientcg.com/get?file=Paper004_1K-JPG.zip",
+    "processing": "Redimensionado para até 2400 px e convertido para WebP com transparência preservada.",
+    "sha256": "a1955719a9876f808388903510409ab763c3b362a5e3af66be1baa4e3f329754"
+  }
+]

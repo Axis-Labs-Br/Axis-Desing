@@ -1,0 +1,2396 @@
+/*
+ * AxisDesign App-Level Design System Layer
+ * Combines Radix UI primitives + Motion springs with Apple HIG-inspired
+ * translucency, layered shadows, tactile press feedback, and crisp typography.
+ * Artwork inside [data-canvas] / .page-surface remains completely untouched.
+ */
+
+:root {
+  --axis-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --axis-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --axis-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --axis-shadow-menu: 0 18px 44px rgba(15, 32, 64, 0.16), 0 4px 12px rgba(15, 32, 64, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --axis-shadow-modal: 0 28px 84px rgba(15, 28, 56, 0.24), 0 8px 24px rgba(15, 28, 56, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --axis-ring-focus: 0 0 0 3px rgba(23, 92, 211, 0.26);
+  --axis-glass-surface: rgba(255, 255, 255, 0.86);
+  --axis-glass-border: rgba(255, 255, 255, 0.78);
+  --axis-hairline: rgba(20, 42, 78, 0.09);
+}
+
+/* Crisp macOS-style typography rendering */
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tactile micro-feedback on interactive chrome */
+:is(.primary, .secondary, .dark-button, .danger-button, .icon-button, .text-button) {
+  transition:
+    background-color 0.15s var(--axis-ease-spring),
+    border-color 0.15s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring),
+    color 0.15s var(--axis-ease-spring),
+    transform 0.14s var(--axis-ease-spring);
+}
+
+:is(.primary, .secondary, .dark-button, .danger-button, .icon-button):active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+.primary {
+  box-shadow: 0 1px 2px rgba(23, 92, 211, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.primary:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(23, 92, 211, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.secondary {
+  box-shadow: var(--axis-shadow-xs);
+}
+
+.secondary:hover:not(:disabled) {
+  box-shadow: var(--axis-shadow-sm);
+}
+
+/* Focus rings matching native desktop apps */
+:is(button, a, .icon-button):focus-visible {
+  outline: none;
+  box-shadow: var(--axis-ring-focus);
+}
+
+/* Radix UI Tooltip — macOS / Linear style floating glass pill */
+.axis-tooltip {
+  z-index: 2200;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(18, 24, 38, 0.92);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  box-shadow: 0 8px 24px rgba(10, 15, 28, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  user-select: none;
+  pointer-events: none;
+  max-width: min(260px, calc(100vw - 24px));
+  text-align: center;
+  animation: axis-tooltip-in 0.13s var(--axis-ease-spring);
+}
+
+.axis-tooltip-arrow {
+  fill: rgba(18, 24, 38, 0.92);
+}
+
+@keyframes axis-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Radix UI Dialog — frosted backdrop and layered elevated card */
+.modal-backdrop.axis-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  overflow-y: auto;
+  animation: none;
+}
+
+.modal.axis-dialog-content {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1e293b;
+  box-shadow: var(--axis-shadow-modal);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  transform-origin: center center;
+}
+
+.modal.axis-dialog-content:focus {
+  outline: none;
+}
+
+.modal.axis-dialog-content .modal-heading {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--axis-hairline);
+}
+
+.modal.axis-dialog-content .modal-heading h2 {
+  color: #132033;
+  letter-spacing: -0.025em;
+  font-weight: 680;
+}
+
+.modal.axis-dialog-content .modal-heading p {
+  color: #5b6b82;
+}
+
+.modal.axis-dialog-content .modal-heading .icon-button {
+  color: #175cd3;
+  background: #edf3ff;
+  border-radius: 999px;
+}
+
+.modal.axis-dialog-content .modal-heading .icon-button:hover {
+  background: #dce8ff;
+}
+
+/* Preserve font-picker focus styling when rendered inside Radix Dialog.Portal */
+.font-picker-modal :is(.library-search, .font-preview-field) input:focus-visible {
+  outline: none;
+}
+
+/* Radix UI Popover — macOS vibrancy actions menu */
+.dropdown.card-actions-menu.axis-popover-menu {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 1400;
+  width: min(272px, calc(100vw - 24px));
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 224, 240, 0.85);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--axis-shadow-menu);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+
+.dropdown.card-actions-menu.axis-popover-menu:focus {
+  outline: none;
+}
+
+.dropdown.card-actions-menu.axis-popover-menu button {
+  min-height: 40px;
+  border-radius: 10px;
+  font-weight: 520;
+  transition:
+    background-color 0.12s var(--axis-ease-spring),
+    color 0.12s var(--axis-ease-spring),
+    transform 0.12s var(--axis-ease-spring);
+}
+
+.dropdown.card-actions-menu.axis-popover-menu button:active {
+  transform: scale(0.985);
+}
+
+/* Dashboard frosted glass chrome refinement */
+.dashboard :is(.sidebar, .dashboard-header) {
+  background: var(--axis-glass-surface);
+  border-color: var(--axis-hairline);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+}
+
+.dashboard :is(.project-card, .template-card) {
+  border-radius: 16px;
+  border-color: var(--axis-hairline);
+  box-shadow: var(--axis-shadow-xs);
+  transition:
+    transform 0.2s var(--axis-ease-spring),
+    box-shadow 0.22s var(--axis-ease-spring),
+    border-color 0.18s var(--axis-ease-spring);
+}
+
+.dashboard :is(.project-card, .template-card):hover {
+  transform: translateY(-2px);
+  border-color: rgba(23, 92, 211, 0.22);
+  box-shadow: 0 12px 28px rgba(18, 42, 82, 0.09), 0 2px 6px rgba(18, 42, 82, 0.04);
+}
+
+.dashboard .format-card {
+  transition:
+    transform 0.18s var(--axis-ease-spring),
+    color 0.16s var(--axis-ease-spring);
+}
+
+.dashboard .format-card:hover {
+  transform: translateY(-2px);
+}
+
+.dashboard .format-card:active {
+  transform: scale(0.96);
+}
+
+.dashboard .nav-item {
+  border-radius: 11px;
+  transition:
+    background-color 0.14s var(--axis-ease-spring),
+    color 0.14s var(--axis-ease-spring),
+    transform 0.14s var(--axis-ease-spring);
+}
+
+.dashboard .nav-item:active {
+  transform: scale(0.98);
+}
+
+/* Studio Editor floating glass rails & toolbar polish */
+.editor .editor-rail > button {
+  border-radius: 13px;
+  transition:
+    background-color 0.16s var(--axis-ease-spring),
+    color 0.16s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring),
+    transform 0.14s var(--axis-ease-spring);
+}
+
+.editor .editor-rail > button:active {
+  transform: scale(0.94);
+}
+
+.editor .editor-toolbar {
+  border-radius: 15px;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+
+/* Apple-style tactile RangeInput slider */
+.axis-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+}
+
+.axis-range::-webkit-slider-thumb {
+  width: 17px;
+  height: 17px;
+  margin-top: -6px;
+  border: 1.5px solid rgba(23, 92, 211, 0.9);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(15, 32, 64, 0.2), 0 0 0 0 rgba(23, 92, 211, 0.18);
+  transition: transform 0.14s var(--axis-ease-spring), box-shadow 0.16s var(--axis-ease-spring);
+}
+
+.axis-range:hover:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(1.1);
+  box-shadow: 0 3px 9px rgba(15, 32, 64, 0.24), 0 0 0 4px rgba(23, 92, 211, 0.12);
+}
+
+.axis-range:active:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(1.04);
+  box-shadow: 0 2px 6px rgba(15, 32, 64, 0.24), 0 0 0 6px rgba(23, 92, 211, 0.18);
+}
+
+.axis-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgba(23, 92, 211, 0.9);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(15, 32, 64, 0.2);
+  transition: transform 0.14s var(--axis-ease-spring), box-shadow 0.16s var(--axis-ease-spring);
+}
+
+.axis-range:hover:not(:disabled)::-moz-range-thumb {
+  transform: scale(1.1);
+  box-shadow: 0 3px 9px rgba(15, 32, 64, 0.24), 0 0 0 4px rgba(23, 92, 211, 0.12);
+}
+
+/* Thin macOS-style scrollbars on chrome panels */
+:is(.editor-panel, .properties-panel, .modal.axis-dialog-content, .dropdown.card-actions-menu) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 122, 154, 0.34) transparent;
+}
+
+@media (max-width: 720px) {
+  .modal-backdrop.axis-dialog-overlay {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .modal.axis-dialog-content {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axis-tooltip,
+  .toast,
+  :is(.primary, .secondary, .dark-button, .danger-button, .icon-button, .text-button),
+  .dashboard :is(.project-card, .template-card, .format-card, .nav-item),
+  .editor .editor-rail > button,
+  .axis-range::-webkit-slider-thumb,
+  .axis-range::-moz-range-thumb {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Full-App Polish: Login/Auth, Share, SharedView, MCP, Toast, Panels & Forms
+   ========================================================================== */
+
+/* Floating Toast — macOS / Linear glass notification pill */
+.toast {
+  z-index: 2100;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 23, 38, 0.9);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 520;
+  box-shadow: 0 18px 44px rgba(10, 16, 30, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  animation: axis-toast-in 0.24s var(--axis-ease-spring);
+}
+
+.toast > svg {
+  color: #5ce6a0;
+}
+
+.toast > button {
+  border-radius: 999px;
+  color: rgba(226, 232, 240, 0.78);
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.toast > button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+@keyframes axis-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* Auth / Login & Cadastro */
+.auth-page.axis-auth-page {
+  --auth-blue: #175cd3;
+  --auth-blue-dark: #124db4;
+}
+
+.axis-auth-page .auth-showcase {
+  background:
+    radial-gradient(ellipse at 10% 14%, rgba(56, 132, 245, 0.38) 0, transparent 42%),
+    radial-gradient(ellipse at 92% 88%, rgba(28, 168, 232, 0.24) 0, transparent 44%),
+    linear-gradient(148deg, #0e192c 0%, #142238 52%, #192b45 100%);
+}
+
+.axis-auth-page .auth-secure {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 20px rgba(4, 10, 22, 0.2);
+}
+
+.axis-auth-page .auth-art-card {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 24px 52px rgba(5, 12, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: default;
+}
+
+.axis-auth-page .auth-form-side {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(23, 92, 211, 0.08) 0, transparent 34%),
+    radial-gradient(circle at 12% 92%, rgba(56, 189, 248, 0.08) 0, transparent 36%),
+    #f4f7fc;
+}
+
+.auth-form-wrap.axis-auth-card {
+  width: min(100%, 440px);
+  padding: clamp(26px, 3.5vw, 36px);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 24px 64px rgba(15, 32, 64, 0.09),
+    0 4px 12px rgba(15, 32, 64, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+}
+
+@media (max-width: 850px) {
+  .auth-page.axis-auth-page {
+    background: #ffffff;
+  }
+
+  .axis-auth-page .auth-form-side {
+    min-height: 100dvh;
+    width: 100%;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    background: #ffffff;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .auth-form-wrap.axis-auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.axis-auth-card .auth-heading h2 {
+  letter-spacing: -0.03em;
+  color: #101e33;
+}
+
+/* Apple-style sliding segmented control */
+.auth-mode-switch.axis-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(20, 42, 78, 0.08);
+  background: rgba(226, 234, 246, 0.65);
+  box-shadow: inset 0 1px 2px rgba(15, 28, 56, 0.05);
+}
+
+.auth-mode-switch.axis-segmented > button {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: #52627a;
+  font-weight: 560;
+  transition: color 0.16s var(--axis-ease-spring);
+}
+
+.auth-mode-switch.axis-segmented > button.active {
+  background: transparent;
+  box-shadow: none;
+  color: #0f2038;
+  font-weight: 650;
+}
+
+.auth-mode-switch.axis-segmented > button > span:last-child {
+  position: relative;
+  z-index: 2;
+}
+
+.axis-segmented-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 32, 64, 0.1), 0 1px 1px rgba(15, 32, 64, 0.05);
+}
+
+.axis-auth-card .auth-input {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(20, 42, 78, 0.12);
+  background: rgba(248, 250, 253, 0.85);
+  transition:
+    border-color 0.16s var(--axis-ease-spring),
+    background-color 0.16s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring);
+}
+
+.axis-auth-card .auth-input:hover {
+  border-color: rgba(23, 92, 211, 0.28);
+  background: #ffffff;
+}
+
+.axis-auth-card .auth-input:focus-within {
+  border-color: #175cd3;
+  background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(23, 92, 211, 0.14);
+}
+
+.axis-auth-card .auth-input input:focus {
+  outline: none;
+}
+
+.axis-auth-card .auth-password-toggle {
+  border-radius: 8px;
+  padding: 5px;
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.axis-auth-card .auth-password-toggle:hover {
+  background: rgba(23, 92, 211, 0.08);
+  color: #175cd3;
+}
+
+.axis-auth-card .auth-submit {
+  min-height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1d6be8 0%, #1556c9 100%);
+  box-shadow: 0 6px 18px rgba(23, 92, 211, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.axis-auth-card .auth-submit:hover:not(:disabled) {
+  background: linear-gradient(180deg, #1862dc 0%, #124bb3 100%);
+  box-shadow: 0 8px 24px rgba(23, 92, 211, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.axis-auth-card .auth-error {
+  border-radius: 11px;
+  border: 1px solid rgba(200, 59, 64, 0.22);
+  background: rgba(255, 241, 242, 0.9);
+  color: #b4232c;
+}
+
+.axis-auth-card .auth-trust {
+  border-radius: 11px;
+  border: 1px solid rgba(23, 92, 211, 0.1);
+  background: rgba(237, 243, 255, 0.55);
+  color: #3c5475;
+}
+
+.axis-auth-card .auth-trust svg {
+  color: #175cd3;
+}
+
+/* ShareDialog */
+.axis-share-modal .share-choice {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid rgba(20, 42, 78, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 13px 14px;
+  transition:
+    border-color 0.16s var(--axis-ease-spring),
+    background-color 0.16s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring);
+}
+
+.axis-share-modal .share-choice:hover {
+  border-color: rgba(23, 92, 211, 0.3);
+  background: #f8fbff;
+}
+
+.axis-share-modal .share-choice.selected {
+  border-color: #175cd3;
+  background: #f1f6ff;
+  box-shadow: 0 0 0 3px rgba(23, 92, 211, 0.12);
+}
+
+.axis-share-modal .share-choice i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #b9c5d8;
+  background: #fff;
+}
+
+.axis-share-modal .share-choice.selected i {
+  border: 1.5px solid #175cd3;
+  background: #fff;
+}
+
+.share-choice-dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #175cd3;
+}
+
+.axis-share-modal .share-security {
+  border-radius: 12px;
+  border: 1px solid rgba(34, 139, 94, 0.14);
+  background: rgba(236, 250, 242, 0.85);
+}
+
+.axis-share-modal .share-link-box input {
+  min-height: 38px;
+  border-radius: 10px;
+  border-color: rgba(20, 42, 78, 0.14);
+  background: #f7f9fc;
+}
+
+.axis-share-modal .share-link-box .secondary {
+  min-height: 38px;
+  border-radius: 10px;
+}
+
+.axis-share-modal .share-link-box .secondary.is-copied {
+  border-color: rgba(22, 163, 74, 0.36);
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+/* SharedView & Missing Link */
+.shared-header {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border-bottom: 1px solid var(--axis-hairline);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 24px rgba(15, 32, 64, 0.04);
+}
+
+.shared-footer {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border-top: 1px solid var(--axis-hairline);
+}
+
+.shared-stage {
+  border-radius: 22px;
+  box-shadow: 0 14px 40px rgba(15, 32, 64, 0.07);
+}
+
+.shared-artboard {
+  border-radius: 10px;
+  box-shadow: 0 20px 56px rgba(15, 28, 56, 0.14), 0 2px 8px rgba(15, 28, 56, 0.06);
+}
+
+.share-missing > div {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--axis-shadow-modal);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* MCP Authorization Screen removed */
+
+/* Dashboard Search, Account Menu & Chips */
+.dashboard .workspace-search {
+  border-radius: 12px;
+  border-color: rgba(20, 42, 78, 0.11);
+  background: rgba(247, 249, 253, 0.9);
+  transition:
+    border-color 0.16s var(--axis-ease-spring),
+    background-color 0.16s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring);
+}
+
+.dashboard .workspace-search:focus-within {
+  border-color: #175cd3;
+  background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(23, 92, 211, 0.13);
+}
+
+.dashboard .account-menu {
+  border-radius: 16px;
+  border: 1px solid rgba(212, 224, 240, 0.85);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--axis-shadow-menu);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+}
+
+.dashboard .category-chips button {
+  border-radius: 999px;
+  transition:
+    background-color 0.15s var(--axis-ease-spring),
+    border-color 0.15s var(--axis-ease-spring),
+    color 0.15s var(--axis-ease-spring),
+    transform 0.14s var(--axis-ease-spring);
+}
+
+.dashboard .category-chips button:active {
+  transform: scale(0.96);
+}
+
+.dashboard .mobile-bottom-nav {
+  background: rgba(255, 255, 255, 0.88);
+  border-top: 1px solid var(--axis-hairline);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* Editor Context Menus, Dropdowns & Page Strip */
+.dropdown:not(.card-actions-menu) {
+  border-radius: 14px;
+  border: 1px solid rgba(212, 224, 240, 0.85);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--axis-shadow-menu);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+}
+
+.editor .pages-strip {
+  background: rgba(255, 255, 255, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* DocumentEditor & SpreadsheetEditor Chrome Harmonization */
+:is(.document-editor-header, .spreadsheet-toolbar, .spreadsheet-formula-bar) {
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+:is(.document-paper) {
+  border-radius: 8px;
+  box-shadow: 0 18px 50px rgba(15, 28, 56, 0.12), 0 2px 6px rgba(15, 28, 56, 0.05);
+}
+
+/* Crisp global text inputs inside modals/panels (never touching canvas/spreadsheet editors) */
+:is(.modal, .editor-panel, .properties-panel) :is(input[type='text'], input[type='number'], input[type='email'], input[type='url'], select, textarea) {
+  transition:
+    border-color 0.15s var(--axis-ease-spring),
+    box-shadow 0.16s var(--axis-ease-spring),
+    background-color 0.15s var(--axis-ease-spring);
+}
+
+:is(.modal, .editor-panel, .properties-panel) :is(input[type='text'], input[type='number'], input[type='email'], input[type='url'], select, textarea):focus {
+  outline: none;
+  border-color: rgba(23, 92, 211, 0.65);
+  box-shadow: 0 0 0 3px rgba(23, 92, 211, 0.13);
+}
+
+/* Keep borderless search fields inside their own focus-within wrapper */
+.font-picker-modal :is(.library-search, .font-preview-field) input:focus,
+.editor .panel-search input:focus,
+.dashboard .workspace-search input:focus {
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Unified Measurements Section (px / cm toggle + inline unit badges)
+   ========================================================================== */
+.measurements-section {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.measurements-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.measurements-header h4,
+.properties-panel .measurements-header h4 {
+  margin: 0;
+}
+
+.measurements-hint {
+  margin: -2px 0 4px;
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.axis-unit-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(226, 234, 246, 0.78);
+  border: 1px solid rgba(20, 42, 78, 0.08);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.axis-unit-toggle button {
+  min-width: 30px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #52627a;
+  line-height: 1;
+}
+
+.axis-unit-toggle button.active {
+  background: #ffffff;
+  color: #175cd3;
+  box-shadow: 0 1px 3px rgba(15, 32, 64, 0.12);
+}
+
+/* Override styles.css `.field-label > span { position: absolute; top: 0; right: 0; }` */
+.field-label > span.axis-number-wrap,
+.axis-number-wrap {
+  position: relative;
+  top: auto;
+  right: auto;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.axis-number-wrap > input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 32px !important;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.axis-number-wrap > input::-webkit-outer-spin-button,
+.axis-number-wrap > input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.axis-number-suffix {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: #7c8aa0;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Performance: Eliminate stacked heavy backdrop-filter blurs across the app.
+   Desktop keeps light subtle blurs only on true floating overlays;
+   mobile/touch disables blur completely for buttery 60fps rendering.
+   ========================================================================== */
+.axis-tooltip,
+.modal-backdrop.axis-dialog-overlay,
+.modal.axis-dialog-content,
+.dropdown.card-actions-menu.axis-popover-menu,
+.dropdown:not(.card-actions-menu),
+.toast,
+.dashboard :is(.sidebar, .dashboard-header, .account-menu, .mobile-bottom-nav),
+.editor :is(.editor-header, .editor-rail, .editor-toolbar, .editor-body .editor-panel, .pages-strip, .editor-footer),
+.shared-header,
+.shared-footer,
+.auth-form-wrap.axis-auth-card,
+.axis-auth-page .auth-secure,
+.mcp-authorization-card.axis-mcp-card,
+.share-missing > div,
+:is(.document-editor-header, .spreadsheet-toolbar, .spreadsheet-formula-bar) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Crisp clean translucent surfaces without GPU-killing Gaussian blurs */
+.modal-backdrop.axis-dialog-overlay {
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.modal.axis-dialog-content,
+.dropdown.card-actions-menu.axis-popover-menu,
+.dropdown:not(.card-actions-menu),
+.dashboard :is(.sidebar, .dashboard-header, .account-menu, .mobile-bottom-nav),
+.editor :is(.editor-rail, .editor-toolbar, .editor-body .editor-panel, .pages-strip, .editor-footer),
+.shared-header,
+.shared-footer {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+/* Keep a single lightweight blur ONLY on desktop non-touch floating modal/header chrome */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .modal-backdrop.axis-dialog-overlay {
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  .dropdown.card-actions-menu.axis-popover-menu,
+  .editor .editor-toolbar {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+/* Contain card layout/paint to avoid full-grid reflows on hover/scroll */
+.dashboard :is(.project-card, .template-card) {
+  contain: layout style;
+}
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  /* Kill all residual blurs from styles.css / studio.css / dashboard.css / workspace.css on mobile */
+  .dashboard *,
+  .editor *,
+  .auth-page *,
+  .shared-page *,
+  .mcp-authorization-page *,
+  .modal-backdrop,
+  .toast,
+  .axis-tooltip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .dashboard :is(.project-card, .template-card):hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Color Eyedropper / Conta-gotas Bar
+   ========================================================================== */
+.canvas-stage.stage-eyedropper,
+.canvas-stage.stage-eyedropper * {
+  cursor: crosshair !important;
+}
+
+.canvas-stage.stage-eyedropper .axis-eyedropper-bar,
+.canvas-stage.stage-eyedropper .axis-eyedropper-bar * {
+  cursor: default !important;
+}
+
+.canvas-stage.stage-eyedropper .axis-eyedropper-bar button,
+.canvas-stage.stage-eyedropper .axis-eyedropper-bar button * {
+  cursor: pointer !important;
+}
+
+.axis-eyedropper-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  margin-inline: auto;
+  max-width: 520px;
+  width: auto;
+  z-index: 45;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(20, 42, 78, 0.12);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 12px 32px rgba(15, 32, 64, 0.16), 0 2px 6px rgba(15, 32, 64, 0.06);
+  color: #16243a;
+}
+
+.axis-eyedropper-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.axis-eyedropper-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+
+.axis-eyedropper-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.axis-eyedropper-info strong {
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: #0f1e33;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.axis-eyedropper-hex {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  user-select: all;
+}
+
+.axis-eyedropper-info small {
+  font-size: 10.5px;
+  color: #607089;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.axis-eyedropper-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.axis-eyedropper-btn {
+  min-height: 32px !important;
+  padding: 6px 11px !important;
+  border-radius: 9px !important;
+  font-size: 11.5px !important;
+  gap: 5px !important;
+}
+
+.axis-eyedropper-btn.is-copied {
+  border-color: rgba(22, 163, 74, 0.38);
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.axis-eyedropper-recent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(20, 42, 78, 0.08);
+  font-size: 10.5px;
+  color: #607089;
+}
+
+.axis-eyedropper-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(15, 23, 42, 0.16);
+  padding: 0;
+  transition: transform 0.12s var(--axis-ease-spring), border-color 0.12s;
+}
+
+.axis-eyedropper-chip:hover {
+  transform: scale(1.12);
+}
+
+.axis-eyedropper-chip.active {
+  border-color: #175cd3;
+  box-shadow: 0 0 0 2px rgba(23, 92, 211, 0.25);
+}
+
+@media (max-width: 600px) {
+  .axis-eyedropper-bar {
+    top: 8px;
+    padding: 9px 10px;
+  }
+
+  .axis-eyedropper-main {
+    flex-wrap: wrap;
+  }
+
+  .axis-eyedropper-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* ==========================================================================
+   Editor Header Action Buttons — rounded pills with comfortable top breathing room
+   ========================================================================== */
+.editor .editor-header {
+  min-height: 62px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  align-items: center;
+}
+
+.editor .editor-header .editor-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor .editor-header .editor-header-right :is(.share-editor-button, .preview-button, .export-button, .secondary, .primary) {
+  border-radius: 999px !important;
+  min-height: 38px;
+  padding-inline: 15px;
+  transition:
+    background-color 0.15s var(--axis-ease-spring),
+    border-color 0.15s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring),
+    transform 0.14s var(--axis-ease-spring);
+}
+
+.editor .editor-header .editor-header-right :is(.share-editor-button, .preview-button, .export-button):active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.editor .editor-header .editor-avatar {
+  border-radius: 999px;
+}
+
+@media (max-width: 720px) {
+  .editor.canvas-editor .editor-header {
+    grid-template-rows: 42px auto;
+    height: auto;
+    min-height: calc(78px + env(safe-area-inset-top, 0px));
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 8px;
+    row-gap: 4px;
+    align-items: center;
+  }
+
+  .editor .editor-header .editor-header-right {
+    gap: 6px;
+    align-items: center;
+  }
+
+  .editor .editor-header .editor-header-right :is(.share-editor-button, .preview-button, .export-button) {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-radius: 999px !important;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 720px) {
+  .editor.canvas-editor .editor-header {
+    grid-template-rows: 42px;
+    min-height: calc(60px + env(safe-area-inset-top, 0px));
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    padding-bottom: 8px;
+  }
+}
+
+/* ==========================================================================
+   Polished Rounded Select Inputs (native <select> for full mobile & a11y support)
+   ========================================================================== */
+select:not(.video-player select) {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 40px;
+  padding: 8px 36px 8px 13px;
+  border: 1px solid rgba(20, 42, 78, 0.14);
+  border-radius: 12px;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 15px 15px;
+  color: #16243a;
+  font-weight: 520;
+  line-height: 1.3;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--axis-ease-spring),
+    background-color 0.15s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring);
+}
+
+select:not(.video-player select):hover:not(:disabled) {
+  border-color: rgba(23, 92, 211, 0.34);
+  background-color: #f8fbff;
+}
+
+select:not(.video-player select):focus {
+  outline: none;
+  border-color: #175cd3;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(23, 92, 211, 0.14);
+}
+
+select:not(.video-player select):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Compact rounded selects inside toolbars */
+:is(.editor-toolbar, .document-toolbar, .spreadsheet-toolbar, .elements-filter) select {
+  min-height: 34px;
+  padding: 5px 30px 5px 11px;
+  border-radius: 10px;
+  background-position: right 8px center;
+  background-size: 13px 13px;
+  font-size: 12px;
+}
+
+/* Dashboard sort/filter select pill */
+.dashboard .content-toolbar select,
+.dashboard select {
+  min-height: 38px;
+  border-radius: 999px;
+  padding: 7px 34px 7px 14px;
+  background-position: right 12px center;
+}
+
+/* Dark video player speed select */
+.video-player select {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  padding: 4px 24px 4px 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  background-size: 12px 12px;
+  cursor: pointer;
+}
+
+/* Match rounded text inputs inside modals and panels */
+:is(.modal, .editor-panel, .properties-panel) .text-input {
+  border-radius: 11px;
+}
+
+@media (forced-colors: active) {
+  select,
+  .video-player select {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-image: none;
+  }
+}
+
+/* ==========================================================================
+   Panel Category Chips — single-row scrollable rounded pill strip
+   ========================================================================== */
+.editor .panel-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 10px 0 14px;
+  padding: 2px 2px 4px;
+  scroll-snap-type: x proximity;
+}
+
+.editor .panel-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.editor .panel-chips button {
+  flex: none;
+  white-space: nowrap;
+  min-height: 32px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 42, 78, 0.12);
+  background: #ffffff;
+  color: #465770;
+  font-size: 11.5px;
+  font-weight: 560;
+  scroll-snap-align: start;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition:
+    background-color 0.14s var(--axis-ease-spring),
+    border-color 0.14s var(--axis-ease-spring),
+    color 0.14s var(--axis-ease-spring),
+    transform 0.12s var(--axis-ease-spring);
+}
+
+.editor .panel-chips button:hover {
+  border-color: rgba(23, 92, 211, 0.34);
+  color: #175cd3;
+  background: #f5f9ff;
+}
+
+.editor .panel-chips button:active {
+  transform: scale(0.96);
+}
+
+.editor .panel-chips button.active {
+  background: #175cd3;
+  border-color: #175cd3;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(23, 92, 211, 0.24);
+}
+
+/* Mobile bottom sheet — allow dragging high (up to ~82dvh) cleanly */
+@media (max-width: 720px) {
+  .editor {
+    --mobile-panel-visible-height: min(var(--mobile-panel-height), max(120px, calc(100dvh - 88px - env(safe-area-inset-top, 0px) - var(--mobile-tools-height))));
+  }
+
+  .editor-body .panel-holder:not(.collapsed) {
+    height: var(--mobile-panel-visible-height) !important;
+    max-height: 82dvh !important;
+  }
+
+  .editor-body .panel-resize-handle {
+    padding: 10px 0 8px;
+    touch-action: none;
+    cursor: row-resize;
+  }
+
+  .editor-body .panel-resize-handle > span {
+    width: 44px;
+    height: 4.5px;
+    border-radius: 999px;
+    background: #cbd5e1;
+  }
+
+  .editor-body .panel-resize-handle.dragging > span {
+    background: #175cd3;
+    width: 52px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .axis-tooltip {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Custom Color Picker Modal (2D SV Square + Hue Slider + HEX + RGB + Swatches)
+   ========================================================================== */
+.modal.axis-cp-modal {
+  width: min(390px, calc(100vw - 24px));
+  padding: 16px 18px;
+}
+
+.axis-cp-body {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.axis-cp-sv {
+  position: relative;
+  width: 100%;
+  height: 156px;
+  border-radius: 13px;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+.axis-cp-sv-white {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0));
+}
+
+.axis-cp-sv-black {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #000000, rgba(0, 0, 0, 0));
+}
+
+.axis-cp-thumb {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.axis-cp-hue {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+.axis-cp-hue-thumb {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.32);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.axis-cp-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.axis-cp-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 48px;
+  height: 40px;
+  border-radius: 11px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+.axis-cp-hex-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(20, 42, 78, 0.14);
+  background: #f8fafc;
+}
+
+.axis-cp-hex-field:focus-within {
+  border-color: #175cd3;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(23, 92, 211, 0.14);
+}
+
+.axis-cp-hex-field > span {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.04em;
+}
+
+.axis-cp-hex-field > input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+  text-transform: uppercase;
+}
+
+.axis-cp-icon-btn {
+  width: 40px;
+  height: 40px;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 11px !important;
+  flex-shrink: 0;
+}
+
+.axis-cp-icon-btn.is-copied {
+  border-color: rgba(22, 163, 74, 0.36);
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.axis-cp-rgb {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.axis-cp-rgb label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(20, 42, 78, 0.12);
+  background: #f8fafc;
+}
+
+.axis-cp-rgb label:focus-within {
+  border-color: #175cd3;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(23, 92, 211, 0.12);
+}
+
+.axis-cp-rgb label > span {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.axis-cp-rgb label > input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f172a;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.axis-cp-rgb label > input::-webkit-outer-spin-button,
+.axis-cp-rgb label > input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.axis-cp-palette-group {
+  display: grid;
+  gap: 7px;
+}
+
+.axis-cp-palette-group > span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.axis-cp-swatches {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+}
+
+.axis-cp-swatches button {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  transition: transform 0.12s var(--axis-ease-spring);
+}
+
+.axis-cp-swatches button:hover {
+  transform: scale(1.1);
+}
+
+.axis-cp-swatches button.active {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #175cd3;
+}
+
+/* ==========================================================================
+   Delete & Confirmation Modals — crisp mobile bottom-sheet ergonomics
+   ========================================================================== */
+.danger-button {
+  border-radius: 11px;
+  background: linear-gradient(180deg, #dc3d52 0%, #c12d42 100%);
+  box-shadow: 0 4px 12px rgba(207, 68, 87, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.danger-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #d13247 0%, #b12539 100%);
+}
+
+@media (max-width: 720px) {
+  .modal-backdrop.axis-dialog-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal.axis-dialog-content {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: 0;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal.axis-dialog-content .modal-heading {
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .modal.axis-dialog-content .modal-heading h2 {
+    font-size: 18px;
+    line-height: 1.28;
+  }
+
+  .modal.axis-dialog-content .modal-heading p {
+    font-size: 13px;
+    line-height: 1.48;
+    margin-top: 5px;
+  }
+
+  .modal.axis-dialog-content .modal-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+
+  .modal.axis-dialog-content .modal-footer :is(.primary, .secondary, .danger-button) {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 600;
+    justify-content: center;
+  }
+
+  .axis-cp-swatches {
+    grid-template-columns: repeat(9, 1fr);
+    gap: 6px;
+  }
+
+  .axis-cp-swatches button {
+    border-radius: 8px;
+  }
+
+  .modal.axis-cp-modal {
+    width: 100%;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal.axis-cp-modal .modal-heading {
+    padding-bottom: 10px;
+  }
+
+  .modal.axis-cp-modal .modal-footer {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .modal.axis-cp-modal .modal-footer :is(.primary, .secondary) {
+    min-height: 42px;
+  }
+
+  .axis-cp-sv {
+    height: 150px;
+  }
+
+  .axis-cp-hue {
+    height: 14px;
+  }
+
+  .axis-cp-controls .axis-cp-preview,
+  .axis-cp-controls .axis-cp-hex-field,
+  .axis-cp-controls .axis-cp-icon-btn {
+    height: 36px;
+    min-height: 36px !important;
+  }
+
+  .axis-cp-rgb label {
+    height: 32px;
+  }
+}
+
+/* ==========================================================================
+   Polished App Loading Screen
+   ========================================================================== */
+.app-loading.axis-loading-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(23, 92, 211, 0.1) 0, transparent 48%),
+    radial-gradient(ellipse at 82% 85%, rgba(56, 189, 248, 0.11) 0, transparent 46%),
+    #f6f9ff;
+}
+
+.axis-loading-card {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(290px, 100%);
+  text-align: center;
+}
+
+.axis-loading-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 42, 78, 0.08);
+  box-shadow:
+    0 16px 40px rgba(23, 92, 211, 0.1),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+  animation: axis-logo-breathe 2.2s ease-in-out infinite;
+}
+
+.axis-loading-logo .logo {
+  font-size: 22px;
+  gap: 10px;
+}
+
+.axis-loading-logo .logo svg {
+  width: 34px;
+  height: 34px;
+}
+
+.axis-loading-track {
+  position: relative;
+  width: 164px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(23, 92, 211, 0.13);
+  overflow: hidden;
+}
+
+.axis-loading-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6 0%, #175cd3 60%, #0ea5e9 100%);
+  animation: axis-loading-slide 1.25s cubic-bezier(0.42, 0, 0.25, 1) infinite;
+}
+
+.axis-loading-label {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 520;
+  color: #5b6d85;
+  letter-spacing: -0.01em;
+}
+
+@keyframes axis-loading-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes axis-logo-breathe {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow:
+      0 16px 40px rgba(23, 92, 211, 0.1),
+      0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow:
+      0 22px 48px rgba(23, 92, 211, 0.16),
+      0 4px 10px rgba(15, 23, 42, 0.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axis-loading-logo,
+  .axis-loading-bar {
+    animation: none;
+  }
+  .axis-loading-bar {
+    width: 100%;
+    opacity: 0.7;
+  }
+}
+
+/* ==========================================================================
+   Dashboard Header, Buttons, Format Icons & Borderless 3-Dot Card Menu
+   ========================================================================== */
+.dashboard .project-actions .icon-button,
+.dashboard .template-info > .icon-button {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px 0 0;
+  color: #52627a;
+  box-shadow: none !important;
+}
+
+.dashboard .project-actions .icon-button:is(:hover, .active, :focus-visible),
+.dashboard .template-info > .icon-button:is(:hover, .active, :focus-visible) {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #16243a;
+}
+
+.dashboard .workspace-templates {
+  border-radius: 999px !important;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(20, 42, 78, 0.12);
+  background: #ffffff;
+  color: #175cd3;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dashboard .workspace-templates:hover {
+  background: #f0f6ff;
+  border-color: rgba(23, 92, 211, 0.28);
+}
+
+.dashboard .mobile-create-button {
+  border-radius: 999px !important;
+  min-height: 36px;
+  padding: 0 15px;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 5px;
+}
+
+.dashboard .avatar-button {
+  border-radius: 999px !important;
+  font-weight: 700;
+}
+
+.dashboard .format-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: transparent;
+}
+
+.dashboard .format-icon .format-artwork {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* Keep '+' tile balanced with original format artwork icons */
+.dashboard .format-icon:not(:has(.format-artwork)) {
+  background: #eef4ff;
+  color: #175cd3;
+  border: 1px solid rgba(23, 92, 211, 0.14);
+}
+
+.dashboard .format-card:hover .format-icon:not(:has(.format-artwork)) {
+  background: #e0ecff;
+}
+
+/* ==========================================================================
+   Import Document Modal — clean Axis Blue styling & mobile ergonomics
+   ========================================================================== */
+.document-import {
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.document-drop {
+  border: 1.5px dashed #bfd3ee;
+  border-radius: 16px;
+  background: #f7faff;
+  padding: 16px;
+  transition: border-color 0.16s var(--axis-ease-spring), background-color 0.16s var(--axis-ease-spring);
+}
+
+.document-drop:hover,
+.document-drop.has-file {
+  border-color: #175cd3;
+  background: #eef5ff;
+}
+
+.document-drop-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #e5f0ff;
+  color: #175cd3;
+}
+
+.document-drop > svg {
+  color: #175cd3;
+}
+
+.document-check input,
+.document-import-progress progress {
+  accent-color: #175cd3;
+}
+
+.document-import-progress {
+  background: #eef4ff;
+  color: #1e3a5f;
+}
+
+.document-import-formats {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #f4f7fc;
+  border: 1px solid rgba(20, 42, 78, 0.08);
+  color: #5b6d85;
+  font-size: 11.5px;
+  line-height: 1.48;
+}
+
+.document-import-formats > svg {
+  flex: none;
+  margin-top: 2px;
+  color: #175cd3;
+}
+
+.document-import-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(20, 42, 78, 0.08);
+}
+
+@media (max-width: 720px) {
+  .document-import-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .document-import-footer :is(.primary, .secondary) {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 600;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   Spreadsheet Editor Polish (Toolbar, Formula Bar, Tabs, Statusbar & Confirm)
+   ========================================================================== */
+.spreadsheet-app .spreadsheet-toolbar {
+  padding: 7px 10px;
+  gap: 6px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(20, 42, 78, 0.08);
+  scrollbar-width: none !important;
+}
+
+.spreadsheet-app .spreadsheet-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.spreadsheet-app .sheet-tool,
+.spreadsheet-app .sheet-color-tool {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #334155;
+  transition: background-color 0.14s var(--axis-ease-spring), color 0.14s;
+}
+
+.spreadsheet-app .sheet-tool:hover,
+.spreadsheet-app .sheet-color-tool:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.spreadsheet-app .sheet-tool.selected {
+  background: #e8f1ff;
+  color: #175cd3;
+}
+
+.spreadsheet-app .sheet-format-select {
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 42, 78, 0.12);
+  background: #f8fafc;
+  padding: 0 11px;
+  color: #1e293b;
+  font-weight: 560;
+}
+
+.spreadsheet-app .sheet-format-select:hover {
+  border-color: rgba(23, 92, 211, 0.34);
+  background: #f0f6ff;
+}
+
+.spreadsheet-app .formula-bar {
+  padding: 7px 10px;
+  gap: 8px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(20, 42, 78, 0.08);
+}
+
+.spreadsheet-app .formula-bar .cell-address,
+.spreadsheet-app .formula-bar > span:first-child {
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid rgba(20, 42, 78, 0.08);
+  color: #0f172a;
+  font-weight: 650;
+}
+
+.spreadsheet-app .formula-bar input {
+  border-radius: 10px;
+  border: 1px solid rgba(20, 42, 78, 0.11);
+  background: #f8fafc;
+  padding-inline: 11px;
+  transition: border-color 0.14s, background-color 0.14s, box-shadow 0.16s;
+}
+
+.spreadsheet-app .formula-bar input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #175cd3;
+  box-shadow: 0 0 0 3px rgba(23, 92, 211, 0.14);
+}
+
+.spreadsheet-app .spreadsheet-bottom-bar {
+  background: #ffffff;
+  border-top: 1px solid rgba(20, 42, 78, 0.09);
+  padding: 0 8px;
+}
+
+.spreadsheet-app .sheet-tab {
+  border-radius: 10px 10px 0 0;
+}
+
+.spreadsheet-app .sheet-tab.active {
+  background: #eef4ff;
+  border-bottom: 2px solid #175cd3;
+  color: #175cd3;
+}
+
+.spreadsheet-app .spreadsheet-statusbar {
+  background: #f8fafc;
+  border-top: 1px solid rgba(20, 42, 78, 0.06);
+  color: #64748b;
+  font-size: 11px;
+  padding: 5px 12px;
+}
+
+@media (max-width: 720px) {
+  .editor.spreadsheet-shell .editor-header {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 8px;
+    min-height: calc(76px + env(safe-area-inset-top, 0px));
+    row-gap: 4px;
+  }
+
+  /* Avoid duplicate Undo/Redo buttons on phones (already in the top header) */
+  .spreadsheet-app.embedded .spreadsheet-toolbar .sheet-tool-group[aria-label='Histórico'] {
+    display: none;
+  }
+
+  .sheet-desktop-hint {
+    display: none;
+  }
+
+  .spreadsheet-app .spreadsheet-statusbar {
+    padding: 4px 12px;
+    font-size: 10.5px;
+  }
+
+  .sheet-confirm-backdrop {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+
+  .sheet-confirm-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 22px 18px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .sheet-confirm-dialog > div {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .sheet-confirm-dialog > div button {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 13px !important;
+    font-size: 13px;
+    font-weight: 600;
+    justify-content: center;
+  }
+}
+
+.create-design-modal .create-format-symbol:has(.axis-apple-icon) {
+  background: transparent !important;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Balanced positioning for Create Design modal format cards */
+.create-design-modal .create-formats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.create-design-modal .create-formats > button {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 16px;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 3px;
+  min-height: 82px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(20, 42, 78, 0.09);
+  background: #ffffff;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+  transition:
+    border-color 0.16s var(--axis-ease-spring),
+    background-color 0.16s var(--axis-ease-spring),
+    box-shadow 0.18s var(--axis-ease-spring),
+    transform 0.14s var(--axis-ease-spring);
+}
+
+.create-design-modal .create-formats > button:hover {
+  border-color: rgba(23, 92, 211, 0.28);
+  background: #f8fbff;
+  box-shadow: 0 8px 20px rgba(23, 92, 211, 0.08);
+}
+
+.create-design-modal .create-formats > button > .create-format-symbol,
+.create-design-modal .create-format-symbol:has(.format-artwork),
+.create-design-modal .create-format-symbol:has(.axis-apple-icon) {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 14px;
+  background: transparent;
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+.create-design-modal .create-formats > button > .create-format-symbol .format-artwork {
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  object-fit: contain;
+}
+
+.create-design-modal .create-formats > button > strong {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  font-size: 13px;
+  font-weight: 640;
+  color: #0f172a;
+  line-height: 1.25;
+  width: auto;
+  margin: 0;
+}
+
+.create-design-modal .create-formats > button > small {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.create-design-modal .create-formats > button > svg {
+  position: static !important;
+  inset: auto !important;
+  grid-column: 3;
+  grid-row: 1 / 3;
+  color: #94a3b8;
+  justify-self: end;
+}
+
+@media (max-width: 720px) {
+  .create-design-modal .create-formats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .create-design-modal .create-formats > button {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    min-height: 120px;
+    padding: 14px 10px !important;
+    border-radius: 18px;
+  }
+
+  .create-design-modal .create-formats > button > .create-format-symbol,
+  .create-design-modal .create-format-symbol:has(.format-artwork),
+  .create-design-modal .create-format-symbol:has(.axis-apple-icon) {
+    position: static !important;
+    transform: none !important;
+    width: 46px !important;
+    height: 46px !important;
+    margin-bottom: 2px !important;
+    flex-shrink: 0;
+  }
+
+  .create-design-modal .create-formats > button > .create-format-symbol .format-artwork {
+    width: 46px !important;
+    height: 46px !important;
+    object-fit: contain;
+  }
+
+  .create-design-modal .create-formats > button > strong {
+    align-self: center;
+    font-size: 12.5px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .create-design-modal .create-formats > button > small {
+    align-self: center;
+    font-size: 10.5px;
+    text-align: center;
+  }
+
+  .create-design-modal .create-formats > button > svg {
+    display: none !important;
+  }
+}
+
+.dashboard .format-card strong {
+  font-size: 11.5px;
+  font-weight: 560;
+  color: #1e293b;
+}
+
+.dashboard .format-card {
+  gap: 7px;
+}
+
+@media (max-width: 760px) {
+  .axis-apple-icon,
+  .dashboard .format-icon:has(.axis-apple-icon),
+  .dashboard .format-card.custom-format .format-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px !important;
+  }
+
+  .dashboard .format-card {
+    flex: 0 0 68px;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .dashboard .format-card strong {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard .dashboard-header {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px;
+    row-gap: 10px;
+    border-bottom: 1px solid rgba(20, 42, 78, 0.07);
+    background: #ffffff;
+  }
+
+  .dashboard .header-actions {
+    gap: 8px;
+    align-items: center;
+  }
+
+  .dashboard .document-import-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 1px solid rgba(20, 42, 78, 0.08);
+    color: #334155;
+  }
+
+  .dashboard .avatar-button {
+    width: 36px;
+    height: 36px;
+    font-size: 11px;
+  }
+
+  .dashboard .workspace-search {
+    height: 42px;
+    padding: 0 15px;
+    border-radius: 999px !important;
+    background: #f1f5f9;
+    border: 1px solid transparent;
+    box-shadow: none;
+  }
+
+  .dashboard .workspace-search:focus-within {
+    background: #ffffff;
+    border-color: #175cd3;
+    box-shadow: 0 0 0 3px rgba(23, 92, 211, 0.14);
+  }
+
+  .dashboard .format-list {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 12px;
+    margin-inline: -16px;
+    padding: 6px 16px 16px;
+  }
+
+  .dashboard .format-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dashboard .format-card {
+    flex: 0 0 68px;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .dashboard .format-icon,
+  .dashboard .format-icon .format-artwork {
+    width: 48px;
+    height: 48px;
+  }
+
+  .dashboard .format-card strong {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+}

@@ -14,7 +14,7 @@
 .video-buffering>svg { width:calc(24px * var(--video-ui-scale)); height:calc(24px * var(--video-ui-scale)); }
 .video-player-controls { position:absolute; inset:auto 0 0; padding:calc(20px * var(--video-ui-scale)) calc(8px * var(--video-ui-scale)) calc(6px * var(--video-ui-scale)); background:linear-gradient(transparent,#000d); opacity:0; transition:opacity .18s; }
 .video-player-shell.controls-visible .video-player-controls,.video-player-shell:has(:focus-visible) .video-player-controls,.is-editor-playback:not(.is-playing) .video-player-controls { opacity:1; }
-.video-player-controls input[type=range] { accent-color:var(--focus-ring); cursor:pointer; padding:0; margin:0; }
+.video-player-controls input[type=range] { accent-color:#91b4ff; cursor:pointer; padding:0; margin:0; }
 .video-player-controls .video-progress { display:block; width:100%; height:calc(10px * var(--video-ui-scale)); margin-bottom:calc(3px * var(--video-ui-scale)); }
 .video-controls-row { display:flex; align-items:center; gap:calc(2px * var(--video-ui-scale)); min-width:0; }
 .video-time { font-size:calc(10px * var(--video-ui-scale)); font-variant-numeric:tabular-nums; white-space:nowrap; flex:1; margin:0 calc(4px * var(--video-ui-scale)); }

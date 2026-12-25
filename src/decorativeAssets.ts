@@ -26,11 +26,6 @@ const scribbles = [
   ['heart', 'Coração desenhado', 'M59 101 C-21 53 13 5 59 39 C99 -4 145 50 59 101 Z'],
   ['star', 'Estrela desenhada', 'M60 10 L72 44 L110 46 L81 68 L91 108 L60 85 L26 107 L39 68 L10 43 L48 44 Z'],
 ] as const;
-const paper = Array.from({ length: 6 }, (_, i) => asset(`paper-${i}`, ['Papel rasgado', 'Recorte irregular', 'Papel de colagem', 'Etiqueta rasgada', 'Papel com fita', 'Recorte de caderno'][i], [
-  p(`M9 ${22+i} L21 19 L31 24 L43 18 L56 23 L70 18 L82 23 L99 19 L110 24 L107 95 L95 100 L84 95 L73 101 L59 96 L45 100 L32 95 L18 101 L10 96 Z`, { fill: i % 2 ? '#ffe1b0' : 'currentColor' }),
-  ...(i >= 3 ? [p('M32 12 L87 15 L85 32 L30 28 Z', { fill: '#a7d9ef', opacity: .8 })] : []),
-  ...(i === 5 ? Array.from({ length: 4 }, (_, j) => p(`M21 ${43+j*12} H97`, { fill: 'none', stroke: '#567cba', strokeWidth: 1, opacity: .5 })) : []),
-], ['papel', 'rasgado', 'colagem', 'scrapbook', 'recorte']));
 const windows = Array.from({ length: 4 }, (_, i) => asset(`window-${i}`, ['Janela de navegador', 'Janela de mensagem', 'Cartão de interface', 'Moldura de computador'][i], [
   { tag: 'rect', attrs: { x: 8, y: 20, width: 104, height: 83, rx: i * 3 + 2, fill: '#edf5ff', stroke: 'currentColor', strokeWidth: 3 } },
   p('M8 39 H112', { fill: 'none', stroke: 'currentColor', strokeWidth: 2 }),
@@ -46,4 +41,4 @@ const blobs = Array.from({ length: 8 }, (_, i) => {
   const d = `M${mid(7).join(' ')} ` + points.map(([x,y],j) => `Q${x} ${y} ${mid(j).join(' ')}`).join(' ') + ' Z';
   return asset(`organic-${i}`, `Forma orgânica ${i+1}`, [p(d)], ['orgânico', 'blob', 'abstrato', 'mancha']);
 });
-export const decorativeAssets = [...brush, ...leaves, ...scribbles.map(([id,name,d]) => asset(id,name,[p(d)],['rabisco','desenhado','doodle',name], 'outline')), ...paper, ...windows, ...blobs];
+export const decorativeAssets = [...brush, ...leaves, ...scribbles.map(([id,name,d]) => asset(id,name,[p(d)],['rabisco','desenhado','doodle',name], 'outline')), ...windows, ...blobs];

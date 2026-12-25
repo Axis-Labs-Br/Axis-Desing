@@ -1,24 +1,24 @@
 .floating-tools { position:absolute; z-index:8; left:14px; top:16px; width:58px; max-height:calc(100% - 32px); display:flex; flex-direction:column; color:#263244; }
 .floating-tools button { border:0; color:inherit; cursor:pointer; display:grid; place-items:center; flex:none; }
-.floating-tools button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.floating-tools button:focus-visible { outline:2px solid #5368d8; outline-offset:2px; }
 .floating-tools-close { width:32px; height:32px; border-radius:50%; background:#ffffff; border:1px solid #e2e6ef; margin:0 auto 10px; box-shadow:0 2px 8px #18203020; }
 .drawing-rail { display:flex; flex-direction:column; gap:3px; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:none; background:#ffffff; border:1px solid #e2e6ef; border-radius:18px; padding:7px; box-shadow:0 6px 24px #17202f14; }
 .drawing-rail::-webkit-scrollbar { display:none; }
 .drawing-rail button { background:transparent; width:42px; height:42px; border-radius:12px; }
 .drawing-rail button:hover { background:#f2f4f9; }
-.drawing-rail button.active { color:var(--primary); background:var(--primary-soft); box-shadow:inset 0 0 0 1px var(--focus-ring); }
+.drawing-rail button.active { color:#4054c7; background:#eef1ff; box-shadow:inset 0 0 0 1px #8b9be8; }
 .drawing-icon-pencil { color:#ff5367; }.drawing-icon-marker { color:#687386; }.drawing-icon-line { color:#28a9ff; }
 .drawing-rail-divider { width:24px; height:1px; flex:none; background:#e2e6ef; margin:4px auto; }
 .drawing-note-palette,.drawing-settings { position:absolute; top:48px; left:66px; max-height:calc(100% - 48px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; background:#ffffff; border:1px solid #e2e6ef; border-radius:16px; box-shadow:0 8px 28px #17202f18; }
 .drawing-note-palette { display:flex; flex-direction:column; padding:6px; gap:4px; }
 .drawing-note-palette button { width:42px; height:42px; background:transparent; border-radius:11px; }
-.drawing-note-palette button:hover,.drawing-note-palette button[aria-pressed=true] { background:var(--primary-soft); box-shadow:inset 0 0 0 1px var(--primary); }
+.drawing-note-palette button:hover,.drawing-note-palette button[aria-pressed=true] { background:#eef1ff; box-shadow:inset 0 0 0 1px #5368d8; }
 .drawing-settings { width:226px; padding:16px; }
 .drawing-settings-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; font-size:13px; }
 .drawing-settings-heading button { background:transparent; width:24px; height:24px; }
 .drawing-settings label { display:flex; align-items:center; justify-content:space-between; font-size:12px; margin:12px 0; }
 .drawing-settings input[type=color] { width:34px; height:28px; padding:0; border:0; background:none; cursor:pointer; }
-.drawing-settings input[type=range] { width:100%; accent-color:var(--primary); }
+.drawing-settings input[type=range] { width:100%; accent-color:#5368d8; }
 .drawing-color-presets { display:flex; gap:10px; margin-top:16px; }
 .drawing-color-presets button { width:24px; height:24px; border-radius:50%; border:1px solid #d8deea; }
 @media(min-width:721px) {
@@ -34,7 +34,7 @@
 .signature-heading button { background:transparent; border:0; color:inherit; display:grid; place-items:center; width:28px; height:28px; padding:0; }
 .signature-tabs { display:flex; flex:none; border-bottom:1px solid #e2e6ef; padding:0 14px; gap:4px; }
 .signature-tabs button { flex:1; padding:8px 0 12px; white-space:nowrap; border:0; border-bottom:3px solid transparent; background:none; color:#64748b; font-size:12px; }
-.signature-tabs button.active { color:var(--primary); border-bottom-color:var(--primary); }
+.signature-tabs button.active { color:#4054c7; border-bottom-color:#5368d8; }
 .signature-content { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:18px; }
 .signature-preview { width:100%; height:180px; display:flex; align-items:center; justify-content:center; background:#f3f4f7; color:#748095; border-radius:12px; overflow:hidden; font-size:12px; text-align:center; }
 .signature-preview>svg { width:90%; height:80%; }
@@ -47,9 +47,9 @@ svg.signature-pad { display:block; height:auto; aspect-ratio:600 / 240; min-heig
 .signature-font-trigger strong { display:block; font-size:13px; font-weight:500; }
 .signature-font-trigger small { display:block; margin-top:3px; color:#8791a3; font-size:10px; }
 .signature-font-trigger>svg { flex:none; color:#8791a3; transition:transform .18s; }
-.signature-font-trigger[aria-expanded=true] { border-color:var(--focus-ring); box-shadow:0 0 0 3px #edf2fc; }
+.signature-font-trigger[aria-expanded=true] { border-color:#91a6d9; box-shadow:0 0 0 3px #edf2fc; }
 .signature-font-trigger[aria-expanded=true]>svg { transform:rotate(180deg); }
-.signature-font-trigger:focus-visible,.signature-font-option:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.signature-font-trigger:focus-visible,.signature-font-option:focus-visible { outline:2px solid #4d73c5; outline-offset:2px; }
 .signature-font-menu { margin-top:8px; padding:6px; border:1px solid #e1e6ef; border-radius:12px; background:#fff; box-shadow:0 6px 18px #2632440c; }
 .signature-font-menu-heading { display:flex; justify-content:space-between; align-items:center; padding:7px 7px 10px; font-size:10px; font-weight:500; color:#8791a3; }
 .signature-font-menu-heading>span { background:#f1f4f9; border-radius:5px; padding:2px 5px; font-size:9px; }
@@ -62,17 +62,17 @@ svg.signature-pad { display:block; height:auto; aspect-ratio:600 / 240; min-heig
 .signature-font-option { display:block; width:100%; padding:9px 10px; border:0; border-radius:8px; background:transparent; color:#263244; text-align:left; cursor:pointer; }
 .signature-font-option+.signature-font-option { margin-top:3px; }
 .signature-font-option:hover { background:#f5f7fb; }
-.signature-font-option[aria-selected=true] { background:#edf3fd; color:var(--primary); }
+.signature-font-option[aria-selected=true] { background:#edf3fd; color:#315da9; }
 .signature-font-option-title { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:10px; font-weight:500; }
 .signature-font-option-title small { margin-left:6px; color:#8791a3; font-size:9px; font-weight:400; }
 .signature-font-sample { display:block; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:25px; line-height:1.6; }
 .signature-colors { display:flex; gap:12px; margin-top:13px; align-items:center; }
 .signature-colors button { width:30px; height:30px; border:2px solid #d2d9e5; border-radius:50%; }
-.signature-colors button[aria-pressed=true] { outline:2px solid var(--primary); outline-offset:3px; }
-.signature-custom-color { width:32px; height:32px; border-radius:50%; background:conic-gradient(#ff5473,#ffdc68,#63d39f,var(--primary),#c27af1,#ff5473); padding:5px; cursor:pointer; }
+.signature-colors button[aria-pressed=true] { outline:2px solid #5368d8; outline-offset:3px; }
+.signature-custom-color { width:32px; height:32px; border-radius:50%; background:conic-gradient(#ff5473,#ffdc68,#63d39f,#5f9af6,#c27af1,#ff5473); padding:5px; cursor:pointer; }
 .signature-custom-color input { display:block; width:22px; height:22px; border:0; padding:0; border-radius:50%; background:none; cursor:pointer; }
 .signature-save { display:flex; gap:10px; align-items:flex-start; margin:26px 0 18px; font-size:12px; font-weight:500; line-height:1.5; cursor:pointer; }
-.signature-save input { margin-top:3px; accent-color:var(--primary); }
+.signature-save input { margin-top:3px; accent-color:#5368d8; }
 .signature-save small { display:block; color:#64748b; font-size:10px; margin-top:3px; }
 .signature-insert { width:100%; min-height:42px; display:flex; align-items:center; justify-content:center; gap:8px; }
 .signature-upload { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; background:#ffffff; border:1px solid #dce2ec; color:#263244; border-radius:9px; padding:12px; margin-top:18px; font-size:12px; }

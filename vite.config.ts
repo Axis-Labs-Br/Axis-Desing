@@ -8,5 +8,9 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: ['.trycloudflare.com'],
   },
-  preview: { port: 4332, strictPort: true },
+  preview: {
+    port: 4332,
+    strictPort: true,
+    allowedHosts: ['.trycloudflare.com'],
+  },
 });

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Plus, ArrowUpRight, X, Upload, Table2, FileText } from 'lucide-react';
+import { CheckCircle2, Plus, ArrowUpRight, X, Upload } from 'lucide-react';
 import { AuthScreen } from './AuthScreen';
-import './creation-studio.css';
 import { LoadingScreen, Modal } from './ui';
 import { clonePage, createDocument, duplicateDocument, formats, parseDocument } from './model';
 import { formatIcons } from './formatIcons';
@@ -344,12 +343,10 @@ function WorkspaceApp() {
           ? `Documento aberto. ${count} observação${count === 1 ? '' : 'ões'} sobre a importação.`
           : 'Documento aberto no editor.',
       );
-      return true;
     } catch {
       toast(
         'Não foi possível salvar o documento importado. Libere espaço no navegador e tente novamente.',
       );
-      return false;
     }
   };
   const validDimensions =
@@ -414,7 +411,7 @@ function WorkspaceApp() {
           user={user}
           onOpen={(project) => void openProject(project)}
           onCreate={() => setCreate(true)}
-          onFormat={(w, h, t, mode, printFormat) => void openNew(createDocument(t, w, h, undefined, mode, printFormat))}
+          onFormat={(w, h, t, mode) => void openNew(createDocument(t, w, h, undefined, mode))}
           onTemplate={fromTemplate}
           onDocumentTemplate={fromDocumentTemplate}
           onImport={(file) => void importProject(file)}
@@ -459,30 +456,26 @@ function WorkspaceApp() {
           wide
           className="workspace-modal create-design-modal"
           title="Criar design"
-          subtitle="Um espaço em branco, pronto para a sua próxima ideia."
+          subtitle="Escolha o formato do projeto."
           onClose={() => {
             setCreate(false);
             setCustom(false);
           }}
         >
-          <div className="creation-scroll-body">
-          <div className="creation-section-heading"><div><span>COMECE PELO FORMATO</span><h3>O que vamos criar?</h3></div><small>{formats.length + 2} formatos</small></div>
           <div className="create-formats">
             {formats.map((f) => {
               const Icon = formatIcons[f.icon];
               return (
               <button
                 key={f.name}
-                className={f.printFormat ? 'create-format-print' : undefined}
-                onClick={() => void openNew(createDocument(f.name, f.width, f.height, undefined, f.mode, f.printFormat))}
+                onClick={() => void openNew(createDocument(f.name, f.width, f.height, undefined, f.mode))}
               >
                 <span className="create-format-symbol">
                   <Icon size={21} strokeWidth={1.7} />
                 </span>
-                <span className="create-format-caption">{f.printFormat ? 'IMPRESSÃO' : f.mode === 'whiteboard' ? 'IDEIAS E PLANEJAMENTO' : f.icon === 'presentation' ? 'APRESENTAÇÕES' : 'DESIGN DIGITAL'}</span>
                 <strong>{f.name}</strong>
                 <small>
-                  {f.printFormat ? '21 × 29,7 cm · Tamanho real' : f.mode === 'whiteboard' ? 'Área livre para suas ideias' : `${f.width} × ${f.height} px`}
+                  {f.mode === 'whiteboard' ? 'Área livre para suas ideias' : `${f.width} × ${f.height} px`}
                 </small>
                 <ArrowUpRight size={17} />
               </button>
@@ -494,7 +487,7 @@ function WorkspaceApp() {
               onClick={() => void openNew(createSpreadsheetDocument())}
             >
               <span className="create-format-symbol">
-                <Table2 size={21} />
+                <formatIcons.spreadsheet size={48} />
               </span>
               <strong>Planilha</strong>
               <small>Dados, fórmulas e gráficos</small>
@@ -506,21 +499,20 @@ function WorkspaceApp() {
               onClick={() => void openNew(createRichDocument())}
             >
               <span className="create-format-symbol">
-                <FileText size={21} />
+                <formatIcons.poster size={48} />
               </span>
               <strong>Documento</strong>
               <small>Texto, imagens e modelos</small>
               <ArrowUpRight size={17} />
             </button>
           </div>
-          <aside className="creation-print-note"><span className="creation-paper-symbol" aria-hidden="true">A4</span><div><strong>Vai imprimir? Comece com a folha A4.</strong><p>21 × 29,7 cm. Ajuste as imagens em centímetros no editor e escolha a resolução ao exportar. PDF até 1200 dpi; imagens até 600 dpi. Mais dpi não recupera detalhes de uma foto pequena.</p></div></aside>
           <button
             className={`custom-size-toggle ${custom ? 'active' : ''}`}
             aria-expanded={custom}
             onClick={() => setCustom(!custom)}
           >
             <Plus size={17} />
-            Usar tamanho personalizado<span>Pixels · px</span>
+            Usar tamanho personalizado<span>px</span>
           </button>
           {custom && (
             <form
@@ -537,8 +529,6 @@ function WorkspaceApp() {
                   );
               }}
             >
-              <div className="creation-custom-heading"><div><strong>Tamanho personalizado</strong><small>Defina as dimensões da sua próxima criação.</small></div><span className="creation-unit-badge">Unidade · px</span></div>
-              <div className="creation-size-presets" role="group" aria-label="Proporções rápidas">{[{label:'Quadrado',w:1080,h:1080},{label:'Vertical',w:1080,h:1920},{label:'Horizontal',w:1920,h:1080}].map(size=><button key={size.label} type="button" aria-pressed={Number(width)===size.w&&Number(height)===size.h} onClick={()=>{setWidth(String(size.w));setHeight(String(size.h));}}>{size.label}<small>{size.w} × {size.h}</small></button>)}</div>
               <label className="field-label">
                 Nome do design
                 <input
@@ -551,53 +541,42 @@ function WorkspaceApp() {
               </label>
               <div className="dimension-fields">
                 <label className="field-label">
-                  Largura (px)
+                  Largura
                   <input
                     aria-label="Largura do design"
                     className="text-input"
                     type="number"
                     min="100"
                     max="8000"
-                    step="1"
-                    inputMode="numeric"
-                    required
-                    aria-invalid={!validDimensions}
-                    aria-describedby="custom-dimensions-hint"
                     value={width}
                     onChange={(e) => setWidth(e.target.value)}
                   />
                 </label>
                 <X size={17} />
                 <label className="field-label">
-                  Altura (px)
+                  Altura
                   <input
                     aria-label="Altura do design"
                     className="text-input"
                     type="number"
                     min="100"
                     max="8000"
-                    step="1"
-                    inputMode="numeric"
-                    required
-                    aria-invalid={!validDimensions}
-                    aria-describedby="custom-dimensions-hint"
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
                   />
                 </label>
-
+                <button className="primary" disabled={!validDimensions}>
+                  Criar design <ArrowUpRight size={16} />
+                </button>
               </div>
-              <div className="creation-custom-footer">
-              <small id="custom-dimensions-hint" className={`field-hint ${!validDimensions ? 'creation-dimension-error' : ''}`} aria-live="polite">{validDimensions ? `${Number(width).toLocaleString('pt-BR')} × ${Number(height).toLocaleString('pt-BR')} px · Use o formato A4 para medidas de impressão em centímetros.` : 'Use números inteiros entre 100 e 8.000 px em cada dimensão.'}</small>
-              <button className="primary" disabled={!validDimensions}>Criar design <ArrowUpRight size={16} /></button>
-              </div>
+              <small className="field-hint">Entre 100 e 8.000 px em cada dimensão.</small>
             </form>
           )}
           <div className="create-import">
             <Upload size={16} />
-            <span>Continuar um projeto Axis</span>
+            <span>Já tem um projeto Axis?</span>
             <label>
-              Importar .axis
+              Importar arquivo
               <input
                 type="file"
                 accept=".axis,.json"
@@ -611,12 +590,12 @@ function WorkspaceApp() {
           </div>
           <div className="create-import">
             <Upload size={16} />
-            <span>PDF, imagem ou outro documento</span>
+            <span>Trazer um PDF ou outro documento para editar</span>
             <label>
               Escolher arquivo
               <input
                 type="file"
-                accept=".pdf,.docx,.pptx,.odt,.txt,.md,.markdown,.html,.htm,.svg,.png,.jpg,.jpeg,.webp,.gif,.jxl"
+                accept=".pdf,.docx,.pptx,.odt,.txt,.md,.markdown,.html,.htm,.svg,.png,.jpg,.jpeg,.webp,.gif"
                 hidden
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -625,7 +604,6 @@ function WorkspaceApp() {
                 }}
               />
             </label>
-          </div>
           </div>
         </Modal>
       )}
@@ -636,7 +614,7 @@ function WorkspaceApp() {
             setImportOpen(false);
             setImportFile(null);
           }}
-          onOpen={finishImport}
+          onOpen={(result) => void finishImport(result)}
         />
       )}
       {message && (

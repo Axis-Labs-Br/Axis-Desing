@@ -20,10 +20,16 @@ const grid = (size: number, both: boolean) => Array.from({ length: size }, (_, i
   return line(`M8 ${offset}H112${both ? `M${offset} 8V112` : ''}`, .65);
 });
 
+const collageAccents = [
+  graphic('filmstrip','Tira de filme','filme cinema colagem vintage', [shape('M0 0H120V66H0Z'),{tag:'rect',attrs:{x:9,y:13,width:102,height:40,fill:'#f5f0e5'}},...Array.from({length:10},(_,i)=>({tag:'rect' as const,attrs:{x:3+i*12,y:3,width:6,height:6,fill:'#f5f0e5'}})),...Array.from({length:10},(_,i)=>({tag:'rect' as const,attrs:{x:3+i*12,y:57,width:6,height:6,fill:'#f5f0e5'}}))],[120,66]),
+  graphic('postmark','Carimbo postal','carimbo postal selo vintage', [line('M55 30a25 25 0 1 1-50 0 25 25 0 1 1 50 0 M50 30a20 20 0 1 1-40 0 20 20 0 1 1 40 0 M61 14Q75 8 89 14T119 14 M61 25Q75 19 89 25T119 25 M61 36Q75 30 89 36T119 36 M61 47Q75 41 89 47T119 47',1)],[120,60]),
+  graphic('photo-corners','Cantos de álbum','fotografia album colagem vintage cantos', [shape('M0 25V0H25ZM95 0H120V25ZM120 95V120H95ZM25 120H0V95Z')]),
+  graphic('stitch','Costura pontilhada','costura papel colagem linha vintage', Array.from({length:18},(_,i)=>line(`M${i*7} 4v8`,1)),[126,16]),
+];
 export const editorialElements = [
+  ...collageAccents,
   graphic('grid', 'Grade editorial fina', 'grade grid linhas geometria', grid(11, true)),
   graphic('grid-wide', 'Grade modular larga', 'grade grid módulos linhas', grid(6, true), [120, 120]),
-  graphic('ruled', 'Pauta de caderno', 'papel grade linhas pauta', grid(9, false)),
   graphic('dots', 'Matriz de pontos', 'textura grade pontos pontilhado',
     Array.from({ length: 49 }, (_, i) => dot(12 + i % 7 * 16, 12 + Math.floor(i / 7) * 16, 1.5))),
   graphic('crosshatch', 'Hachura diagonal', 'textura hachura linhas diagonal',

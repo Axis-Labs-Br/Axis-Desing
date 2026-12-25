@@ -1,4 +1,3 @@
-import { normalizeJxlFile } from './jpegXL';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { uid } from './model';
 
@@ -9,7 +8,6 @@ export interface ImageUpload {
   width: number;
   height: number;
   createdAt?: number;
-  thumbnail?: string;
 }
 
 let databasePromise: Promise<IDBDatabase> | null = null;
@@ -115,29 +113,14 @@ export function useUploadLibrary(account: string, toast: (message: string) => vo
 }
 
 export async function prepareImageUpload(file: File): Promise<ImageUpload> {
-  const originalName = file.name || 'Imagem colada';
-  if (file.size > 15 * 1024 * 1024) throw new Error('Use PNG, JPG, WebP, GIF ou JPEG XL de até 15 MB.');
-  // Decode JXL to a browser-safe PNG before normal image loading or persistence.
-  // Keep the original file name in the library, independently of the storage MIME.
-  file = await normalizeJxlFile(file);
-  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type))
-    throw new Error('Use PNG, JPG, WebP, GIF ou JPEG XL de até 15 MB.');
-  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-  const prepared = isLocal && file.size >= 256 * 1024 ? fetch('/api/images/prepare', {
-    method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type},body:file,signal:AbortSignal.timeout(8000),
-  }).then(async response => response.ok ? response.json() : null).catch(()=>null) : Promise.resolve(null);
-  const src = await new Promise<string>((resolve, reject) => {
+  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 15 * 1024 * 1024)
+    throw new Error('Use PNG, JPG, WebP ou GIF de até 15 MB.');
+  let src = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
     reader.readAsDataURL(file);
   });
-  const native = await prepared;
-  if (native && Number.isInteger(native.width) && native.width > 0 && native.width <= 32767 &&
-      Number.isInteger(native.height) && native.height > 0 && native.height <= 32767 && native.width * native.height <= 40_000_000 &&
-      typeof native.thumbnail === 'string' && /^data:image\/png;base64,/.test(native.thumbnail) && native.thumbnail.length < 2 * 1024 * 1024) {
-    return {id:uid(),name:originalName.slice(0,80),src,width:native.width,height:native.height,thumbnail:native.thumbnail};
-  }
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -145,21 +128,15 @@ export async function prepareImageUpload(file: File): Promise<ImageUpload> {
     img.src = src;
   });
   if (!image.naturalWidth || !image.naturalHeight) throw new Error('Imagem inválida.');
-  const width = image.naturalWidth, height = image.naturalHeight;
-  if (width * height > 40_000_000 || Math.max(width, height) > 32767)
-    throw new Error('Use uma imagem de até 40 megapixels e 32.767 pixels por lado.');
-  if (src.length > 36 * 1024 * 1024)
-    throw new Error('A imagem convertida ficou muito grande para o projeto. Use uma versão menor.');
-  let thumbnail: string | undefined;
-  let bitmap: ImageBitmap | undefined;
-  try {
-    const ratio=Math.min(1,256/width,256/height);
-    const tw=Math.max(1,Math.round(width*ratio)),th=Math.max(1,Math.round(height*ratio));
-    bitmap=typeof createImageBitmap==='function' ? await createImageBitmap(file,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'}) : undefined;
-    const canvas=document.createElement('canvas');canvas.width=tw;canvas.height=th;
-    const context=canvas.getContext('2d');
-    if(context){context.drawImage(bitmap ?? image,0,0,tw,th);thumbnail=canvas.toDataURL('image/png');}
-  } catch { /* A thumbnail failure must never prevent importing the original. */ }
-  finally {bitmap?.close();}
-  return { id: uid(), name: originalName.slice(0, 80), src, width, height, thumbnail };
+  const scale = Math.min(1, 3000 / Math.max(image.naturalWidth, image.naturalHeight));
+  const width = Math.max(1, Math.round(image.naturalWidth * scale));
+  const height = Math.max(1, Math.round(image.naturalHeight * scale));
+  if (scale < 1) {
+    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Não foi possível preparar a imagem.');
+    context.drawImage(image, 0, 0, width, height);
+    src = canvas.toDataURL('image/png');
+  }
+  return { id: uid(), name: (file.name || 'Imagem colada').slice(0, 80), src, width, height };
 }

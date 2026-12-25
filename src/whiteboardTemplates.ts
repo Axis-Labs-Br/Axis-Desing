@@ -1,9 +1,9 @@
 import { element, uid } from './model';
 import type { DesignElement, Template } from './model';
 
-const ink = '#192b43', muted = '#69788d';
+const ink = '#192b43', muted = '#526278';
 const colors = ['#eaf1fa', '#f6efdf', '#e9f1eb', '#f5e9eb', '#efedf7', '#e7f0f0'];
-const accents = ['#315d91', '#9a702b', '#47745d', '#a35d68', '#726397', '#41777b'];
+const accents = ['#315d91', '#80591c', '#355e48', '#8a4652', '#5f4e83', '#305f63'];
 const text = (value: string, x: number, y: number, width: number, size = 26, fill = ink, weight = 400, extra: Partial<DesignElement> = {}) => element('text', {
   name: value.split('\n')[0], text: value, x, y, width, height: value.split('\n').length * size * 1.35,
   fontSize: size, fontFamily: 'DM Sans', fontWeight: weight, fill, lineHeight: 1.3, ...extra,
@@ -34,7 +34,7 @@ function columns(id: string, title: string, subtitle: string, labels: string[], 
   labels.forEach((label, i) => {
     const x = 90 + i * (width + gap), color = colors[i % colors.length];
     items.push(rect(x, 340, width, laneHeight, '#f7f9fc', 20), rect(x + 16, 356, width - 32, 90, '#ffffff', 12),
-      rect(x + 30, 379, 5, 42, accents[i], 2, { stroke: 'none' }), text(label, x + 50, 382, width - 150, 30, ink, 700),
+      rect(x + 30, 379, 5, 42, accents[i], 2, { stroke: 'none' }), text(label, x + 50, 382, width - 150, 27, ink, 700),
       rect(x + width - 80, 378, 48, 44, color, 10, { stroke: 'none' }), text(String(prompts[i].length).padStart(2, '0'), x + width - 80, 387, 48, 22, accents[i], 600, { textAlign: 'center' }));
     prompts[i].forEach((prompt, j) => items.push(note(prompt, x + 26, 484 + j * 244, color, width - 52)));
     items.push(text('Uma ideia por nota.', x + 28, 340 + laneHeight - 48, width - 56, 18, muted));
@@ -137,11 +137,11 @@ function leanCanvas(): Template {
     items.push(rect(block.x, block.y, block.w, block.h, '#f8fafc', 16), rect(block.x, block.y, block.w, 6, accent, 2, { stroke: 'none' }),
       text(block.number, block.x + 24, block.y + 24, 52, 17, accent, 600, { letterSpacing: 1 }),
       text(block.title, block.x + 24, block.y + 55, block.w - 48, 27, ink, 700),
-      text(block.body, block.x + 24, block.y + 99, block.w - 48, 19, muted));
+      text(block.body, block.x + 24, block.y + 99, block.w - 48, 18, muted));
     const noteWidth = Math.min(330, Math.floor((block.w - 64) / block.samples.length));
     block.samples.forEach((sample, sampleIndex) => items.push(block.h <= 300
       ? compactNote(sample, block.x + 24 + sampleIndex * (noteWidth + 12), block.y + 142, color, noteWidth)
-      : note(sample, block.x + 24 + sampleIndex * (noteWidth + 12), block.y + 150, color, noteWidth)));
+      : note(sample, block.x + 24 + sampleIndex * (noteWidth + 12), block.y + 166, color, noteWidth)));
   });
   return board('priorities', 'Lean Canvas · modelo de negócio', 'Estratégia', items);
 }

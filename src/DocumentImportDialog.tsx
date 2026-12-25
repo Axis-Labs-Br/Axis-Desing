@@ -3,17 +3,17 @@ import {
   AlertCircle,
   CheckCircle2,
   FileUp,
+  Info,
   LoaderCircle,
   LockKeyhole,
   UploadCloud,
-  X,
 } from 'lucide-react';
 import { Modal } from './ui';
 import type { ImportOptions, ImportProgress, ImportResult } from './import/documents';
 import './document-import.css';
 
 const formats =
-  '.axis,.json,.pdf,.docx,.pptx,.odt,.txt,.md,.markdown,.html,.htm,.svg,.png,.jpg,.jpeg,.webp,.gif,.jxl';
+  '.axis,.json,.pdf,.docx,.pptx,.odt,.txt,.md,.markdown,.html,.htm,.svg,.png,.jpg,.jpeg,.webp,.gif';
 const pdf = (file: File | null) => file?.name.toLowerCase().endsWith('.pdf') ?? false;
 
 export function DocumentImportDialog({
@@ -23,7 +23,7 @@ export function DocumentImportDialog({
 }: {
   file?: File | null;
   onClose: () => void;
-  onOpen: (result: ImportResult) => Promise<boolean>;
+  onOpen: (result: ImportResult) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(initialFile);
@@ -180,16 +180,21 @@ export function DocumentImportDialog({
             ))}
           </div>
         )}
+        <p className="document-import-formats">
+          <Info size={15} />
+          <span>
+            Documentos até 50 MB e 50 páginas; projetos .axis até 100 MB. Formatos: PDF, DOCX, PPTX, ODT, TXT,
+            Markdown, HTML, SVG, PNG, JPG, WebP, GIF e Axis.
+          </span>
+        </p>
         <div className="document-import-footer">
           <button className="secondary" onClick={close}>
             Cancelar
           </button>
           {result ? (
-            <>
             <button className="primary" onClick={() => onOpen(result)}>
               Abrir no editor <FileUp size={16} />
             </button>
-            </>
           ) : (
             <button className="primary" disabled={busy} onClick={() => void prepare()}>
               {busy ? (
@@ -202,10 +207,6 @@ export function DocumentImportDialog({
             </button>
           )}
         </div>
-        <p className="document-import-formats">
-          <X size={13} /> Documentos até 50 MB e 50 páginas; projetos .axis até 100 MB. Formatos: PDF, DOCX, PPTX, ODT, TXT,
-          Markdown, HTML, SVG, PNG, JPG, WebP, GIF, JPEG XL e Axis.
-        </p>
       </div>
     </Modal>
   );

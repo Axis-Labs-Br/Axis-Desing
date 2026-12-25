@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -115,12 +116,16 @@ export function SharedView({ pathname = location.pathname }: { pathname?: string
     return (
       <main className="share-missing">
         <Logo />
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 14, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+        >
           <LockKeyhole size={24} />
           <h1>Este link não está disponível</h1>
           <p>{error} O acesso pode ter sido revogado pelo proprietário.</p>
           <a href="/">Ir para AxisDesign <ArrowRight size={15} /></a>
-        </div>
+        </motion.div>
       </main>
     );
 
@@ -139,7 +144,7 @@ export function SharedView({ pathname = location.pathname }: { pathname?: string
           <Logo />
         </a>
         <div className="shared-title">
-          <span className="shared-eyebrow">{isPublic ? 'DESIGN PÚBLICO' : 'LINK COMPARTILHADO'}</span>
+          <span className="shared-eyebrow">{isPublic ? 'Design público' : 'Compartilhado com você'}</span>
           <strong title={doc.title}>{doc.title}</strong>
           <span className="shared-readonly"><LockKeyhole size={12} /> Visualização somente leitura</span>
         </div>
@@ -171,9 +176,15 @@ export function SharedView({ pathname = location.pathname }: { pathname?: string
         </div>
       </header>
 
-      <section className="shared-stage" aria-label="Prévia do design">
+      <motion.section
+        className="shared-stage"
+        aria-label="Prévia do design"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="shared-stage-meta">
-          <span><Globe2 size={14} /> PRÉVIA DO DESIGN</span>
+          <span><Globe2 size={14} /> Prévia do design</span>
           <span>{doc.documentContent ? 'Documento editável' : doc.mode === 'whiteboard' ? 'Quadro branco' : `${doc.width} × ${doc.height} px`} {!doc.documentContent && <><i /> {doc.pages.length} {doc.pages.length === 1 ? 'página' : 'páginas'}</>}</span>
         </div>
         <div className="shared-canvas-area">
@@ -193,7 +204,7 @@ export function SharedView({ pathname = location.pathname }: { pathname?: string
           <ShieldCheck size={15} />
           <span>{isPublic ? 'Este design é público. Use uma cópia para personalizar sem alterar o original.' : 'Esta prévia foi compartilhada em modo somente leitura.'}</span>
         </div>
-      </section>
+      </motion.section>
 
       <footer className={`shared-footer${doc.pages.length > 1 ? ' shared-footer-paged' : ''}`}>
         <span className="shared-footer-note"><LockKeyhole size={14} /> O design original permanece com o criador</span>

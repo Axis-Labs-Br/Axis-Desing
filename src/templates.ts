@@ -1,4 +1,4 @@
-import stockPhotos from './data/stock-photos.json';
+import museumPhotos from './data/met-open-access.json';
 import { element as el, uid } from './model';
 import type { DesignElement, Template } from './model';
 import { premiumTemplates, editorialPhotos } from './premiumTemplates';
@@ -75,10 +75,10 @@ export const formTemplates: Template[] = [
     text('Uma seleção mensal de novidades, dicas e inspiração.', 132, 463, 790, 28, '#666d85', { fontFamily: 'Inter' }),
     text('SEU NOME', 132, 568, 816, 18, '#404762', { fontWeight: 700, letterSpacing: 1 }),
     rect(132, 601, 816, 70, '#fbfcff', 12, { stroke: '#d9deed', strokeWidth: 2 }),
-    text('Digite seu nome', 158, 627, 760, 20, '#9298aa'),
+    text('Digite seu nome', 158, 627, 760, 20, '#626b81'),
     text('SEU E-MAIL', 132, 710, 816, 18, '#404762', { fontWeight: 700, letterSpacing: 1 }),
     rect(132, 744, 816, 70, '#fbfcff', 12, { stroke: '#d9deed', strokeWidth: 2 }),
-    text('voce@exemplo.com', 158, 770, 760, 20, '#9298aa'),
+    text('voce@exemplo.com', 158, 770, 760, 20, '#626b81'),
     rect(132, 858, 816, 76, '#5262d9', 13),
     text('QUERO RECEBER', 154, 884, 770, 23, '#ffffff', { textAlign: 'center', fontWeight: 700, letterSpacing: 2 }),
   ]),
@@ -87,20 +87,20 @@ export const formTemplates: Template[] = [
     text('Conte o que você\nprecisa criar.', 90, 184, 900, 68, '#372c29', { fontFamily: 'Playfair Display', textAlign: 'center', lineHeight: 1.08 }),
     text('NOME', 120, 408, 840, 18, '#625751', { fontWeight: 700, letterSpacing: 2 }),
     rect(120, 441, 840, 72, '#fffdfa', 10, { stroke: '#dfd1c3', strokeWidth: 2 }),
-    text('Seu nome', 146, 467, 785, 20, '#a79a8e'),
+    text('Seu nome', 146, 467, 785, 20, '#78675c'),
     text('E-MAIL', 120, 550, 840, 18, '#625751', { fontWeight: 700, letterSpacing: 2 }),
     rect(120, 583, 840, 72, '#fffdfa', 10, { stroke: '#dfd1c3', strokeWidth: 2 }),
-    text('seu@email.com', 146, 609, 785, 20, '#a79a8e'),
+    text('seu@email.com', 146, 609, 785, 20, '#78675c'),
     text('SUA MENSAGEM', 120, 693, 840, 18, '#625751', { fontWeight: 700, letterSpacing: 2 }),
     rect(120, 726, 840, 170, '#fffdfa', 10, { stroke: '#dfd1c3', strokeWidth: 2 }),
-    text('Escreva sua ideia aqui…', 146, 752, 785, 20, '#a79a8e'),
+    text('Escreva sua ideia aqui…', 146, 752, 785, 20, '#78675c'),
     rect(338, 932, 404, 68, '#8b4d36', 34),
     text('ENVIAR MENSAGEM', 358, 955, 364, 20, '#ffffff', { textAlign: 'center', fontWeight: 700, letterSpacing: 2 }),
   ]),
   template('form-quiz', 'Quiz de conhecimentos', 'Ensino', 1080, 1080, '#f4faef', [
     rect(72, 70, 936, 940, '#ffffff', 24),
-    rect(72, 70, 936, 180, '#08a65a', 24),
-    text('DESAFIO RÁPIDO', 120, 112, 840, 20, '#d7ffe7', { textAlign: 'center', fontWeight: 700, letterSpacing: 4 }),
+    rect(72, 70, 936, 180, '#087541', 24),
+    text('DESAFIO RÁPIDO', 120, 112, 840, 20, '#effff4', { textAlign: 'center', fontWeight: 700, letterSpacing: 4 }),
     text('Você sabe a resposta?', 110, 158, 860, 46, '#ffffff', { textAlign: 'center', fontFamily: 'Poppins', fontWeight: 700 }),
     text('1  •  QUAL É A RESPOSTA CORRETA?', 120, 302, 840, 21, '#293d32', { fontWeight: 700 }),
     ...['A.  Primeira alternativa', 'B.  Segunda alternativa', 'C.  Terceira alternativa'].flatMap((label, index) => [
@@ -109,7 +109,7 @@ export const formTemplates: Template[] = [
     ]),
     text('2  •  ESCREVA UMA FRASE PARA EXPLICAR', 120, 632, 840, 21, '#293d32', { fontWeight: 700 }),
     rect(120, 676, 840, 126, '#fbfdf9', 12, { stroke: '#cbdcca', strokeWidth: 2 }),
-    text('Sua resposta…', 146, 701, 790, 20, '#9aa69b'),
+    text('Sua resposta…', 146, 701, 790, 20, '#647867'),
     rect(300, 866, 480, 76, '#c5ef81', 38),
     text('CONFERIR RESPOSTAS', 330, 892, 420, 22, '#24422f', { textAlign: 'center', fontWeight: 700, letterSpacing: 1 }),
   ]),
@@ -124,7 +124,7 @@ export const formTemplates: Template[] = [
     text('FALSO', 582, 517, 334, 23, '#69449b', { textAlign: 'center', fontWeight: 700 }),
     text('Explique sua escolha:', 146, 670, 788, 22, '#415548', { fontWeight: 700 }),
     rect(146, 714, 788, 154, '#fbfdfb', 12, { stroke: '#d7e6d9', strokeWidth: 2 }),
-    text('Escreva aqui…', 170, 739, 738, 20, '#9ba99d'),
+    text('Escreva aqui…', 170, 739, 738, 20, '#647867'),
     text('PRÓXIMA PERGUNTA  →', 146, 917, 788, 19, '#13854b', { textAlign: 'center', fontWeight: 700, letterSpacing: 2 }),
   ]),
   template('form-rsvp', 'Confirmação de presença', 'Eventos', 1080, 1080, '#fff2ea', [
@@ -135,7 +135,7 @@ export const formTemplates: Template[] = [
     text('Casa Jardim · Rua das Flores, 120', 120, 424, 840, 21, '#74605b', { textAlign: 'center' }),
     text('SEU NOME', 140, 538, 800, 17, '#664943', { fontWeight: 700, letterSpacing: 2 }),
     rect(140, 568, 800, 68, '#fffaf7', 12, { stroke: '#ead7cc', strokeWidth: 2 }),
-    text('Digite seu nome', 164, 591, 752, 19, '#a9948b'),
+    text('Digite seu nome', 164, 591, 752, 19, '#7d6258'),
     text('VOCÊ VAI?', 140, 677, 800, 17, '#664943', { fontWeight: 700, letterSpacing: 2 }),
     rect(140, 710, 388, 76, '#f8e5dc', 14),
     text('SIM, ESTAREI LÁ', 160, 737, 348, 20, '#8b4030', { textAlign: 'center', fontWeight: 700 }),
@@ -148,21 +148,21 @@ export const formTemplates: Template[] = [
     rect(70, 70, 940, 940, '#ffffff', 22),
     text('SUA OPINIÃO IMPORTA', 120, 124, 840, 20, '#554ad0', { textAlign: 'center', fontWeight: 700, letterSpacing: 4 }),
     text('Como foi sua\nexperiência?', 120, 196, 840, 65, '#282547', { textAlign: 'center', fontFamily: 'Poppins', fontWeight: 700, lineHeight: 1.05 }),
-    text('Escolha uma nota de 1 a 5', 120, 390, 840, 22, '#77748d', { textAlign: 'center' }),
+    text('Escolha uma nota de 1 a 5', 120, 390, 840, 22, '#68647e', { textAlign: 'center' }),
     ...[1, 2, 3, 4, 5].map((n) => [
       rect(110 + (n - 1) * 172, 442, 144, 94, n === 5 ? '#554ad0' : '#f1f0ff', 16),
       text(String(n), 126 + (n - 1) * 172, 470, 112, 27, n === 5 ? '#ffffff' : '#554ad0', { textAlign: 'center', fontSize: 30, fontWeight: 700 }),
     ]).flat(),
     text('O QUE PODEMOS MELHORAR?', 140, 624, 800, 18, '#413d68', { fontWeight: 700, letterSpacing: 2 }),
     rect(140, 660, 800, 170, '#fbfaff', 12, { stroke: '#dfddf4', strokeWidth: 2 }),
-    text('Conte para nós…', 164, 685, 752, 20, '#9692aa'),
+    text('Conte para nós…', 164, 685, 752, 20, '#6d6685'),
     rect(320, 870, 440, 72, '#554ad0', 36),
     text('ENVIAR AVALIAÇÃO', 342, 895, 396, 20, '#ffffff', { textAlign: 'center', fontWeight: 700, letterSpacing: 2 }),
   ]),
 ];
 
 export const photos = [
-  ...stockPhotos.filter(photo => !new Set(['stock-ddhgglfmoaepkhkmoe','stock-hglpjeknbcbgnjeofc','stock-jglmghnjmemomakkko','stock-aeedhjmidmgmbejhdi','stock-kfkigmdcdaagbijlie','stock-phcfldpfhdcijfgoij','stock-himljlcicgbkckeifc','stock-oohljjmendihjfpoaf']).has(photo.id)).map(photo => ({...photo, title: `${photo.category} · ${photo.title}`})),
+  ...museumPhotos,
   ...editorialPhotos,
   {
     id: 'interior',

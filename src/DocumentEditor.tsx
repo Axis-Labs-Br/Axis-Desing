@@ -1,5 +1,3 @@
-import { readEmbeddedImage } from './embeddedImage';
-import { useHorizontalWheel } from './useHorizontalWheel';
 import { RangeInput } from './RangeInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -18,7 +16,7 @@ import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, ChevronDown,
   Download, FilePlus2, FileText, Highlighter, ImagePlus, Italic, List, ListOrdered,
   LoaderCircle, Minus, Move, PenLine, Plus, Quote, Redo2, Strikethrough, Table2,
-  Underline, Undo2, X, WrapText,
+  Underline, Undo2, X,
 } from 'lucide-react';
 import type { DesignDocument, DesignElement } from './model';
 import { ElementView, wrapText } from './Scene';
@@ -26,7 +24,6 @@ import { SignaturePanel } from './SignaturePanel';
 import type { ImageUpload } from './uploadLibrary';
 import { documentTemplates, type RichDocumentTemplate } from './documentTemplates';
 import { sanitizeDocumentHtml } from './documentSafety';
-import { DocumentLineSpacing } from './documentLineSpacing';
 import { ensureFont } from './fontLibrary';
 
 type DocPanel = 'design' | 'elements';
@@ -120,6 +117,27 @@ function countDocumentWords(pages: string[]): number {
   return text ? text.split(/\s+/).length : 0;
 }
 
+function compressImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const url = URL.createObjectURL(file);
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) return reject(new Error('Não foi possível preparar esta imagem.'));
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.86));
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível abrir esta imagem.')); };
+    image.src = url;
+  });
+}
 
 async function documentSignatureSource(signature: DesignElement): Promise<string> {
   if (signature.kind === 'image' && signature.src) return signature.src;
@@ -405,7 +423,6 @@ function createDocumentExtensions() {
   return [
     StarterKit,
     TextStyleKit,
-    DocumentLineSpacing,
     TextAlign.configure({ types: ['heading', 'paragraph'] }),
     DocumentImage.configure({ inline: false, allowBase64: true }),
     Highlight.configure({ multicolor: false }),
@@ -541,7 +558,6 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   account: string;
   onUpload: (uploads: ImageUpload[]) => Promise<void>;
 }) {
-  const toolbarWheelRef = useHorizontalWheel();
   const inputRef = useRef<HTMLInputElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -556,14 +572,6 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   const activePageRef = useRef(0);
   const [activePage, setActivePage] = useState(0);
   const [editor, setEditor] = useState<TiptapEditor | null>(null);
-  const [, setToolbarRevision] = useState(0);
-  useEffect(() => {
-    if (!editor) return;
-    const refresh = () => setToolbarRevision((revision) => revision + 1);
-    editor.on('selectionUpdate', refresh);
-    editor.on('transaction', refresh);
-    return () => { editor.off('selectionUpdate', refresh); editor.off('transaction', refresh); };
-  }, [editor]);
   const onChangeRef = useRef(onChange);
   const toastRef = useRef(toast);
   onChangeRef.current = onChange;
@@ -576,8 +584,6 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   const [exportBusy, setExportBusy] = useState(false);
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [fontSize, setFontSize] = useState('12');
-  const toolbarDrag = useRef<{ id: number; x: number; left: number; moved: boolean } | null>(null);
-  const toolbarDragged = useRef(false);
 
   const commitPages = useCallback((nextPages: string[]) => {
     const serialized = serializeDocumentPages(nextPages);
@@ -725,15 +731,10 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
 
   const chooseImage = async (file?: File) => {
     if (!editor || !file) return;
-    const originalName = file.name;
+    if (!file.type.startsWith('image/')) { toastRef.current('Escolha uma imagem PNG, JPG, WebP ou GIF.'); return; }
     try {
-      const remaining = Math.max(0, 8_000_000 - serializeDocumentPages(pagesRef.current).length - 1024);
-      const {src} = await readEmbeddedImage(file, Math.min(6_000_000, remaining), true);
-      if (editor.isDestroyed || !editorRefs.current.includes(editor)) return;
-      // Other edits may have used the remaining storage while the codec was running.
-      if (serializeDocumentPages(pagesRef.current).length + src.length + 1024 > 8_000_000)
-        throw new Error('O documento atingiu o limite de 8 MB. Use uma imagem menor ou outro documento.');
-      editor.chain().focus().setImage({ src, alt: originalName.replace(/\.[^.]+$/, '').slice(0, 180) }).run();
+      const src = await compressImage(file);
+      editor.chain().focus().setImage({ src, alt: file.name.replace(/\.[^.]+$/, '').slice(0, 180) }).run();
     } catch (error) { toastRef.current(error instanceof Error ? error.message : 'Não foi possível inserir esta imagem.'); }
   };
 
@@ -782,38 +783,7 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
   };
 
   return <div className="document-app">
-    {editor ? <div ref={toolbarWheelRef} className="document-toolbar" role="toolbar" aria-label="Formatação do documento" title="Arraste para os lados para ver todas as ferramentas"
-      onPointerDown={(event) => {
-        toolbarDragged.current = false;
-        if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('input,select')) return;
-        toolbarDrag.current = { id: event.pointerId, x: event.clientX, left: event.currentTarget.scrollLeft, moved: false };
-      }}
-      onPointerMove={(event) => {
-        const drag = toolbarDrag.current;
-        if (!drag || drag.id !== event.pointerId) return;
-        const distance = event.clientX - drag.x;
-        if (!drag.moved && Math.abs(distance) < 5) return;
-        if (!drag.moved) {
-          drag.moved = true;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          event.currentTarget.classList.add('is-dragging');
-        }
-        event.preventDefault();
-        event.currentTarget.scrollLeft = drag.left - distance;
-      }}
-      onPointerUp={(event) => {
-        const drag = toolbarDrag.current;
-        if (!drag || drag.id !== event.pointerId) return;
-        toolbarDragged.current = drag.moved;
-        toolbarDrag.current = null;
-        event.currentTarget.classList.remove('is-dragging');
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-      }}
-      onPointerCancel={(event) => { toolbarDrag.current = null; toolbarDragged.current = false; event.currentTarget.classList.remove('is-dragging'); }}
-      onLostPointerCapture={(event) => { toolbarDrag.current = null; event.currentTarget.classList.remove('is-dragging'); }}
-      onClickCapture={(event) => {
-        if (toolbarDragged.current) { toolbarDragged.current = false; event.preventDefault(); event.stopPropagation(); }
-      }}>
+    {editor ? <div className="document-toolbar" role="toolbar" aria-label="Formatação do documento">
       <label className="document-style-select" title="Estilo do parágrafo"><select aria-label="Estilo do texto" value={editor.isActive('heading', { level: 1 }) ? 'h1' : editor.isActive('heading', { level: 2 }) ? 'h2' : editor.isActive('heading', { level: 3 }) ? 'h3' : 'p'} onChange={(event) => {
         const level = Number(event.target.value.slice(1));
         if (event.target.value === 'p') editor.chain().focus().setParagraph().run();
@@ -837,19 +807,6 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
       {tool('Centralizar', editor.isActive({ textAlign: 'center' }), <AlignCenter size={17} />, () => toggleAlignment('center'))}
       {tool('Alinhar à direita', editor.isActive({ textAlign: 'right' }), <AlignRight size={17} />, () => toggleAlignment('right'))}
       {tool('Justificar', editor.isActive({ textAlign: 'justify' }), <AlignJustify size={17} />, () => toggleAlignment('justify'))}
-      <label className="document-line-spacing" title="Espaçamento entre as linhas dos parágrafos selecionados">
-        <WrapText size={17} />
-        <select aria-label="Espaçamento entre linhas" value={String(editor.getAttributes(editor.isActive('heading') ? 'heading' : 'paragraph').lineHeight ?? '')}
-          onChange={(event) => {
-            const lineHeight = event.target.value ? Number(event.target.value) : null;
-            editor.chain().focus().updateAttributes('paragraph', { lineHeight }).updateAttributes('heading', { lineHeight }).run();
-          }}>
-          <option value="">Padrão</option>
-          <option value="1">1,0 · Simples</option><option value="1.15">1,15</option>
-          <option value="1.5">1,5</option><option value="2">2,0 · Duplo</option>
-          <option value="2.5">2,5</option><option value="3">3,0</option>
-        </select>
-      </label>
       <span className="document-toolbar-divider" />
       {tool('Lista com marcadores', editor.isActive('bulletList'), <List size={17} />, () => editor.chain().focus().toggleBulletList().run())}
       {tool('Lista numerada', editor.isActive('orderedList'), <ListOrdered size={17} />, () => editor.chain().focus().toggleOrderedList().run())}
@@ -859,7 +816,7 @@ export function DocumentEditor({ doc, onChange, toast, account, onUpload }: {
       {tool('Inserir imagem', false, <ImagePlus size={17} />, () => inputRef.current?.click())}
       {tool('Inserir assinatura', false, <PenLine size={17} />, () => setSignatureOpen(true))}
       {tool('Linha divisória', false, <Minus size={17} />, () => editor.chain().focus().setHorizontalRule().run())}
-      <input ref={inputRef} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/jxl,.jxl" onChange={(event) => { const file = event.target.files?.[0]; void chooseImage(file); event.currentTarget.value = ''; }} />
+      <input ref={inputRef} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { const file = event.target.files?.[0]; void chooseImage(file); event.currentTarget.value = ''; }} />
       <span className="document-toolbar-divider" />
       {tool('Desfazer', false, <Undo2 size={17} />, () => editor.chain().focus().undo().run(), !editor.can().undo())}
       {tool('Refazer', false, <Redo2 size={17} />, () => editor.chain().focus().redo().run(), !editor.can().redo())}

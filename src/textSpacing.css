@@ -1,0 +1,14 @@
+.text-spacing-popover{position:fixed;z-index:1600;width:280px;box-sizing:border-box;padding:16px;background:var(--surface,#fff);color:var(--text,#243653);border:1px solid #dce4f2;border-radius:18px;box-shadow:0 12px 40px #152d5b24;font:13px 'DM Sans',sans-serif}
+.text-spacing-popover header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.text-spacing-popover header strong{font-size:15px}
+.text-spacing-popover header button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;color:inherit;background:transparent;cursor:pointer}
+.text-spacing-popover header button:hover{background:#edf3ff}
+.text-spacing-field{margin-bottom:18px}
+.text-spacing-field label{display:block;font-weight:500;margin-bottom:10px}
+.text-spacing-inputs{display:flex;align-items:center;gap:14px}
+.text-spacing-inputs .axis-range{flex:1;min-width:0;width:100%}
+.text-spacing-inputs input[type=number]{width:62px;min-width:62px;height:36px;box-sizing:border-box;padding:6px;border:1px solid #dce4f2;border-radius:10px;background:#f7f9ff;color:inherit;font:inherit;text-align:center}
+.text-spacing-reset{width:100%;padding:10px;border:1px solid #dce4f2;border-radius:10px;background:transparent;color:#285dcc;font:inherit;font-weight:500;cursor:pointer}
+.text-spacing-reset:hover{background:#edf3ff}
+.text-spacing-popover button:focus-visible,.text-spacing-popover input:focus-visible{outline:2px solid #2463ff;outline-offset:2px}
+.text-spacing-trigger.active{color:#1858ed;background:#e9f0ff}

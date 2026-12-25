@@ -1,14 +1,6 @@
 node_modules/
 .env*
 !.env.example
-.npmrc
-.pypirc
-*.pem
-*.key
-*.p12
-*.pfx
-id_rsa
-id_ed25519
 .axis-data/
 playwright/.auth/
 dist/
@@ -19,9 +11,3 @@ playwright-report/
 test-results/
 *.log
 docs/screenshots/signature-panel-*.png
-
-__pycache__/
-.venv/
-test-results-*/
-
-native/**/target/

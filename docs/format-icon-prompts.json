@@ -1,0 +1,83 @@
+[
+  {
+    "id": "instagram",
+    "file": "instagram.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: a single production UI icon for Axis Design's 'Post' creation shortcut. Create a refined miniature square social media post: slightly layered white paper card, a cobalt-blue framed landscape thumbnail, one small circular profile mark, two short blue text-like strokes, all as a polished 2.5D tactile editorial illustration. Palette only cobalt #175CD3, sky blue #90BFFF, white and navy details. Soft matte material, very subtle studio depth, nearly front-facing, clean recognisable silhouette that stays clear at 48 px. Square image with the one icon centered, filling 78% of the frame. Genuine transparent background. No enclosing circular background, no letters, no logo, no watermark, no sparkles, no decorative scenery.",
+    "sourceSha256": "f978cce83542053f693392dfec864ab1448cd0f6a60b8b6667cb591a28acae80",
+    "sha256": "cd53221720b243d25336b7feaf54e5e4239054e40647a1e99fb36e0f6845e3b7",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "presentation",
+    "file": "presentation.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in a matching Axis Design creation-shortcut family. Create a refined miniature of a wide presentation slide on a short desktop presentation stand; white slide with a cobalt-blue bar chart and one simple blue heading stroke. Style: polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. A clear simple silhouette legible at 48px. One icon centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no text or letters, no logos, no watermark, no sparkles, no scene or extra decorations.",
+    "sourceSha256": "516020f8d4722ceec842e4c96309d187967237314d553dfc0d5b6409d3288b66",
+    "sha256": "d58b046a4f919eab41cc9d1e2eeef4a679cac1cc565469e0f54ab875b57e5bd1",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "smartphone",
+    "file": "smartphone.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in a matching Axis Design creation-shortcut family. Create a refined miniature of a tall white story card with a cobalt-blue rim, a small blue landscape photo with a white sun, and a short rounded caption stroke; clearly vertical. Style: polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. A clear simple silhouette legible at 48px. One icon centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no text or letters, no logos, no watermark, no sparkles, no scene or extra decorations.",
+    "sourceSha256": "644094e38a5a369b77c5eb25f6b174ac9e4bd3fdbcbd7a909518ccb7f51012cc",
+    "sha256": "d7375b0860750d4510c011513271be16af605539b67926ab483f65ea20bc92fc",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "poster",
+    "file": "poster.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in a matching Axis Design creation-shortcut family. Create a refined miniature of a portrait white print sheet with one slightly lifted upper corner, a small cobalt-blue editorial block and two clean short blue caption strokes. Style: polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. A clear simple silhouette legible at 48px. One icon centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no text or letters, no logos, no watermark, no sparkles, no scene or extra decorations.",
+    "sourceSha256": "d4d4249e3953da3801e6106dc6b1ab06635eaa19db789d13712856354bd81d13",
+    "sha256": "617a2de806058e9afca0d6eef4197f6d2da58eb38d8f237d9aaa59e6797cef50",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "youtube",
+    "file": "youtube.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in a matching Axis Design creation-shortcut family. Create a refined miniature of a wide cobalt-blue video frame, white inset screen, and a central blue triangular play symbol. Style: polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. A clear simple silhouette legible at 48px. One icon centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no text or letters, no logos, no watermark, no sparkles, no scene or extra decorations.",
+    "sourceSha256": "c66f63548c85bc4201fa3fd931ab3f800446bf2c335fa10ec83ffd60599bc4d4",
+    "sha256": "5b11599272220fd944ac0e8ed189a32b8b419d0f6d0bd391e3f2bb1c0df2bad9",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "card",
+    "file": "card.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in a matching Axis Design creation-shortcut family. Create a refined miniature of two offset horizontal business cards, the front white card with a small cobalt-blue emblem and two blue contact strokes. Style: polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. A clear simple silhouette legible at 48px. One icon centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no text or letters, no logos, no watermark, no sparkles, no scene or extra decorations.",
+    "sourceSha256": "ff9dcc4d89d7ffac292e483772324db3186e5044dc19cd9f413035d4b45d5872",
+    "sha256": "8576d984d0a456a9945c2c173023f71db146a18f6136ece22b57f85f1d657f36",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "board",
+    "file": "board.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in a matching Axis Design creation-shortcut family. Create a refined miniature of a white landscape creative whiteboard with a cobalt-blue border, three small blue sticky notes and a curved blue connecting line. Style: polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. A clear simple silhouette legible at 48px. One icon centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no text or letters, no logos, no watermark, no sparkles, no scene or extra decorations.",
+    "sourceSha256": "4bfbf39d9ca5d0f4da3a146e57ee383be024d9b731fe7d109f3755041699ebb9",
+    "sha256": "a5d80b61b8a4d45d43c705d7684c54518bdacdfb7a7da418298f5288b6d6224e",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "spreadsheet",
+    "file": "spreadsheet.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in a matching Axis Design creation-shortcut family. Create a refined miniature of a white spreadsheet document with cobalt-blue top bar, clean light-blue table cells and one small three-column blue chart. Style: polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. A clear simple silhouette legible at 48px. One icon centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no text or letters, no logos, no watermark, no sparkles, no scene or extra decorations.",
+    "sourceSha256": "dbf03fbe05226337c1a43c00d121ae7dcc9ed353040da0dad83f571a5673b811",
+    "sha256": "713231266a31b688b7c33b9bb5f7f835e43a9091323629080eb20ecf7c6c7f30",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  },
+  {
+    "id": "print",
+    "file": "print.webp",
+    "generation": "Built-in image_gen",
+    "prompt": "Use case: stylized-concept. Asset type: one production UI icon in the Axis Design creation-shortcut family, for A4 printing. A refined miniature compact desktop printer with a matte white body, cobalt-blue upper lid, a single white A4 sheet emerging from the front, two small blue printed strokes on the sheet. Polished 2.5D tactile editorial illustration, soft matte white material, cobalt #175CD3 and sky blue #90BFFF only with navy details, subtle studio depth, almost front-facing view. Clear simple silhouette legible at 48px. One printer centered filling 78% of a square canvas. Genuine transparent background. No enclosing circle, no letters, logos, watermark, sparkles or extra decorations.",
+    "sourceSha256": "4a9a5448bb04761316394333d136cb8e6f390e1a19c0a02cbe555b97f14b4827",
+    "sha256": "feeddf3f46e220698c39c8d629247fdc5db1d8aa11029f53f4d8bbe2461f45bb",
+    "processing": "Resized to 192px WebP; generated alpha retained."
+  }
+]

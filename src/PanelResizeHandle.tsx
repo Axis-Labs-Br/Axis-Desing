@@ -15,7 +15,9 @@ export function PanelResizeHandle({ panelRef, onResize, onClose }: Props) {
   const maximum = () => {
     const body = panelRef.current?.closest('.editor-body');
     const rail = body?.querySelector('.editor-rail');
-    return Math.max(120, (body?.clientHeight ?? innerHeight - 96) - (rail?.clientHeight ?? 72) - 64);
+    const byViewport = Math.round(innerHeight * 0.82);
+    const byBody = (body?.clientHeight ?? innerHeight - 80) - (rail?.clientHeight ?? 58) - 16;
+    return Math.max(180, Math.min(byViewport, byBody));
   };
   const resize = (height: number) => onResize(Math.max(72, Math.min(maximum(), height)));
   useEffect(() => () => cancelAnimationFrame(frame.current), []);

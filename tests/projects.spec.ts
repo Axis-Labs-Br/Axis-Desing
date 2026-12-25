@@ -5,6 +5,80 @@ import type { DesignDocument } from '../src/model';
 import type { ProjectSummary } from '../src/projects';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jbe8AAAAASUVORK5CYII=';
+
+async function galleryFixture(page: Page) {
+  const docs: DesignDocument[] = [];
+  for (const [width, height] of [[1080, 1080], [1080, 1920], [1920, 1080]]) {
+    const id = randomUUID(), now = Date.now();
+    const doc: DesignDocument = { id, version: 1, title: `Galeria ${width}x${height} ${id.slice(0, 6)}`,
+      width, height, createdAt: now, updatedAt: now, favorite: false,
+      pages: [{ id: randomUUID(), name: 'Página 1', background: '#dbe8ff', elements: [] }] };
+    expect((await page.request.put(`/api/designs/${id}`, { data: { document: doc } })).ok()).toBe(true);
+    docs.push(doc);
+  }
+  await page.route('**/api/projects', async route => {
+    const response = await route.fetch();
+    const data = await response.json() as { projects: ProjectSummary[] };
+    await route.fulfill({ response, json: { projects: data.projects.filter(project => docs.some(doc => doc.id === project.id)) } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Meus projetos', exact: true }).click();
+  await expect(page.locator('.project-card')).toHaveCount(3);
+  return docs;
+}
+
+test('gallery uses equal card frames for portrait, square and landscape designs', async ({ page }) => {
+  const docs = await galleryFixture(page);
+  const boxes = await page.locator('.project-card .project-preview').evaluateAll(nodes => nodes.map(node => {
+    const box = node.getBoundingClientRect(); return { width: box.width, height: box.height };
+  }));
+  for (const box of boxes) {
+    expect(box.width).toBeCloseTo(boxes[0].width, 1);
+    expect(box.height).toBeCloseTo(boxes[0].height, 1);
+    expect(box.width / box.height).toBeCloseTo(1.6, 1);
+  }
+  for (const doc of docs) {
+    const saved = (await (await page.request.get(`/api/designs/${doc.id}`)).json()).document;
+    expect([saved.width, saved.height]).toEqual([doc.width, doc.height]);
+  }
+  await page.getByRole('button', { name: 'Modelos', exact: true }).click();
+  await expect(page.locator('.template-card').first()).toBeVisible();
+  const sizes = await page.locator('.template-card .project-preview').evaluateAll(nodes => nodes.slice(0, 24).map(node => node.getBoundingClientRect().height));
+  for (const height of sizes) expect(height).toBeCloseTo(sizes[0], 1);
+  await page.getByRole('button', { name: /^Opções do modelo / }).first().click();
+  await expect(page.locator('.card-actions-menu').getByRole('button', { name: 'Usar modelo', exact: true })).toBeVisible();
+});
+
+for (const viewport of [{ width: 987, height: 581 }, { width: 390, height: 844 }]) {
+  test(`project actions remain clickable and can trash and restore at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const [doc] = await galleryFixture(page);
+    const trigger = page.getByRole('button', { name: `Opções de ${doc.title}`, exact: true });
+    await trigger.click();
+    const menu = page.locator('.card-actions-menu');
+    await expect(menu).toBeVisible();
+    const box = (await menu.boundingBox())!, anchor = (await trigger.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(11);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width - 11);
+    expect(box.y).toBeGreaterThanOrEqual(11);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 11);
+    if (viewport.height === 581) expect(box.y).toBeLessThan(anchor.y);
+    expect(await menu.evaluate(node => node.parentElement === document.body)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await menu.getByRole('button', { name: 'Mover para a lixeira', exact: true }).click();
+    await expect(trigger).toHaveCount(0);
+    await expect.poll(async () => (await (await page.request.get(`/api/designs/${doc.id}`)).json()).document.deletedAt).toBeTruthy();
+    await page.getByRole('button', { name: 'Lixeira', exact: true }).click();
+    await trigger.click();
+    await menu.getByRole('button', { name: 'Restaurar', exact: true }).click();
+    await page.getByRole('button', { name: 'Meus projetos', exact: true }).click();
+    await expect(trigger).toBeVisible();
+  });
+}
+
 async function createProject(page: Page) {
   const id = randomUUID(), now = Date.now();
   const document: DesignDocument = {
@@ -147,6 +221,9 @@ test('catalog updates after saving and limits the initial number of mounted proj
   await expect(page.locator('.project-card')).toHaveCount(24);
   await page.getByRole('button', { name: 'Mostrar mais projetos', exact: true }).click();
   await expect(page.locator('.project-card')).toHaveCount(30);
+  const heights = await page.locator('.project-card').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+  // Offscreen cards must keep the same frame, rather than a larger placeholder.
+  expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
 });
 
 test('document and spreadsheet cards keep usable previews on mobile', async ({ page }, testInfo) => {

@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent, PointerEvent } from 'react';
 import { BarChart3, Copy, Grip, Maximize2, Pencil, Table2, Trash2 } from 'lucide-react';
-import { useSheetObjectGesture } from './useSheetObjectGesture';
 import type { SpreadsheetChart, SpreadsheetTab } from './model';
 import { chartPalettes, chartValueScale, formatChartNumber, spreadsheetChartData } from './spreadsheet';
 
@@ -78,26 +77,51 @@ export function SpreadsheetChartObject({ chart, sheet, zoom, fallbackX, fallback
 }) {
   const x = chart.x ?? fallbackX, y = chart.y ?? fallbackY;
   const width = chart.width ?? 480, height = chart.height ?? 330;
-  const gesture = useSheetObjectGesture({ x, y, width, height }, zoom,
-    { minWidth: 300, minHeight: 260, maxWidth: 1200, maxHeight: 900 }, onSelect, onChange);
+  const gesture = useRef<{ id: number; x: number; y: number; kind: 'move' | 'resize' } | null>(null);
+  const [offset, setOffset] = useState({ x: 0, y: 0, kind: 'move' as 'move' | 'resize' });
+  const offsetRef = useRef(offset);
+  const begin = (event: PointerEvent<HTMLElement>, kind: 'move' | 'resize') => {
+    if (event.button !== 0 || (kind === 'move' && (event.target as Element).closest('button'))) return;
+    event.preventDefault(); event.stopPropagation();
+    onSelect();
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, kind };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const move = (event: PointerEvent<HTMLElement>) => {
+    const start = gesture.current;
+    if (!start || start.id !== event.pointerId) return;
+    event.stopPropagation();
+    offsetRef.current = { x: (event.clientX - start.x) / zoom, y: (event.clientY - start.y) / zoom, kind: start.kind };
+    setOffset(offsetRef.current);
+  };
+  const finish = (event: PointerEvent<HTMLElement>) => {
+    if (gesture.current?.id !== event.pointerId) return;
+    event.stopPropagation();
+    const delta = offsetRef.current;
+    if (event.type !== 'pointercancel' && (Math.abs(delta.x) > 2 || Math.abs(delta.y) > 2)) {
+      onChange(delta.kind === 'resize'
+        ? { width: Math.max(300, Math.min(1200, width + delta.x)), height: Math.max(260, Math.min(900, height + delta.y)) }
+        : { x: Math.max(48, Math.min(100000, x + delta.x)), y: Math.max(34, Math.min(100000, y + delta.y)) });
+    }
+    gesture.current = null;
+    offsetRef.current = { x: 0, y: 0, kind: 'move' };
+    setOffset(offsetRef.current);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
   const keyMove = (event: KeyboardEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return;
-    const step = event.shiftKey ? 10 : 1;
+    const step = event.shiftKey ? 40 : 10;
     const delta = event.key === 'ArrowLeft' ? [-step, 0] : event.key === 'ArrowRight' ? [step, 0] : event.key === 'ArrowUp' ? [0, -step] : event.key === 'ArrowDown' ? [0, step] : null;
     if (!delta) return;
     event.preventDefault(); event.stopPropagation();
     onChange({ x: Math.max(48, x + delta[0]), y: Math.max(34, y + delta[1]) });
   };
-  return <article className={`sheet-chart-card${selected ? ' is-selected' : ''}${gesture.dragging ? ' is-dragging' : ''}`} data-chart-id={chart.id} tabIndex={0} aria-label={`Gráfico ${chart.title}`} title="Arraste para mover · duplo clique para editar dados"
-    style={{ left: gesture.rect.x * zoom, top: gesture.rect.y * zoom, width: gesture.rect.width, height: gesture.rect.height, transform: `scale(${zoom})` }}
-    {...gesture.handlers} onFocusCapture={onSelect} onPointerDown={(event) => gesture.begin(event)}
-    onDoubleClick={(event) => { if (!(event.target as Element).closest('button')) onEditData(); }}
-    onKeyDown={(event) => { event.stopPropagation(); keyMove(event); if (event.target !== event.currentTarget) return; if (event.key === 'Escape') { event.preventDefault(); onDeselect(); } if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); onDelete(); } }}>
-    <header tabIndex={0} aria-label={`Mover gráfico ${chart.title}`} title="Arraste para mover · use as setas para ajustar" onKeyDown={keyMove}>
+  return <article className={`sheet-chart-card${selected ? ' is-selected' : ''}`} data-chart-id={chart.id} tabIndex={0} aria-label={`Gráfico ${chart.title}`} style={{ left: (x + (offset.kind === 'move' ? offset.x : 0)) * zoom, top: (y + (offset.kind === 'move' ? offset.y : 0)) * zoom, width: Math.max(300, width + (offset.kind === 'resize' ? offset.x : 0)), height: Math.max(260, height + (offset.kind === 'resize' ? offset.y : 0)), transform: `scale(${zoom})` }} onFocusCapture={onSelect} onPointerDown={(event) => { event.stopPropagation(); onSelect(); }} onDoubleClick={(event) => { if (!(event.target as Element).closest('button')) onEditData(); }} onKeyDown={(event) => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); onDeselect(); } }}>
+    <header tabIndex={0} aria-label={`Mover gráfico ${chart.title}`} title="Arraste para mover · use as setas para ajustar" onPointerDown={(event) => begin(event, 'move')} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onKeyDown={keyMove}>
       <Grip className="sheet-chart-grip" size={15} /><div><h3>{chart.title}</h3><span>{chart.range} · {chart.type === 'line' ? 'Linhas' : chart.type === 'pie' ? 'Rosca' : 'Colunas'}</span></div>
       <div className="sheet-chart-actions"><button type="button" onClick={onFit} aria-label={`Enquadrar gráfico ${chart.title}`} title="Enquadrar na tela"><Maximize2 size={14} /></button><button type="button" onClick={onEditData} aria-label={`Alterar dados do gráfico ${chart.title}`} title="Editar dados"><Table2 size={14} /></button><button type="button" onClick={onEdit} aria-label={`Editar gráfico ${chart.title}`} title="Personalizar gráfico"><Pencil size={14} /></button><button type="button" onClick={onDuplicate} aria-label={`Duplicar gráfico ${chart.title}`} title="Duplicar gráfico"><Copy size={14} /></button><button type="button" onClick={onDelete} aria-label={`Excluir gráfico ${chart.title}`} title="Excluir gráfico"><Trash2 size={14} /></button></div>
     </header>
     <div className="sheet-chart-content"><SpreadsheetChartGraphic sheet={sheet} chart={chart} /></div>
-    <button type="button" className="sheet-chart-resize" aria-label={`Redimensionar gráfico ${chart.title}`} title="Arraste para redimensionar" onPointerDown={(event) => gesture.begin(event, 'resize')} onKeyDown={(event) => { const step = event.shiftKey ? 10 : 1; if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); onChange({ width: Math.max(300, Math.min(1200, width + (event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0))), height: Math.max(260, Math.min(900, height + (event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0))) }); } }}><Maximize2 size={13} /></button>
+    <button type="button" className="sheet-chart-resize" aria-label={`Redimensionar gráfico ${chart.title}`} title="Arraste para redimensionar" onPointerDown={(event) => begin(event, 'resize')} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onKeyDown={(event) => { const step = event.shiftKey ? 40 : 10; if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); onChange({ width: Math.max(300, Math.min(1200, width + (event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0))), height: Math.max(260, Math.min(900, height + (event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0))) }); } }}><Maximize2 size={13} /></button>
   </article>;
 }

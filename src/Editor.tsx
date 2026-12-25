@@ -1,17 +1,13 @@
-import { CornerControls } from './CornerControls';
-import { PrintImageQuality } from './PrintImageQuality';
-import { defaultPrintGuides, PrintGuidesDialog } from './PrintGuides';
-import { PRINT_DPI, A4_RASTER_LIMIT, A4_PDF_LIMIT, a4Scale } from './printQuality';
-import './editorMenu.css';
-import './editor-showcase.css';
-import { useHorizontalWheel } from './useHorizontalWheel';
 import { RangeInput } from './RangeInput';
+import { TextSpacing } from './TextSpacing';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, SetStateAction } from 'react';
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   Cloud,
+  Pipette,
   Undo2,
   Redo2,
   Download,
@@ -62,12 +58,16 @@ import {
   Share2,
   Clapperboard,
   Hand,
-  MoreHorizontal,
 } from 'lucide-react';
 import type { DesignDocument, DesignElement, DrawingTool, ElementKind, Template } from './model';
 import { blankPage, clonePage, cloneElements, element, uid } from './model';
 import type { ImageAdjustments } from './model';
 import { defaultImageAdjustments, imageAdjustmentPresets } from './imageAdjustments';
+import { isCornerRoundingEnabled, resolveCornerRadii } from './elementGeometry';
+import { hexToRgbString, isNativeEyeDropperSupported, normalizeHex, openNativeEyeDropper } from './colorPicker';
+import type { PickedColor } from './colorPicker';
+import { ColorPickerModal } from './ColorPickerModal';
+import { AnimatePresence, motion } from 'motion/react';
 import { GraphicColors } from './GraphicColors';
 import { createAdaptedCopy } from './smartResize';
 import { useHistory } from './history';
@@ -76,11 +76,12 @@ import { CanvasStage } from './CanvasStage';
 import { PageStrip } from './PageStrip';
 import { reorderPages } from './pageOrder';
 import type { PagePlacement } from './pageOrder';
-import { EditorPanel, takeDraggedTemplate } from './EditorPanels';
+import { EditorPanel } from './EditorPanels';
 import { SpreadsheetTemplates } from './SpreadsheetTemplates';
 import type { PanelId } from './EditorPanels';
 import { IconButton, Logo, Modal } from './ui';
 import { exportDocument } from './export';
+import { printSize, printDpis, printPixels } from './printSettings';
 import type { ExportFormat } from './export';
 import { FontPicker } from './FontPicker';
 import { BackgroundRemover } from './BackgroundRemover';
@@ -115,7 +116,6 @@ interface Props {
   toast: (message: string) => void;
 }
 export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, onNew, onImport, onShare, accountName, toast }: Props) {
-  const toolbarWheelRef = useHorizontalWheel();
   const uploadLibrary = useUploadLibrary(accountName, toast);
   const { doc, update, checkpoint, undo, redo, canUndo, canRedo, current } = useHistory(initial);
   const board = doc.mode === 'whiteboard';
@@ -151,12 +151,13 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
     setDrawingTool('select');
     setPlacement(null);
   };
-  const [panel, setPanelState] = useState<PanelId | null>(() =>
+  const [panel, setPanel] = useState<PanelId | null>(() =>
     (canvasEditor && initial.pages.some(page => page.elements.length > 0)) ||
       initial.spreadsheet || initial.documentContent ? null : 'design',
   );
-  const [pagesVisible, setPagesVisible] = useState<boolean | null>(null);
-  const showPages = pagesVisible ?? (!canvasEditor || doc.pages.length > 1);
+  const [measureUnit, setMeasureUnit] = useState<'px' | 'cm'>(() => (printSize(initial) ? 'cm' : 'px'));
+  const [pagesVisible, setPagesVisible] = useState(true);
+  const showPages = pagesVisible;
   const lastPanel = useRef<PanelId>('design');
   const panelHolder = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -171,17 +172,66 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [imageAdjustmentsOpen, setImageAdjustmentsOpen] = useState(false);
   const [frameCropId, setFrameCropId] = useState<string | null>(null);
   const [drawingTool, setDrawingTool] = useState<DrawingTool>('select');
-  const [drawingToolsOpen, setDrawingToolsOpenState] = useState(false);
+  const [drawingToolsOpen, setDrawingToolsOpen] = useState(false);
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
   const [placement, setPlacement] = useState<DesignElement | null>(null);
   const [drawColor, setDrawColor] = useState('#29324a');
   const [drawWidth, setDrawWidth] = useState(5);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const [colorModal, setColorModal] = useState<{
+    target: 'element' | 'note' | 'page';
+    title: string;
+    initial: string;
+  } | null>(null);
+  const [pickedColor, setPickedColor] = useState<PickedColor | null>(null);
+  const [recentColors, setRecentColors] = useState<string[]>([]);
+  const [colorCopied, setColorCopied] = useState(false);
+  const nativeEyeDropper = useMemo(() => isNativeEyeDropperSupported(), []);
+  const handlePickColor = useCallback((picked: PickedColor) => {
+    setPickedColor(picked);
+    setColorCopied(false);
+    setRecentColors((prev) => [picked.hex, ...prev.filter((c) => c !== picked.hex)].slice(0, 6));
+  }, []);
+  const copyPickedColor = async (hex: string) => {
+    try {
+      await navigator.clipboard.writeText(hex);
+      setColorCopied(true);
+      toast(`Cor ${hex} copiada!`);
+      window.setTimeout(() => setColorCopied(false), 1800);
+    } catch {
+      toast('Não foi possível copiar automaticamente.');
+    }
+  };
+  const applyPickedColor = (hex: string) => {
+    if (single && !single.locked) {
+      if (single.note) patch({ note: { ...single.note, color: hex } });
+      else if (single.kind === 'line') patch({ stroke: hex, fill: hex });
+      else if (single.kind !== 'image' && single.kind !== 'video') patch({ fill: hex });
+      else { background(hex); toast(`Cor ${hex} aplicada ao fundo da página.`); return; }
+      toast(`Cor ${hex} aplicada ao elemento.`);
+    } else if (backgroundSelected) {
+      background(hex);
+      toast(`Cor ${hex} aplicada ao fundo da página.`);
+    } else {
+      setDrawColor(hex);
+      toast(`Cor ${hex} pronta para usar nos desenhos.`);
+    }
+  };
+  useEffect(() => {
+    if (!colorPickerOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setColorPickerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [colorPickerOpen]);
   if (panel && panel !== 'tools') lastPanel.current = panel;
   const [zoom, setZoom] = useState(0.4);
-  const [printGuides, setPrintGuides] = useState(() => ({...defaultPrintGuides}));
-  const [printGuidesOpen, setPrintGuidesOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(initial.mode === 'whiteboard');
-  const [inspector, setInspectorState] = useState(false);
+  const [inspector, setInspector] = useState(false);
   const [curvePanelOpen, setCurvePanelOpen] = useState(false);
   useEffect(() => {
     if (!curvePanelOpen) return;
@@ -196,93 +246,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const [exporting, setExporting] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [fileMenu, setFileMenu] = useState(false);
-  const [selectionMenu, setSelectionMenu] = useState<{ top: number; left: number } | null>(null);
-  // Compact workspaces have room for one auxiliary surface at a time.
-  const setPanel = useCallback((next: SetStateAction<PanelId | null>) => {
-    const value = typeof next === 'function' ? next(panel) : next;
-    if (value && window.innerWidth <= 1024) {
-      setInspectorState(false); setDrawingToolsOpenState(false); setCurvePanelOpen(false);
-      setFileMenu(false); setSelectionMenu(null);
-    }
-    setPanelState(value);
-  }, [panel]);
-  const setInspector = useCallback((next: SetStateAction<boolean>) => {
-    const value = typeof next === 'function' ? next(inspector) : next;
-    if (value && window.innerWidth <= 1024) {
-      setPanelState(null); setDrawingToolsOpenState(false); setCurvePanelOpen(false);
-      setFileMenu(false); setSelectionMenu(null);
-    }
-    setInspectorState(value);
-  }, [inspector]);
-  const setDrawingToolsOpen = useCallback((next: SetStateAction<boolean>) => {
-    const value = typeof next === 'function' ? next(drawingToolsOpen) : next;
-    if (value && window.innerWidth <= 1024) {
-      setPanelState(null); setInspectorState(false); setCurvePanelOpen(false);
-      setFileMenu(false); setSelectionMenu(null);
-    }
-    setDrawingToolsOpenState(value);
-  }, [drawingToolsOpen]);
-  useEffect(() => {
-    const compact = window.matchMedia('(max-width:1024px)');
-    const reconcile = () => {
-      if (!compact.matches) return;
-      if (inspector) { setPanelState(null); setDrawingToolsOpenState(false); }
-      else if (panel) setDrawingToolsOpenState(false);
-    };
-    reconcile(); compact.addEventListener('change', reconcile);
-    return () => compact.removeEventListener('change', reconcile);
-  }, [panel, inspector]);
-  useEffect(() => {
-    if (!inspector || window.innerWidth > 1024) return;
-    const focus = requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('#element-properties button')?.focus({preventScroll:true}));
-    const close = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setInspectorState(false);
-      document.querySelector<HTMLButtonElement>('[aria-controls="element-properties"]')?.focus({preventScroll:true});
-    };
-    window.addEventListener('keydown', close);
-    return () => { cancelAnimationFrame(focus); window.removeEventListener('keydown', close); };
-  }, [inspector]);
-  const fileMenuRef = useRef<HTMLDivElement>(null);
-  const fileMenuTrigger = useRef<HTMLButtonElement>(null);
-  const selectionMenuRef = useRef<HTMLDivElement>(null);
-  const selectionMenuTrigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!fileMenu && !selectionMenu) return;
-    const outside = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!fileMenuRef.current?.contains(target) && !fileMenuTrigger.current?.contains(target)) setFileMenu(false);
-      if (!selectionMenuRef.current?.contains(target) && !selectionMenuTrigger.current?.contains(target)) setSelectionMenu(null);
-    };
-    const dismiss = (event: KeyboardEvent) => {
-      const activeMenu = selectionMenu ? selectionMenuRef.current : fileMenuRef.current;
-      const trigger = selectionMenu ? selectionMenuTrigger.current : fileMenuTrigger.current;
-      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-        const options = Array.from(activeMenu?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)') ?? []);
-        if (!options.length) return;
-        event.preventDefault(); event.stopPropagation();
-        const index = options.indexOf(document.activeElement as HTMLButtonElement);
-        const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : event.key === 'ArrowDown' ? (index + 1) % options.length : (index - 1 + options.length) % options.length;
-        options[next].focus(); return;
-      }
-      if (event.key === 'Tab') { trigger?.focus(); setFileMenu(false); setSelectionMenu(null); return; }
-      if (event.key !== 'Escape') return;
-      event.preventDefault(); event.stopPropagation();
-      if (selectionMenu) selectionMenuTrigger.current?.focus();
-      else fileMenuTrigger.current?.focus();
-      setFileMenu(false); setSelectionMenu(null);
-    };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', dismiss, true);
-    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', dismiss, true); };
-  }, [fileMenu, selectionMenu]);
-  useEffect(() => { setSelectionMenu(null); }, [selected.join(','), selectedPageId]);
-  useEffect(() => {
-    const menu = selectionMenu ? selectionMenuRef.current : fileMenu ? fileMenuRef.current : null;
-    menu?.querySelector<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, [fileMenu, selectionMenu]);
-
-
   const [resize, setResize] = useState(false);
   const [replace, setReplace] = useState<Template | null>(null);
   const [replaceDocumentTemplate, setReplaceDocumentTemplate] = useState<RichDocumentTemplate | null>(null);
@@ -303,6 +266,12 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   const pendingElementPasteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const items = page.elements.filter((e) => selected.includes(e.id));
   const single = items.length === 1 ? items[0] : undefined;
+  const cornerRadii = single ? resolveCornerRadii(single) : undefined;
+  const roundingEnabled = single ? isCornerRoundingEnabled(single) : false;
+  const radiusMaximum = single ? Math.max(0.5, Math.min(single.width, single.height) / 2) : 0.5;
+  const averageRadius = cornerRadii
+    ? (cornerRadii.topLeft + cornerRadii.topRight + cornerRadii.bottomRight + cornerRadii.bottomLeft) / 4
+    : 0;
   useEffect(() => {
     if (playingVideo && (presenting || drawingTool !== 'select' || !selected.includes(playingVideo) || !page.elements.some(element => element.id === playingVideo && !element.hidden))) setPlayingVideo(null);
   }, [playingVideo, presenting, drawingTool, selected, page.elements]);
@@ -449,7 +418,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
       height: Math.max(size * 1.35, wrapText({ ...single, textWidth: undefined }).length * size * (single.lineHeight ?? 1.2)),
     } : {}) }, commit);
   };
-  const addMany = (elements: DesignElement[], keepPosition = false, selectResult = true) => {
+  const addMany = (elements: DesignElement[], keepPosition = false) => {
     if (!elements.length) return;
     const targetPage = current.current.pages.find(item => item.id === page.id);
     if (!targetPage) return;
@@ -461,11 +430,24 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
     }
     changeElements([...targetPage.elements, ...elements]);
     if (activePageId.current === page.id) {
-      setSelected(selectResult ? elements.map((e) => e.id) : []);
+      setSelected(elements.map((e) => e.id));
       if (window.innerWidth <= 720) setPanel(null);
     }
   };
   const add = (e: DesignElement) => addMany([e]);
+  useEffect(() => {
+    const drop = (event: Event) => {
+      const { element: asset, clientX, clientY } = (event as CustomEvent<{element:DesignElement;clientX:number;clientY:number}>).detail;
+      const canvas = document.querySelector<SVGSVGElement>('svg.stage-canvas');
+      const matrix = canvas?.getScreenCTM();
+      if (!canvas || !matrix) return;
+      const point = new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());
+      if (!board && (point.x < 0 || point.y < 0 || point.x > doc.width || point.y > doc.height)) return;
+      addMany([{...asset,x:board?point.x-asset.width/2:Math.max(0,Math.min(doc.width-asset.width,point.x-asset.width/2)),y:board?point.y-asset.height/2:Math.max(0,Math.min(doc.height-asset.height,point.y-asset.height/2))}],true);
+    };
+    window.addEventListener('axis:library-drop',drop);
+    return () => window.removeEventListener('axis:library-drop',drop);
+  });
   const addLibraryElement = (e: DesignElement) => {
     if (e.kind === 'image' && e.src && single?.imageFrame && !single.locked)
       void replaceImageSource(e.src, e.name, single.id, 'Imagem encaixada na moldura.');
@@ -576,6 +558,13 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   };
   const replaceImageFile = async (file: File, imageId: string | null, successMessage = 'Imagem substituída.') => {
     if (!imageId) return false;
+    if (
+      !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) ||
+      file.size > 15 * 1024 * 1024
+    ) {
+      toast('Escolha uma imagem PNG, JPG, WebP ou GIF de até 15 MB.');
+      return false;
+    }
     try {
       const asset = await prepareImageUpload(file);
       await uploadLibrary.saveUploads([asset]);
@@ -585,8 +574,15 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
       return false;
     }
   };
-  const importPastedImage = async (file: File, imageId = replacePickerOpen ? replaceTargetId : single?.imageFrame && !single.locked ? single.id : null, dropPoint?: {x:number;y:number}) => {
+  const importPastedImage = async (file: File, imageId = replacePickerOpen ? replaceTargetId : single?.imageFrame && !single.locked ? single.id : null) => {
     const successMessage = imageId ? page.elements.find(item => item.id === imageId)?.imageFrame ? 'Imagem encaixada na moldura.' : 'Imagem substituída.' : 'Imagem adicionada ao design.';
+    if (
+      !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) ||
+      file.size > 15 * 1024 * 1024
+    ) {
+      toast('Escolha uma imagem PNG, JPG, WebP ou GIF de até 15 MB.');
+      return false;
+    }
     if (imageId) {
       const replaced = await replaceImageFile(file, imageId, successMessage);
       if (replaced && replacePickerOpen) closeReplacePicker();
@@ -611,10 +607,10 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           name: file.name || `Imagem colada.${extension}`,
           width,
           height,
-          x: dropPoint ? board ? dropPoint.x-width/2 : Math.max(0,Math.min(doc.width-width,dropPoint.x-width/2)) : (doc.width-width)/2,
-          y: dropPoint ? board ? dropPoint.y-height/2 : Math.max(0,Math.min(doc.height-height,dropPoint.y-height/2)) : (doc.height-height)/2,
+          x: (doc.width - width) / 2,
+          y: (doc.height - height) / 2,
         }),
-      ], !!dropPoint);
+      ]);
       toast(successMessage);
       return true;
     } catch (error) {
@@ -779,11 +775,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
   };
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (doc.documentContent && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        void persist(current.current).catch(() => toast('Não foi possível salvar o documento. Tente novamente.'));
-        return;
-      }
       if (doc.spreadsheet || doc.documentContent) return;
       const target = e.target as HTMLElement;
       if (presenting) {
@@ -942,20 +933,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
     setReplaceDocumentTemplate(null);
     if (window.innerWidth <= 760) setPanel(null);
   };
-  const exportCurrentProject = () => {
-              if (doc.documentContent) { window.dispatchEvent(new Event('axis:document-export')); return; }
-              if (!doc.spreadsheet) { setExportSelection(null); setExporting(true); return; }
-              try {
-                const blob = new Blob([exportSpreadsheetXlsx(doc.spreadsheet)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-                const url = URL.createObjectURL(blob);
-                const anchor = document.createElement('a');
-                anchor.href = url;
-                anchor.download = `${doc.title.trim().replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) || 'planilha'}.xlsx`;
-                anchor.click();
-                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-              } catch (error) { toast(error instanceof Error ? error.message : 'Não foi possível exportar o Excel.'); }
-
-  };
   return (
     <div className={`editor${canvasEditor ? ' canvas-editor' : ''}${isSlide ? ' slide-editor' : ''}${doc.spreadsheet ? ' spreadsheet-shell' : ''}`} style={mobilePanelHeight === null ? undefined : {
       '--mobile-panel-height': `${mobilePanelHeight}px`,
@@ -975,32 +952,72 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           <div className="editor-header-divider" />
           <div className="file-menu-wrap">
             <button
-              ref={fileMenuTrigger}
               className={`header-text-button ${fileMenu ? 'active' : ''}`}
-              aria-expanded={fileMenu}
-              aria-controls="editor-file-menu"
-              aria-haspopup="menu"
-              title="Criar, salvar e exportar o projeto"
-              onClick={() => { setSelectionMenu(null); setFileMenu(!fileMenu); }}
+              onClick={() => setFileMenu(!fileMenu)}
             >
               Arquivo <ChevronDown size={13} />
             </button>
             {fileMenu && (
-              <div ref={fileMenuRef} id="editor-file-menu" className="dropdown file-menu editor-file-menu" role="menu" aria-label="Menu Arquivo">
-                <div className="editor-menu-context"><FileDown size={17}/><div><strong>Seu projeto</strong><small>{doc.title || 'Design sem título'}</small></div></div>
-                <div className="editor-menu-section" role="group" aria-label="Criar e importar">
-                  <span className="editor-menu-heading">PROJETO</span>
-                  <button role="menuitem" onClick={() => void doNew()}><FilePlus2 size={16}/><span className="editor-menu-label">Criar outro design</span></button>
-                  <button role="menuitem" onClick={() => void persist(current.current).then(() => { setFileMenu(false); onImport(); }).catch(() => toast('Salve o projeto atual antes de importar.'))}><Upload size={16}/><span className="editor-menu-label">Importar documento</span></button>
-                  {!board && !doc.spreadsheet && <button role="menuitem" onClick={() => { setResize(true); setFileMenu(false); }}><Maximize size={16}/><span className="editor-menu-label">Redimensionar</span></button>}
-                </div>
-                <div className="editor-menu-section" role="group" aria-label="Salvar e baixar">
-                  <span className="editor-menu-heading">SALVAR E BAIXAR</span>
-                  <button role="menuitem" onClick={() => void persist(current.current).then(() => { toast('Projeto salvo.'); setFileMenu(false); }).catch(() => toast('Erro ao salvar.'))}><Save size={16}/><span className="editor-menu-label">Salvar agora</span><kbd>Ctrl S</kbd></button>
-                  <button role="menuitem" onClick={() => { void exportDocument(doc, 'axis', [], 1).then(() => toast('Cópia editável exportada.')).catch(e => toast(e.message)); setFileMenu(false); }}><FileDown size={16}/><span className="editor-menu-label">Salvar cópia .axis<small>Continue editando em outro dispositivo</small></span></button>
-                  <button role="menuitem" className="editor-menu-export" onClick={() => { setFileMenu(false); exportCurrentProject(); }}><Download size={16}/><span className="editor-menu-label">{doc.documentContent ? 'Exportar documento' : doc.spreadsheet ? 'Baixar planilha Excel' : 'Exportar'}<small>{doc.documentContent ? 'Word ou PDF' : doc.spreadsheet ? 'Arquivo Excel editável' : 'PNG, JPG, PDF e outros formatos'}</small></span></button>
-                </div>
-                <div className="editor-menu-section" role="group" aria-label="Ajuda"><button role="menuitem" onClick={() => { setHelp(true); setFileMenu(false); }}><CircleHelp size={16}/><span className="editor-menu-label">Atalhos de teclado</span><kbd>?</kbd></button></div>
+              <div className="dropdown file-menu">
+                <button
+                  onClick={() =>
+                    void persist(current.current)
+                      .then(() => {
+                        setFileMenu(false);
+                        onImport();
+                      })
+                      .catch(() => toast('Salve o projeto atual antes de importar.'))
+                  }
+                >
+                  <Upload size={16} /> Importar documento
+                </button>
+                <button onClick={() => void doNew()}>
+                  <FilePlus2 size={16} />
+                  Criar outro design
+                </button>
+                {!board && !doc.spreadsheet && <button
+                  onClick={() => {
+                    setResize(true);
+                    setFileMenu(false);
+                  }}
+                >
+                  <Maximize size={16} />
+                  Redimensionar
+                </button>}
+                <button
+                  onClick={() =>
+                    void persist(current.current)
+                      .then(() => {
+                        toast('Projeto salvo.');
+                        setFileMenu(false);
+                      })
+                      .catch(() => toast('Erro ao salvar.'))
+                  }
+                >
+                  <Save size={16} />
+                  Salvar agora<span>Ctrl S</span>
+                </button>
+                <button
+                  onClick={() => {
+                    void exportDocument(doc, 'axis', [], 1)
+                      .then(() => toast('Cópia editável exportada.'))
+                      .catch((e) => toast(e.message));
+                    setFileMenu(false);
+                  }}
+                >
+                  <FileDown size={16} />
+                  Salvar cópia .axis
+                </button>
+                <div className="dropdown-line" />
+                <button
+                  onClick={() => {
+                    setHelp(true);
+                    setFileMenu(false);
+                  }}
+                >
+                  <CircleHelp size={16} />
+                  Atalhos de teclado
+                </button>
               </div>
             )}
           </div>
@@ -1084,7 +1101,19 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           <button
             aria-label={doc.documentContent ? 'Exportar documento' : doc.spreadsheet ? 'Baixar planilha Excel' : 'Exportar'}
             className="primary export-button"
-            onClick={exportCurrentProject}
+            onClick={() => {
+              if (doc.documentContent) { window.dispatchEvent(new Event('axis:document-export')); return; }
+              if (!doc.spreadsheet) { setExportSelection(null); setExporting(true); return; }
+              try {
+                const blob = new Blob([exportSpreadsheetXlsx(doc.spreadsheet)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const anchor = document.createElement('a');
+                anchor.href = url;
+                anchor.download = `${doc.title.trim().replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) || 'planilha'}.xlsx`;
+                anchor.click();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+              } catch (error) { toast(error instanceof Error ? error.message : 'Não foi possível exportar o Excel.'); }
+            }}
           >
             <Download size={17} />
             <span>{doc.documentContent ? 'Exportar' : doc.spreadsheet ? 'Baixar Excel' : 'Exportar'}</span>
@@ -1092,7 +1121,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           <span className="editor-avatar" title={`@${accountName}`}>{accountName.slice(0, 2).toUpperCase()}</span>
         </div>
       </header>
-      <div className={`editor-body${panel ? ' panel-open' : ''}${inspector ? ' inspector-open' : ''}`}>
+      <div className={`editor-body${panel ? ' panel-open' : ''}`}>
         <nav className="editor-rail" aria-label="Ferramentas do editor">
           {rails.map(({ id, name, icon: Icon }) => (
             <button
@@ -1157,7 +1186,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
             onUpload={uploadLibrary.saveUploads}
             resizeHandle={<PanelResizeHandle panelRef={panelHolder} onResize={setMobilePanelHeight} onClose={() => setPanel(null)} />}
             onInsert={preparePlacement} toast={toast} /> : <EditorPanel
-            onAddFont={(face) => update((current) => ({ ...current, fonts: mergeFonts(current.fonts ?? [], [face]) }))}
             panel={panel ?? lastPanel.current}
             accountName={accountName}
             onClose={() => setPanel(null)}
@@ -1211,7 +1239,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
             onChange={(next) => update(() => next)}
             toast={toast}
           /> : <>
-          <div ref={toolbarWheelRef} className="editor-toolbar" role="toolbar" aria-label="Ferramentas da seleção">
+          <div className="editor-toolbar" role="toolbar" aria-label="Ferramentas da seleção">
             {single?.locked ? (
               <>
                 <Lock size={17} />
@@ -1240,7 +1268,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   )}
                 </span>
                 {textSelected && (
-                  <div className="editor-selection-group" role="group" aria-label="Formatação de texto">
+                  <>
                     <button
                       className="font-picker-trigger"
                       aria-label="Fonte"
@@ -1264,7 +1292,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                         if (!curvePanelOpen && !single.textCurve) setTextCurve(45);
                       }}><Type size={17} /> Curvar texto</button>}
                     <span className="toolbar-divider" />
-                  </div>
+                  </>
                 )}
                 {single.kind !== 'image' && single.kind !== 'video' && (
                   <label className="color-button" title="Cor do elemento">
@@ -1273,18 +1301,38 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                       aria-label="Cor do elemento"
                       type="color"
                       value={single.fill.startsWith('#') ? single.fill : '#000000'}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setColorModal({
+                          target: 'element',
+                          title: 'Cor do elemento',
+                          initial: normalizeHex(single.fill) ?? '#000000',
+                        });
+                      }}
                       onChange={(e) => patch({ fill: e.target.value })}
                     />
                   </label>
                 )}
                 {single.note && <label className="color-button" title="Cor da nota">
                   <span style={{ background: single.note.color }} />
-                  <input aria-label="Cor da nota" type="color" value={single.note.color}
-                    onChange={event => patch({ note: { ...single.note!, color: event.target.value } })} />
+                  <input
+                    aria-label="Cor da nota"
+                    type="color"
+                    value={single.note.color}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setColorModal({
+                        target: 'note',
+                        title: 'Cor da nota',
+                        initial: normalizeHex(single.note?.color) ?? '#FFE335',
+                      });
+                    }}
+                    onChange={event => patch({ note: { ...single.note!, color: event.target.value } })}
+                  />
                 </label>}
                 {(single.kind === 'vector' || single.kind === 'image') && <GraphicColors key={single.id} element={single} onChange={patch} onError={toast} />}
                 {textSelected && (
-                  <div className="editor-selection-group" role="group" aria-label="Formatação do texto">
+                  <>
                     <IconButton
                       label="Negrito"
                       className={(single.fontWeight ?? 400) >= 600 ? 'active' : ''}
@@ -1320,7 +1368,8 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                         <Icon size={17} />
                       </IconButton>
                     ))}
-                  </div>
+                    <TextSpacing element={single} onChange={patch} onBegin={checkpoint} />
+                  </>
                 )}
                 {single.kind === 'image' && (
                   <>
@@ -1366,7 +1415,22 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 <IconButton label="Duplicar elemento" onClick={duplicate}>
                   <Copy size={17} />
                 </IconButton>
-
+                <IconButton
+                  label={single.locked ? 'Desbloquear elemento' : 'Bloquear elemento'}
+                  className={single.locked ? 'active' : ''}
+                  onClick={() =>
+                    changeElements(
+                      page.elements.map((e) =>
+                        e.id === single.id ? { ...e, locked: !e.locked } : e,
+                      ),
+                    )
+                  }
+                >
+                  {single.locked ? <Lock size={17} /> : <Unlock size={17} />}
+                </IconButton>
+                <IconButton label="Excluir elemento" onClick={remove} disabled={single.locked}>
+                  <Trash2 size={17} />
+                </IconButton>
               </>
             ) : items.length > 1 ? (
               <>
@@ -1400,6 +1464,14 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                     aria-label="Cor da página"
                     type="color"
                     value={page.background}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setColorModal({
+                        target: 'page',
+                        title: 'Cor da página',
+                        initial: normalizeHex(page.background) ?? '#FFFFFF',
+                      });
+                    }}
                     onChange={(e) => background(e.target.value)}
                   />
                 </label>
@@ -1408,7 +1480,8 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 {backgroundSelected && <span className="toolbar-hint muted">Ctrl+V para colar nesta página</span>}
               </>
             )}
-            {items.some(item => !item.locked && !item.hidden) && <div className="editor-selection-group editor-transform-group" role="group" aria-label="Transformar seleção">
+            {items.some(item => !item.locked && !item.hidden) && <>
+              <span className="toolbar-divider" />
               <span className="toolbar-hint">Inverter</span>
               <IconButton label="Virar horizontalmente" onClick={() => flipSelection('flipX')}
                 aria-pressed={items.filter(item => !item.locked && !item.hidden).every(item => item.flipX)}
@@ -1420,20 +1493,31 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 className={single?.flipY ? 'active' : ''}>
                 <FlipVertical size={18} />
               </IconButton>
-            </div>}
+            </>}
             <div className="toolbar-right">
+              <IconButton
+                label="Conta-gotas (copiar cor)"
+                className={colorPickerOpen ? 'active' : ''}
+                aria-pressed={colorPickerOpen}
+                onClick={() => {
+                  setColorPickerOpen((open) => !open);
+                  setDrawingTool('select');
+                  setPanMode(false);
+                }}
+              >
+                <Pipette size={17} />
+              </IconButton>
               <IconButton label="Selecionar fundo da página" className={backgroundSelected ? 'active' : ''}
                 aria-pressed={backgroundSelected} onClick={selectBackground}><Palette size={17} /></IconButton>
               <IconButton label="Colar imagem" onClick={() => void pasteImageFromClipboard()}><ClipboardPaste size={17} /></IconButton>
               {board && <IconButton label="Mover quadro" className={panMode ? 'active' : ''} aria-pressed={panMode}
                 onClick={() => { setPanMode(value => !value); setDrawingTool('select'); setPlacement(null); }}><Hand size={17} /></IconButton>}
-
+              {selected.length > 0 && <IconButton label="Exportar seleção" onClick={() => { setExportSelection([...selected]); setExporting(true); }}><Download size={17} /></IconButton>}
               {items.length > 0 && (
                 <button
                   className={`text-button position-button ${inspector && single && !single.locked ? 'active' : ''}`}
                   aria-label="Ajustar elemento"
                   aria-expanded={Boolean(inspector && single && !single.locked)}
-                  aria-controls="element-properties"
                   onClick={() => setInspector(!inspector)}
                   disabled={single?.locked}
                 >
@@ -1441,12 +1525,13 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   <span>Ajustar</span>
                 </button>
               )}
-              <button ref={selectionMenuTrigger} type="button" className={`text-button editor-more-trigger ${selectionMenu ? 'active' : ''}`} aria-label="Mais ações da seleção" aria-expanded={!!selectionMenu} aria-controls="editor-selection-menu" aria-haspopup="menu" title="Mais ações da seleção" onClick={event => {
-                if (selectionMenu) { setSelectionMenu(null); return; }
-                const bounds = event.currentTarget.getBoundingClientRect();
-                setFileMenu(false);
-                setSelectionMenu({ top: Math.min(bounds.bottom + 8, window.innerHeight - 330), left: Math.max(12, Math.min(bounds.right - 264, window.innerWidth - 276)) });
-              }}><MoreHorizontal size={18}/><span>Mais</span></button>
+              <IconButton
+                label="Mostrar grade"
+                className={showGrid ? 'active' : ''}
+                onClick={() => setShowGrid(!showGrid)}
+              >
+                <Grid2X2 size={17} />
+              </IconButton>
             </div>
           </div>
           {curvePanelOpen && single?.kind === 'text' && !single.note && !single.locked && (
@@ -1479,28 +1564,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               onCheckpoint={checkpoint}
               onCopyElements={copyElements}
               onPasteImage={() => void pasteImageFromClipboard()}
-              onTemplateDrop={id => {
-                const dropped=takeDraggedTemplate(id);
-                if(!dropped)return;
-                if(dropped.openSeparately){void persist(current.current).then(()=>onOpenTemplate(dropped.template)).catch(()=>toast('Não foi possível salvar o projeto atual.'));return;}
-                const t=dropped.template;
-                if(!board && page.elements.length && (t.pages?.length ?? 1)<=1)setReplace(t);
-                else applyTemplate(t);
-              }}
-              onImageDrop={(source,position) => {
-                if(source instanceof File){void importPastedImage(source,null,position);return;}
-                const image=new window.Image();
-                image.onload=()=>{
-                  const scale=Math.min(doc.width*.72/image.naturalWidth,doc.height*.72/image.naturalHeight,1);
-                  const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
-                  if(!width || !height)return;
-                  addMany([element('image',{src:source.src,name:source.name,width,height,
-                    x:board?position.x-width/2:Math.max(0,Math.min(doc.width-width,position.x-width/2)),
-                    y:board?position.y-height/2:Math.max(0,Math.min(doc.height-height,position.y-height/2)),
-                  })],true);
-                };
-                image.onerror=()=>toast('Não foi possível abrir a imagem arrastada.');image.src=source.src;
-              }}
               onFrameImage={(id, source) => {
                 if (source instanceof File) void importPastedImage(source, id);
                 else void replaceImageSource(source.src, source.name, id, 'Imagem encaixada na moldura.');
@@ -1515,23 +1578,126 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               zoom={zoom}
               onFitZoom={setZoom}
               showGrid={showGrid}
-              printGuides={printGuides}
               drawingTool={drawingTool}
               drawColor={drawColor}
               drawWidth={drawWidth}
-              onDrawElement={asset => addMany([asset], true, false)}
+              onDrawElement={asset => addMany([asset], true)}
               onDrawingComplete={(cancelled) => { if (cancelled) setDrawingTool('select'); }}
               placement={placement}
               onPlaceElement={(asset) => { addMany([asset], true); setPlacement(null); }}
               onCancelPlacement={() => setPlacement(null)}
-              toolbar={drawingToolsOpen && <DrawingToolbar tool={drawingTool} color={drawColor} width={drawWidth}
-                placement={placement} onTool={tool => { setSelected([]); setPanMode(false); setDrawingTool(tool); setPlacement(null); setPanel(null); }}
+              colorPickerActive={colorPickerOpen}
+              onPickColor={handlePickColor}
+              toolbar={<>
+                <AnimatePresence>
+                  {colorPickerOpen && (
+                    <motion.div
+                      key="eyedropper-bar"
+                      className="axis-eyedropper-bar"
+                      role="region"
+                      aria-label="Conta-gotas de cor"
+                      initial={{ opacity: 0, y: -10, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                      transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                      onPointerDown={(event) => event.stopPropagation()}
+                    >
+                      <div className="axis-eyedropper-main">
+                        <span
+                          className="axis-eyedropper-swatch"
+                          style={{ background: pickedColor?.hex ?? '#e2e8f0' }}
+                          aria-hidden="true"
+                        />
+                        <div className="axis-eyedropper-info">
+                          {pickedColor ? (
+                            <>
+                              <strong className="axis-eyedropper-hex">{pickedColor.hex}</strong>
+                              <small>{pickedColor.source} · {pickedColor.rgb}</small>
+                            </>
+                          ) : (
+                            <>
+                              <strong>Toque em qualquer elemento</strong>
+                              <small>Captura a cor de formas, textos, imagens ou fundo</small>
+                            </>
+                          )}
+                        </div>
+                        <div className="axis-eyedropper-actions">
+                          {pickedColor && (
+                            <>
+                              <button
+                                type="button"
+                                className={`secondary axis-eyedropper-btn${colorCopied ? ' is-copied' : ''}`}
+                                onClick={() => void copyPickedColor(pickedColor.hex)}
+                              >
+                                {colorCopied ? <Check size={14} /> : <Copy size={14} />}
+                                {colorCopied ? 'Copiado' : 'Copiar'}
+                              </button>
+                              <button
+                                type="button"
+                                className="primary axis-eyedropper-btn"
+                                onClick={() => applyPickedColor(pickedColor.hex)}
+                              >
+                                Aplicar
+                              </button>
+                            </>
+                          )}
+                          {nativeEyeDropper && (
+                            <IconButton
+                              label="Capturar da tela"
+                              onClick={() => {
+                                void openNativeEyeDropper()
+                                  .then((hex) => {
+                                    if (hex) {
+                                      handlePickColor({
+                                        hex,
+                                        rgb: hexToRgbString(hex),
+                                        source: 'Tela',
+                                      });
+                                    }
+                                  })
+                                  .catch(() => {});
+                              }}
+                            >
+                              <Pipette size={16} />
+                            </IconButton>
+                          )}
+                          <IconButton
+                            label="Fechar conta-gotas"
+                            onClick={() => setColorPickerOpen(false)}
+                          >
+                            <X size={16} />
+                          </IconButton>
+                        </div>
+                      </div>
+                      {recentColors.length > 0 && (
+                        <div className="axis-eyedropper-recent" aria-label="Cores recentes">
+                          <span>Recentes:</span>
+                          {recentColors.map((hex) => (
+                            <button
+                              key={hex}
+                              type="button"
+                              className={`axis-eyedropper-chip${pickedColor?.hex === hex ? ' active' : ''}`}
+                              style={{ background: hex }}
+                              title={hex}
+                              aria-label={`Selecionar cor ${hex}`}
+                              onClick={() =>
+                                setPickedColor({ hex, rgb: hexToRgbString(hex), source: 'Recente' })
+                              }
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                {!drawingToolsOpen && drawingTool!=='select' && <div className="drawing-mode-indicator"><button onClick={()=>setDrawingToolsOpen(true)}>{drawingTool==='pencil'?'Lápis ativo':drawingTool==='marker'?'Marca-texto ativo':drawingTool==='eraser'?'Borracha ativa':'Linha ativa'}</button><button onClick={()=>setDrawingTool('select')}>Concluir</button></div>}{drawingToolsOpen && <DrawingToolbar tool={drawingTool} color={drawColor} width={drawWidth}
+                placement={placement} onTool={tool => { setPanMode(false); setDrawingTool(tool); setPlacement(null); setPanel(null); }}
                 onColor={setDrawColor} onWidth={setDrawWidth}
                 onNote={color => preparePlacement(createNote(color, accountName, doc.width))}
                 onText={() => { setDrawingTool('select'); setPlacement(null); addKind('text'); }}
                 onSignature={() => { setDrawingTool('select'); setPlacement(null); setPanel('tools'); }}
                 onTable={() => { setDrawingTool('select'); setPlacement(null); addMany(createDrawingTable(doc.width, doc.height)); }}
-                onClose={() => { setDrawingToolsOpen(false); setPlacement(null); setDrawingTool('select'); if (panel === 'tools') setPanel(null); }} />}
+                onClose={() => { setDrawingToolsOpen(false); if (panel === 'tools') setPanel(null); }} />}</>}
               preview={false}
               playingVideoId={presenting ? null : playingVideo}
               onPlayVideo={id => { setPanMode(false); setPlayingVideo(id); }}
@@ -1542,7 +1708,7 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               onExportSelection={ids => { setExportSelection(ids); setExporting(true); }}
             />
             {inspector && single && !single.locked && (
-              <aside id="element-properties" className="properties-panel" aria-label="Ajustar elemento">
+              <aside className="properties-panel">
                 <div className="properties-heading">
                   <h3>Ajustar elemento</h3>
                   <IconButton label="Fechar ajustes" onClick={() => setInspector(false)}>
@@ -1568,55 +1734,86 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                     />
                   </label>
                 )}
-                {doc.printFormat === 'a4' && <>
-                  <h4>Medidas na folha A4 (cm)</h4>
-                  <p style={{fontSize: 12, lineHeight: 1.5}}>Folha de 21 × 29,7 cm. As medidas independem do zoom. Para imprimir, exporte em PDF e escolha tamanho real (100%).</p>
-                  <div className="properties-grid">
-                    <NumberField label="X (cm)" value={single.x / doc.width * 21} min={-320} max={320} step={0.01} onChange={n => patch({x: n / 21 * doc.width})}/>
-                    <NumberField label="Y (cm)" value={single.y / doc.height * 29.7} min={-320} max={320} step={0.01} onChange={n => patch({y: n / 29.7 * doc.height})}/>
-                    <NumberField label="Largura (cm)" value={single.width / doc.width * 21} min={0.01} max={320} step={0.01} onChange={n => patch({width: n / 21 * doc.width})}/>
-                    <NumberField label="Altura (cm)" value={single.height / doc.height * 29.7} min={0.01} max={320} step={0.01} onChange={n => patch({height: n / 29.7 * doc.height})}/>
-                  </div>
-                  <p style={{fontSize: 12}}>Em imagens, as medidas correspondem à caixa do elemento; áreas transparentes também contam.</p>
-                  {single.kind === 'image' && single.src && <PrintImageQuality src={single.src} widthCm={single.width / doc.width * 21} heightCm={single.height / doc.height * 29.7} cropped={!!single.imageFrame || !!single.imageCrop} />}
-                </>}
-                <h4>Posição e tamanho</h4>
-                <div className="properties-grid">
-                  <NumberField
-                    label="X"
-                    value={single.x}
-                    min={board ? -WHITEBOARD_RADIUS : -32000}
-                    max={board ? WHITEBOARD_RADIUS : 32000}
-                    onChange={(n) => patch({ x: n })}
-                  />
-                  <NumberField
-                    label="Y"
-                    value={single.y}
-                    min={board ? -WHITEBOARD_RADIUS : -32000}
-                    max={board ? WHITEBOARD_RADIUS : 32000}
-                    onChange={(n) => patch({ y: n })}
-                  />
-                  <NumberField
-                    label="Largura"
-                    value={single.width}
-                    min={1}
-                    max={32000}
-                    onChange={(n) => patch({ width: n })}
-                  />
-                  <NumberField
-                    label="Altura"
-                    value={single.height}
-                    min={1}
-                    max={32000}
-                    onChange={(n) => patch({ height: n })}
-                  />
-                </div>
+                {(() => {
+                  const hasPrint = Boolean(printSize(doc));
+                  const activeUnit = hasPrint ? measureUnit : 'px';
+                  const toDisplay = (key: 'x' | 'y' | 'width' | 'height') => {
+                    if (activeUnit === 'px') return single[key];
+                    const axisDoc = key === 'x' || key === 'width' ? doc.width : doc.height;
+                    const axisCm = key === 'x' || key === 'width' ? 21 : 29.7;
+                    return (single[key] / axisDoc) * axisCm;
+                  };
+                  const fromDisplay = (key: 'x' | 'y' | 'width' | 'height', value: number) => {
+                    if (activeUnit === 'px') return value;
+                    const axisDoc = key === 'x' || key === 'width' ? doc.width : doc.height;
+                    const axisCm = key === 'x' || key === 'width' ? 21 : 29.7;
+                    return (value / axisCm) * axisDoc;
+                  };
+                  return (
+                    <section className="measurements-section">
+                      <div className="measurements-header">
+                        <h4>Posição e tamanho</h4>
+                        {hasPrint && (
+                          <div className="axis-unit-toggle" role="group" aria-label="Unidade de medida">
+                            <button
+                              type="button"
+                              aria-pressed={activeUnit === 'px'}
+                              className={activeUnit === 'px' ? 'active' : ''}
+                              onClick={() => setMeasureUnit('px')}
+                            >
+                              px
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed={activeUnit === 'cm'}
+                              className={activeUnit === 'cm' ? 'active' : ''}
+                              onClick={() => setMeasureUnit('cm')}
+                            >
+                              cm
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      {hasPrint && activeUnit === 'cm' && (
+                        <p className="measurements-hint">Folha A4 · 21 × 29,7 cm · ajuste em tempo real</p>
+                      )}
+                      <div className="properties-grid">
+                        {(['x', 'y', 'width', 'height'] as const).map((key) => {
+                          const label = { x: 'X', y: 'Y', width: 'Largura', height: 'Altura' }[key];
+                          const isSize = key === 'width' || key === 'height';
+                          const minPx = isSize ? 1 : board ? -WHITEBOARD_RADIUS : -32000;
+                          const maxPx = isSize ? 32000 : board ? WHITEBOARD_RADIUS : 32000;
+                          const min = activeUnit === 'cm' ? (isSize ? 0.01 : 0) : minPx;
+                          const max = activeUnit === 'cm' ? (key === 'x' || key === 'width' ? 210 : 297) : maxPx;
+                          return (
+                            <NumberField
+                              key={`${key}-${activeUnit}`}
+                              label={label}
+                              ariaLabel={activeUnit === 'cm' ? `${key} em centímetros` : label}
+                              value={toDisplay(key)}
+                              min={min}
+                              max={max}
+                              step={activeUnit === 'cm' ? 0.1 : 1}
+                              suffix={activeUnit}
+                              onCommitStart={() => { checkpoint(); changing.current = true; }}
+                              onCommitEnd={() => { changing.current = false; }}
+                              onChange={(n, commit = true) => patch({ [key]: fromDisplay(key, n) }, commit)}
+                            />
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })()}
                 <NumberField
                   label="Rotação (°)"
                   value={single.rotation}
                   min={-360}
                   max={360}
-                  onChange={(n) => patch({ rotation: n })}
+                  suffix="°"
+                  onCommitStart={() => { checkpoint(); changing.current = true; }}
+                  onCommitEnd={() => { changing.current = false; }}
+                  onChange={(n, commit = true) => patch({ rotation: n }, commit)}
                 />
                 <label className="field-label">
                   Inclinação horizontal <span>{Math.round(single.skewX ?? 0)}°</span>
@@ -1668,7 +1865,38 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                   />
                 </label>
                 {['rect', 'image', 'video'].includes(single.kind) && !single.imageFrame && (
-                  <CornerControls key={single.id} element={single} onChange={patch} onCheckpoint={checkpoint}/>
+                  <>
+                    <button
+                      type="button"
+                      className={`corner-rounding-toggle ${roundingEnabled ? 'active' : ''}`}
+                      aria-pressed={roundingEnabled}
+                      onClick={() => patch({ cornerRoundingEnabled: !roundingEnabled })}
+                    >
+                      <span>Arredondar cantos</span>
+                      <span className="corner-rounding-switch"><span>{roundingEnabled ? 'Ligado' : 'Desligado'}</span><i /></span>
+                    </button>
+                    {roundingEnabled && <>
+                      <label className="field-label">
+                        Arredondamento geral <span>{Math.round((averageRadius / radiusMaximum) * 100)}%</span>
+                        <RangeInput
+                          aria-label="Arredondamento geral dos cantos"
+                          min={0}
+                          max={100}
+                          value={Math.min(100, Math.round((averageRadius / radiusMaximum) * 100))}
+                          onPointerDown={() => { checkpoint(); changing.current = true; }}
+                          onPointerUp={() => { changing.current = false; }}
+                          onPointerCancel={() => { changing.current = false; }}
+                          onBlur={() => { changing.current = false; }}
+                          onChange={(event) => patch({
+                            radius: radiusMaximum * (Number(event.target.value) / 100),
+                            cornerRadii: undefined,
+                            cornerRoundingEnabled: true,
+                          }, !changing.current)}
+                        />
+                      </label>
+                      <p className="field-hint">Arraste as bolinhas roxas para ajustar cada canto individualmente.</p>
+                    </>}
+                  </>
                 )}
                 {textSelected && (
                   <>
@@ -1749,9 +1977,8 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
                 Página {index + 1} de {doc.pages.length}
               </span>
               <span className="footer-dimensions">
-                {doc.printFormat === 'a4' ? 'A4 · 21 × 29,7 cm · Impressão' : board ? 'Quadro · Espaço + arrastar para navegar' : `${doc.width} × ${doc.height} px`}
+                {board ? 'Quadro · Espaço + arrastar para navegar' : `${doc.width} × ${doc.height} px`}
               </span>
-              {doc.printFormat === 'a4' && <button type="button" className="text-button" aria-label="Guias de impressão" onClick={() => setPrintGuidesOpen(true)}><Grid2X2 size={15} /> Guias de impressão</button>}
               <button type="button" className="text-button page-strip-toggle" aria-pressed={showPages}
                 onClick={() => setPagesVisible(!showPages)}>
                 <LayoutTemplate size={15} /> Páginas
@@ -1789,16 +2016,6 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           </>}
         </div>
       </div>
-      {selectionMenu && <div ref={selectionMenuRef} id="editor-selection-menu" className="dropdown editor-selection-menu" style={{top:Math.max(12, selectionMenu.top),left:selectionMenu.left}} role="menu" aria-label="Mais ações da seleção">
-        {single && <div className="editor-menu-section" role="group" aria-label="Elemento"><span className="editor-menu-heading">ELEMENTO</span>
-          <button role="menuitem" onClick={() => { changeElements(page.elements.map(element => element.id === single.id ? {...element,locked:!element.locked} : element)); setSelectionMenu(null); }}><Lock size={16}/><span className="editor-menu-label">{single.locked ? 'Desbloquear elemento' : 'Bloquear elemento'}</span></button>
-          <button role="menuitem" className="editor-menu-danger" disabled={single.locked} onClick={() => { remove(); setSelectionMenu(null); }}><Trash2 size={16}/><span className="editor-menu-label">Excluir elemento</span><kbd>Del</kbd></button>
-        </div>}
-        <div className="editor-menu-section" role="group" aria-label="Página e exportação"><span className="editor-menu-heading">PÁGINA E EXPORTAÇÃO</span>
-          <button role="menuitemcheckbox" aria-checked={showGrid} onClick={() => { setShowGrid(!showGrid); setSelectionMenu(null); }}><Grid2X2 size={16}/><span className="editor-menu-label">Mostrar grade</span>{showGrid && <CheckCircle2 size={14}/>}</button>
-          {selected.length > 0 && <button role="menuitem" onClick={() => { setExportSelection([...selected]); setExporting(true); setSelectionMenu(null); }}><Download size={16}/><span className="editor-menu-label">Exportar seleção</span></button>}
-        </div>
-      </div>}
       {fontPicker && single && (
         <FontPicker
           value={single.fontFamily ?? 'DM Sans'}
@@ -1862,13 +2079,12 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
           toast={toast}
         />
       )}
-      {printGuidesOpen && doc.printFormat === 'a4' && <PrintGuidesDialog settings={printGuides} onChange={setPrintGuides} onClose={() => setPrintGuidesOpen(false)} />}
       {resize && (
         <ResizeDialog
           doc={doc}
           onClose={() => setResize(false)}
-          onCreateCopy={async (width, height, formatName, printFormat) => {
-            const copy = createAdaptedCopy(doc, width, height, formatName, printFormat);
+          onCreateCopy={async (width, height, formatName) => {
+            const copy = createAdaptedCopy(doc, width, height, formatName);
             await onCreateCopy(copy);
             toast(`Cópia adaptada para ${formatName} salva em Meus projetos.`);
           }}
@@ -1878,9 +2094,9 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
               sy = h / doc.height;
             update((d) => ({
               ...d,
-              printFormat: w / h === 2100 / 2970 ? d.printFormat : undefined,
               width: w,
               height: h,
+              printFormat: w === 2100 && h === 2970 ? 'a4' : undefined,
               pages: scale
                 ? d.pages.map((p) => ({
                     ...p,
@@ -1994,54 +2210,162 @@ export function Editor({ initial, onSave, onCreateCopy, onOpenTemplate, onExit, 
         </Modal>
       )}
       {presenting && <PresentationView doc={doc} index={index} onPageChange={setPageIndex} onClose={() => setPresenting(false)} />}
+      {colorModal && (
+        <ColorPickerModal
+          title={colorModal.title}
+          initialColor={colorModal.initial}
+          recentColors={recentColors}
+          onPreview={(hex) => {
+            if (colorModal.target === 'element' && single && !single.locked) {
+              patch(single.kind === 'line' ? { stroke: hex, fill: hex } : { fill: hex }, false);
+            } else if (colorModal.target === 'note' && single?.note && !single.locked) {
+              patch({ note: { ...single.note, color: hex } }, false);
+            } else if (colorModal.target === 'page') {
+              background(hex);
+            }
+          }}
+          onApply={(hex) => {
+            setRecentColors((prev) => [hex, ...prev.filter((c) => c !== hex)].slice(0, 6));
+            if (colorModal.target === 'element' && single && !single.locked) {
+              patch(single.kind === 'line' ? { stroke: hex, fill: hex } : { fill: hex }, true);
+            } else if (colorModal.target === 'note' && single?.note && !single.locked) {
+              patch({ note: { ...single.note, color: hex } }, true);
+            } else if (colorModal.target === 'page') {
+              background(hex);
+            }
+            setColorModal(null);
+          }}
+          onClose={() => {
+            const revert = colorModal.initial;
+            if (colorModal.target === 'element' && single && !single.locked) {
+              patch(single.kind === 'line' ? { stroke: revert, fill: revert } : { fill: revert }, false);
+            } else if (colorModal.target === 'note' && single?.note && !single.locked) {
+              patch({ note: { ...single.note, color: revert } }, false);
+            } else if (colorModal.target === 'page') {
+              background(revert);
+            }
+            setColorModal(null);
+          }}
+        />
+      )}
     </div>
   );
 }
 
 function NumberField({
   label,
+  ariaLabel,
   value,
   onChange,
+  onCommitStart,
+  onCommitEnd,
   min,
   max,
   step = 1,
   small = false,
+  suffix,
 }: {
   label: string;
+  ariaLabel?: string;
   value: number;
-  onChange: (n: number) => void;
+  onChange: (n: number, commit?: boolean) => void;
+  onCommitStart?: () => void;
+  onCommitEnd?: () => void;
   min: number;
   max: number;
   step?: number;
   small?: boolean;
+  suffix?: string;
 }) {
-  const [draft, setDraft] = useState(String(Math.round(value * 100) / 100));
-  useEffect(() => setDraft(String(Math.round(value * 100) / 100)), [value]);
-  const commit = () => {
-    const n = Number(draft);
-    if (draft !== '' && Number.isFinite(n)) {
-      const next = Math.max(min, Math.min(max, n));
-      if (next !== value) onChange(next);
-      else setDraft(String(Math.round(value * 100) / 100));
-    } else setDraft(String(Math.round(value * 100) / 100));
+  const format = (n: number) => String(Math.round(n * 100) / 100);
+  const [draft, setDraft] = useState(() => format(value));
+  const focusedRef = useRef(false);
+  const changedRef = useRef(false);
+  const lastLiveRef = useRef(value);
+
+  useEffect(() => {
+    if (!focusedRef.current) {
+      setDraft(format(value));
+      lastLiveRef.current = value;
+    }
+  }, [value]);
+
+  const parseDraft = (raw: string) => {
+    const normalized = raw.trim().replace(',', '.');
+    if (normalized === '' || normalized === '-' || normalized === '.' || normalized === '-.') return null;
+    const n = Number(normalized);
+    return Number.isFinite(n) ? n : null;
   };
+
+  const handleChange = (raw: string) => {
+    setDraft(raw);
+    const n = parseDraft(raw);
+    if (n !== null && n >= min && n <= max) {
+      if (!changedRef.current) {
+        onCommitStart?.();
+        changedRef.current = true;
+      }
+      if (Math.abs(n - lastLiveRef.current) > 0.0001) {
+        lastLiveRef.current = n;
+        onChange(n, !onCommitStart);
+      }
+    }
+  };
+
+  const commit = () => {
+    focusedRef.current = false;
+    const n = parseDraft(draft);
+    if (n !== null) {
+      const next = Math.max(min, Math.min(max, n));
+      if (Math.abs(next - lastLiveRef.current) > 0.0001) {
+        if (!changedRef.current) onCommitStart?.();
+        lastLiveRef.current = next;
+        onChange(next, true);
+      }
+      setDraft(format(next));
+    } else {
+      setDraft(format(value));
+    }
+    if (changedRef.current) {
+      onCommitEnd?.();
+      changedRef.current = false;
+    }
+  };
+
+  const input = (
+    <input
+      aria-label={ariaLabel ?? label}
+      className={small ? 'small-number-input' : 'text-input'}
+      type="number"
+      inputMode="decimal"
+      step={step}
+      min={min}
+      max={max}
+      value={draft}
+      onFocus={() => {
+        focusedRef.current = true;
+        changedRef.current = false;
+        lastLiveRef.current = value;
+      }}
+      onChange={(e) => handleChange(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur();
+      }}
+    />
+  );
+
   return (
     <label className={small ? 'small-number-field' : 'field-label'}>
       {!small && label}
-      <input
-        aria-label={label}
-        className={small ? 'small-number-input' : 'text-input'}
-        type="number"
-        step={step}
-        min={min}
-        max={max}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
-        }}
-      />
+      {suffix && !small ? (
+        <span className="axis-number-wrap">
+          {input}
+          <span className="axis-number-suffix" aria-hidden="true">{suffix}</span>
+        </span>
+      ) : (
+        input
+      )}
     </label>
   );
 }
@@ -2061,20 +2385,19 @@ function ExportDialog({
   onClose: () => void;
   toast: (s: string) => void;
 }) {
-  const [format, setFormat] = useState<ExportFormat>(doc.printFormat === 'a4' ? 'pdf' : 'png');
+  const [format, setFormat] = useState<ExportFormat>('png');
   const [scope, setScope] = useState(initialSelection ? 'selection' : 'content');
   const exportingSelection = scope === 'selection' && format !== 'axis';
   const output = useMemo(() => whiteboardView(doc, exportingSelection ? { pageIndex, ids: selectedIds } : undefined), [doc, exportingSelection, pageIndex, selectedIds]);
   const outputPageIndex = exportingSelection ? 0 : pageIndex;
-  const [scale, setScale] = useState(doc.printFormat === 'a4' ? a4Scale(300, doc.width) : doc.width * doc.height > 32000000 ? 0.5 : 1);
-  const printOutput = output.printFormat === 'a4';
-  const resolutionLimit = Math.max(Math.sqrt(output.width * output.height / (printOutput ? format === 'pdf' ? A4_PDF_LIMIT : A4_RASTER_LIMIT : 32000000)), output.width / 32767, output.height / 32767);
+  const [scale, setScale] = useState(doc.width * doc.height > 40000000 ? 0.5 : 1);
+  const resolutionLimit = Math.max(Math.sqrt(output.width * output.height / 40000000), output.width / 32767, output.height / 32767);
   const safeScale = Math.min(1, 1 / 2 ** Math.max(0, Math.ceil(Math.log2(resolutionLimit))));
   useEffect(() => { if (resolutionLimit * scale > 1) setScale(safeScale); }, [resolutionLimit, scale, safeScale]);
-  useEffect(() => {
-    if (printOutput && !PRINT_DPI.some(dpi => Math.abs(scale - a4Scale(dpi, output.width)) < 0.000001))
-      setScale(a4Scale(300, output.width));
-  }, [printOutput, output.width, scale]);
+  const [dpi, setDpi] = useState(300);
+  const physical=printSize(output);
+  const printExport=!!physical && ['png','jpg','pdf','pdf-print'].includes(format) || format==='pdf-print';
+  useEffect(()=>{if(physical&&['png','jpg'].includes(format)&&printPixels(physical.width,dpi)*printPixels(physical.height,dpi)>40000000)setDpi(300);},[format,dpi,physical?.width,physical?.height]);
   const [all, setAll] = useState(false);
   const [transparent, setTransparent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -2089,8 +2412,9 @@ function ExportDialog({
         exportingSelection ? [0] : all ? doc.pages.map((_, i) => i) : [pageIndex],
         scale,
         transparent,
+        printExport ? dpi : undefined,
       );
-      toast('Arquivo pronto. Sua ideia vai ganhar o mundo!');
+      toast('Arquivo exportado.');
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível exportar.');
@@ -2100,7 +2424,7 @@ function ExportDialog({
   };
   return (
     <Modal
-      title="Pronto para ganhar o mundo?"
+      title="Exportar design"
       subtitle={doc.mode === 'whiteboard' ? 'Exporte suas ideias, sem a grade do quadro.' : 'Escolha como levar seu design com você.'}
       onClose={() => {
         if (!busy) onClose();
@@ -2130,20 +2454,19 @@ function ExportDialog({
         >
           <option value="png">PNG — imagem em alta qualidade</option>
           <option value="jpg">JPG — arquivo leve para compartilhar</option>
-          <option value="jxl">JPEG XL — imagem em formato .jxl</option>
           <option value="svg">SVG — vetor para edição e ampliação</option>
           <option value="pdf">PDF — documento com múltiplas páginas</option>
+          <option value="pdf-print">PDF para impressão — tamanho real e alta resolução</option>
           <option value="axis">AXIS — projeto editável com imagens incluídas</option>
         </select>
       </label>
-      {doc.printFormat === 'a4' && format === 'jxl' && <p className="field-hint">JPEG XL mantém a resolução em pixels. Confira o tamanho em centímetros ao imprimir pelo programa que abrir o arquivo; para preservar o tamanho da folha automaticamente, prefira PDF.</p>}
-      {doc.printFormat === 'a4' && format === 'pdf' && !exportingSelection && <p>PDF A4 · 21 × 29,7 cm. Imprima em tamanho real (100%), sem ajustar à página.</p>}
       {format !== 'axis' && (doc.mode === 'whiteboard' || selectedIds.length > 0) && <div className="export-pages">
         <span className="field-label">Área de exportação</span>
         <label><input type="radio" name="export-area" checked={scope === 'content'} onChange={() => setScope('content')} />{doc.mode === 'whiteboard' ? 'Todo o conteúdo do quadro' : 'Página inteira'}</label>
         <label><input type="radio" name="export-area" checked={scope === 'selection'} disabled={!selectedIds.length} onChange={() => setScope('selection')} />Somente a seleção <small>({selectedIds.length} elementos)</small></label>
       </div>}
-      {['png', 'jpg', 'jxl', 'pdf'].includes(format) && (
+      {printExport && <label className="field-label">Qualidade de impressão<select aria-label="DPI de impressão" className="text-input" value={dpi} onChange={e=>setDpi(Number(e.target.value))}>{printDpis.map(value=><option key={value} value={value} disabled={!!physical && ['png','jpg'].includes(format) && printPixels(physical.width,value)*printPixels(physical.height,value)>40000000}>{value} DPI{value===1200?' · PDF recomendado':''}</option>)}</select><small>{physical?`${physical.width/10} × ${physical.height/10} cm · ${printPixels(physical.width,dpi)} × ${printPixels(physical.height,dpi)} px`:'A medida física será calculada a 96 pixels por polegada.'}</small><small>Ao imprimir, escolha tamanho real (100%) e desative ajustar à página. A qualidade final depende da imagem e da impressora.</small></label>}
+      {['png', 'jpg', 'pdf'].includes(format) && !printExport && (
         <label className="field-label">
           Resolução
           <select
@@ -2152,20 +2475,19 @@ function ExportDialog({
             value={scale}
             onChange={(e) => setScale(Number(e.target.value))}
           >
-            {[...new Set(printOutput ? PRINT_DPI.map(dpi => a4Scale(dpi, output.width)) : [safeScale, scale, 0.25, 0.5, 1, 2, 3])].sort((a, b) => a - b).map((value) => (
+            {[...new Set([safeScale, 0.25, 0.5, 1, 2, 3])].sort((a, b) => a - b).map((value) => (
               <option
                 key={value}
                 value={value}
                 disabled={resolutionLimit * value > 1}
               >
-                {printOutput ? `${Math.round(value * output.width / (210 / 25.4))} dpi${Math.abs(value - a4Scale(300, output.width)) < 0.0001 ? ' · Recomendada' : Math.abs(value - a4Scale(1200, output.width)) < 0.0001 ? ' · Máxima (PDF)' : Math.abs(value - a4Scale(600, output.width)) < 0.0001 ? ' · Alta' : ' · Rascunho'}` : `${value}×`} — {Math.round(output.width * value)} × {Math.round(output.height * value)} px
-                {resolutionLimit * value > 1 ? printOutput && value > a4Scale(600, output.width) ? ' (disponível em PDF)' : ' (acima do limite)' : ''}
+                {value}× — {Math.round(output.width * value)} × {Math.round(output.height * value)} px
+                {resolutionLimit * value > 1 ? ' (acima do limite)' : ''}
               </option>
             ))}
           </select>
         </label>
       )}
-      {printOutput && ['png', 'jpg', 'jxl', 'pdf'].includes(format) && <p className="field-hint">300 dpi é uma boa opção para fotos e impressão. 600 e 1200 dpi geram arquivos maiores e favorecem detalhes finos; não recuperam detalhes de uma foto pequena. 1200 dpi está disponível em PDF. Na impressora, selecione o papel fotográfico compatível e a qualidade Alta ou Melhor.</p>}
       {format !== 'axis' && !exportingSelection && doc.pages.length > 1 && (
         <div className="export-pages">
           <span className="field-label">Páginas</span>
@@ -2179,7 +2501,7 @@ function ExportDialog({
           </label>
         </div>
       )}
-      {(format === 'png' || format === 'jxl' || format === 'svg') && (
+      {(format === 'png' || format === 'svg') && (
         <label className="checkbox-field">
           <input
             type="checkbox"
@@ -2189,7 +2511,7 @@ function ExportDialog({
           Fundo transparente
         </label>
       )}
-      {all && ['png', 'jpg', 'jxl', 'svg'].includes(format) && (
+      {all && ['png', 'jpg', 'svg'].includes(format) && (
         <p className="field-hint">
           Cada página será baixada como um arquivo separado. Seu navegador pode pedir para permitir
           vários downloads.
@@ -2304,7 +2626,7 @@ const resizeFormats = [
   { id: 'post', name: 'Post quadrado', detail: 'Instagram · Feed', width: 1080, height: 1080 },
   { id: 'story', name: 'Story e Reels', detail: 'Instagram · TikTok', width: 1080, height: 1920 },
   { id: 'presentation', name: 'Apresentação', detail: 'Slides · 16:9', width: 1920, height: 1080 },
-  { id: 'document', name: 'Documento A4', detail: 'Impressão · Retrato', width: 2100, height: 2970, printFormat: 'a4' as const },
+  { id: 'document', name: 'Documento A4', detail: 'Impressão · Retrato', width: 2480, height: 3508 },
   { id: 'youtube', name: 'Miniatura de vídeo', detail: 'YouTube · 16:9', width: 1280, height: 720 },
 ];
 
@@ -2317,21 +2639,28 @@ function ResizeDialog({
 }: {
   doc: DesignDocument;
   onClose: () => void;
-  onCreateCopy: (width: number, height: number, formatName: string, printFormat?: 'a4') => Promise<void>;
+  onCreateCopy: (width: number, height: number, formatName: string) => Promise<void>;
   toast: (message: string) => void;
   onResize: (w: number, h: number, scale: boolean) => void;
 }) {
   const [mode, setMode] = useState<'formats' | 'custom'>('formats');
   const [formatId, setFormatId] = useState('post');
   const [copyBusy, setCopyBusy] = useState(false);
-  const [w, setW] = useState(doc.width), [h, setH] = useState(doc.height), [scale, setScale] = useState(true);
+  const [wDraft, setWDraft] = useState(String(doc.width));
+  const [hDraft, setHDraft] = useState(String(doc.height));
+  const [scale, setScale] = useState(true);
+  const w = Number(wDraft.trim());
+  const h = Number(hDraft.trim());
   const format = resizeFormats.find((item) => item.id === formatId) ?? resizeFormats[0];
   const valid =
+    wDraft.trim() !== '' && hDraft.trim() !== '' &&
     Number.isInteger(w) && Number.isInteger(h) && w >= 100 && w <= 8000 && h >= 100 && h <= 8000;
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const ratioLabel = valid ? (() => { const d = gcd(w, h); return `${w / d}:${h / d}`; })() : null;
   const createCopy = async () => {
     setCopyBusy(true);
     try {
-      await onCreateCopy(format.width, format.height, format.name, 'printFormat' in format ? format.printFormat : undefined);
+      await onCreateCopy(format.width, format.height, format.name);
       onClose();
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Não foi possível criar a cópia adaptada.');
@@ -2368,13 +2697,17 @@ function ResizeDialog({
         </div>
       </> : <form onSubmit={(event) => { event.preventDefault(); if (valid) onResize(w, h, scale); }}>
         <div className="dimension-fields">
-          <label className="field-label">Largura<input className="text-input" aria-label="Nova largura" type="number" min={100} max={8000} value={w} onChange={(event) => setW(Number(event.target.value))} /></label>
+          <label className="field-label">Largura<input className="text-input" aria-label="Nova largura" type="number" inputMode="numeric" min={100} max={8000} value={wDraft} onChange={(event) => setWDraft(event.target.value)} /></label>
           <X size={16} />
-          <label className="field-label">Altura<input className="text-input" aria-label="Nova altura" type="number" min={100} max={8000} value={h} onChange={(event) => setH(Number(event.target.value))} /></label>
+          <label className="field-label">Altura<input className="text-input" aria-label="Nova altura" type="number" inputMode="numeric" min={100} max={8000} value={hDraft} onChange={(event) => setHDraft(event.target.value)} /></label>
           <span>px</span>
         </div>
         <label className="checkbox-field"><input type="checkbox" checked={scale} onChange={(event) => setScale(event.target.checked)} />Ajustar elementos ao novo tamanho</label>
-        <p className="field-hint">Entre 100 e 8.000 px. Essa opção altera o projeto atual e pode ser desfeita.</p>
+        <p className="field-hint">
+          {valid
+            ? `Novo tamanho: ${w} × ${h} px${ratioLabel ? ` (proporção ${ratioLabel})` : ''}. Essa opção altera o projeto atual e pode ser desfeita.`
+            : 'Use números inteiros entre 100 e 8.000 px em largura e altura.'}
+        </p>
         <div className="modal-footer">
           <button className="secondary" type="button" onClick={onClose}>Cancelar</button>
           <button className="primary" disabled={!valid}><Maximize size={16} />Redimensionar projeto atual</button>

@@ -28,13 +28,13 @@ const page = (name: string, background: string, elements: DesignElement[]): Desi
 const reviewPages = [
   page('Capa', ink, [
     label('OPERAÇÕES / ABRIL A JUNHO', 112, 121, 1000, '#b9ccd8'),
-    text('Balanço\ntrimestral', 106, 280, 1090, 130, { height: 365, fill: '#ffffff', fontFamily: 'Manrope', fontWeight: 700, letterSpacing: -4, lineHeight: 1.12 }),
+    text('Balanço\ntrimestral', 106, 271, 1150, 148, { fill: '#ffffff', fontWeight: 700, letterSpacing: -6 }),
     rect(114, 738, 934, 2, '#7c939f'),
-    text('Resultados do atendimento e\nprioridades para o próximo ciclo', 114, 787, 1000, 36, { height: 150, fill: '#dee7ec', lineHeight: 1.35 }),
+    text('Resultados do atendimento e prioridades para o próximo ciclo', 114, 787, 930, 38, { height: 140, fill: '#dee7ec' }),
     rect(1320, 0, 600, H, '#dce7ec'),
     label('TEMPO DE RESPOSTA', 1388, 293, 470, blue),
     text('−18%', 1381, 371, 485, 134, { fill: blue, fontWeight: 700, letterSpacing: -5 }),
-    text('frente ao trimestre\nanterior', 1388, 543, 440, 29, { fill: '#384b59' }),
+    text('frente ao trimestre anterior', 1388, 543, 478, 31, { fill: '#384b59' }),
     label('DADOS ILUSTRATIVOS', 1388, 937, 462, blue),
   ]),
   page('Indicadores', paper, [
@@ -88,7 +88,7 @@ const reviewPages = [
       return [
         rect(112, y, 1690, 2, '#9babba'),
         label(date.toUpperCase(), 112, y + 42, 310, blue),
-        text(task, 365, y + 40, 1050, 36, { fontWeight: 700 }),
+        text(task, 365, y + 40, 930, 34, { fontWeight: 700 }),
         text(owner, 1380, y + 44, 422, 27, { fill: muted, textAlign: 'right' }),
       ];
     }),

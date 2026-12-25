@@ -4,58 +4,6 @@ import type { Download, Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import type { DesignDocument } from '../src/model';
 
-test('arraste de gráficos e imagens respeita zoom, redimensionamento e desfazer', async ({ page }) => {
-  const id = crypto.randomUUID(), sheetId = crypto.randomUUID(), now = Date.now();
-  const document: DesignDocument = {
-    id, version: 1, title: 'Teste de arraste de objetos', width: 1920, height: 1080, createdAt: now, updatedAt: now, favorite: false,
-    pages: [{ id: crypto.randomUUID(), name: 'Página 1', background: '#fff', elements: [] }],
-    spreadsheet: { version: 1, activeSheetId: sheetId, sheets: [{ id: sheetId, name: 'Dados', cells: {
-      A1: { value: 'Mês' }, B1: { value: 'Total' }, A2: { value: 'Janeiro' }, B2: { value: '25' },
-    }, charts: [{ id: 'chart-drag', title: 'Vendas', range: 'A1:B2', type: 'bar', x: 160, y: 100, width: 400, height: 280 }],
-    images: [{ id: 'image-drag', name: 'teste.png', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4n0AAAAASUVORK5CYII=', x: 650, y: 100, width: 160, height: 100 }],
-    }] },
-  };
-  expect((await page.request.put(`/api/designs/${id}`, { data: { document } })).ok()).toBe(true);
-  await page.goto(`/?open=${id}`);
-  const chart = page.getByRole('article', { name: 'Gráfico Vendas', exact: true });
-  const image = page.getByRole('group', { name: 'Imagem teste.png', exact: true });
-  const drag = async (locator: ReturnType<typeof page.locator>, dx: number, dy: number) => {
-    const box = (await locator.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 10 });
-    await page.mouse.up();
-  };
-  await expect(chart).toBeVisible();
-  await drag(chart.locator('.sheet-chart-content'), 60, 40);
-  await expect(chart).toHaveCSS('left', '220px');
-  await expect(chart).toHaveCSS('top', '140px');
-  await drag(chart.getByRole('button', { name: 'Redimensionar gráfico Vendas' }), 50, 30);
-  await expect(chart).toHaveCSS('width', '450px');
-  await expect(chart).toHaveCSS('height', '310px');
-  await drag(image, 30, 20);
-  await expect(image).toHaveCSS('left', '680px');
-  const handle = image.getByRole('button', { name: 'Redimensionar imagem teste.png' });
-  await drag(handle, 0, 50);
-  const size = await image.boundingBox();
-  expect(size!.width).toBeGreaterThan(160);
-  expect(size!.width / size!.height).toBeCloseTo(1.6, 1);
-  await page.getByRole('button', { name: 'Diminuir zoom da planilha' }).click();
-  // 90% zoom: 45 screen pixels correspond to 50 sheet pixels.
-  await drag(chart.locator('.sheet-chart-content'), 45, 0);
-  await expect(chart).toHaveCSS('left', '243px');
-  await chart.focus();
-  await chart.press('Escape');
-  await page.keyboard.press('Control+z');
-  await expect(chart).toHaveCSS('left', '198px');
-  await Promise.all([
-    page.waitForResponse(response => response.url().endsWith(`/api/designs/${id}`) && response.request().method() === 'PUT' && response.ok()),
-    page.keyboard.press('Control+s'),
-  ]);
-  await page.reload();
-  await expect(page.getByRole('article', { name: 'Gráfico Vendas', exact: true })).toHaveCSS('left', '220px');
-});
-
 test('workspace is usable while project history is still loading', async ({ page }) => {
   let releaseHistory!: () => void;
   const history = new Promise<void>((resolve) => { releaseHistory = resolve; });
@@ -1018,14 +966,33 @@ test('keeps zoom visible and edits linked chart data on the frozen first row, in
   }
 });
 
-test('uses the local color background remover and can undo the transparent result', async ({ page }) => {
+test('uses the server background remover first and can undo the transparent result', async ({ page }) => {
   await createDesign(page, 'Recorte de imagem');
   await uploadRaster(page);
+  let receivedServerImage = false;
+  await page.route('**/api/background-removal/status', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ phase: 'ready', progress: 100 }),
+  }));
+  await page.route('**/api/background-removal', async (route) => {
+    const request = route.request();
+    const body = request.postDataBuffer();
+    receivedServerImage = request.headers()['content-type'] === 'application/octet-stream' && body?.byteLength === 1024 * 1024 * 4;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/octet-stream',
+      body: Buffer.alloc(1024 * 1024, 255),
+    });
+  });
   await page.getByRole('button', { name: 'Remover fundo', exact: true }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Remover fundo da imagem' });
   await expect(dialog.getByLabel('Prévia do recorte com transparência')).toBeVisible();
+  await expect(dialog.getByText('IA processada no servidor')).toBeVisible();
+  expect(receivedServerImage).toBe(true);
   await dialog.getByRole('tab', { name: 'Cor uniforme' }).click();
+  await dialog.getByRole('button', { name: 'Apagar área' }).click();
   const preview = dialog.getByLabel('Prévia do recorte com transparência');
   const previewBounds = await preview.boundingBox();
   expect(previewBounds).not.toBeNull();

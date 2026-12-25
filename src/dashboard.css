@@ -147,7 +147,7 @@
 .dashboard .hero {
   height: clamp(290px, 23vw, 350px);
   border-radius: 17px;
-  background: var(--primary-soft);
+  background: #e9eafa;
 }
 .dashboard .hero-copy {
   padding: clamp(28px, 2.5vw, 43px) clamp(30px, 3vw, 48px);
@@ -321,7 +321,7 @@
   gap: 8px;
   background: #ffffffd9;
   font-size: 12px;
-  color: var(--primary);
+  color: #4b57db;
   z-index: 1;
 }
 .projects-load-more { display: flex; margin: 26px auto 0; }
@@ -540,7 +540,7 @@
   border: 2px solid #fff;
   background: linear-gradient(145deg, #e8eaff, #f4e9f5);
   box-shadow: 0 1px 4px #393c621c;
-  color: var(--primary);
+  color: #655bd0;
 }
 .dashboard .profile-identity {
   flex: 1;
@@ -576,7 +576,7 @@
   background: #fff3f4;
 }
 .dashboard .profile .account-logout:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid #737be8;
   outline-offset: 2px;
 }
 .dashboard .avatar-button {
@@ -817,8 +817,8 @@
     height: 20px;
   }
   .dashboard .nav-item.active {
-    background: var(--primary-soft);
-    color: var(--primary);
+    background: #eff2fd;
+    color: #5a66da;
   }
   .dashboard .dashboard-main {
     margin: 0;

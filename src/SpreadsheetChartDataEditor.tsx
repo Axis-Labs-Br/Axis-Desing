@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { SpreadsheetTab } from './model';
-import { addressOf, columnName, parseRange } from './spreadsheet';
+import { addressOf, columnName, parseRange, displayCell, chartPalettes } from './spreadsheet';
 
 const pageSize = 12;
 
-export function SpreadsheetChartDataEditor({ sheet, range, onChange, onRangeChange }: {
+export function SpreadsheetChartDataEditor({ sheet, range, onChange, onRangeChange, headerRow = true, palette = 'blue' }: {
   sheet: SpreadsheetTab;
   range: string;
   onChange: (values: Record<string, string>) => void;
   onRangeChange: (value: string) => void;
+  headerRow?: boolean;
+  palette?: keyof typeof chartPalettes;
 }) {
   const [page, setPage] = useState(0);
   const parsed = parseRange(range);
@@ -24,10 +26,10 @@ export function SpreadsheetChartDataEditor({ sheet, range, onChange, onRangeChan
   return <div className="chart-data-editor">
     <p>Edite os nomes, valores ou fórmulas. As mudanças serão salvas nas células da planilha ao confirmar.</p>
     <div className="chart-data-table-scroll">
-      <table><thead><tr><th aria-label="Linha" />{columns.map((column) => <th key={column}>{columnName(column)}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row}><th scope="row">{row + 1}</th>{columns.map((column) => {
+      <table><thead><tr><th scope="col">Linha</th>{columns.map((column,index) => <th key={column} scope="col"><span className="chart-series-label">{index>0&&<i style={{background:chartPalettes[palette][(index-1)%chartPalettes[palette].length]}}/>}{index===0?'Categorias':headerRow?displayCell(sheet,addressOf(parsed.start.row,column))||`Série ${index}`:`Série ${index}`}</span><small>{columnName(column)}</small></th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row}><th scope="row"><span>{headerRow&&row===parsed.start.row?'Nomes':displayCell(sheet,addressOf(row,parsed.start.column))||`Item ${row-parsed.start.row+(headerRow?0:1)}`}</span><small>{row + 1}</small></th>{columns.map((column) => {
         const address = addressOf(row, column);
         const value = sheet.cells[address]?.value ?? '';
-        return <td key={address}><input aria-label={`Dados do gráfico ${address}`} value={value} maxLength={10000} placeholder={row === parsed.start.row ? 'Nome' : 'Valor'} onChange={(event) => onChange({ [address]: event.target.value })} onPaste={(event) => {
+        return <td key={address}><input aria-label={`Dados do gráfico ${address}`} title={`${column===parsed.start.column?'Categoria':headerRow?displayCell(sheet,addressOf(parsed.start.row,column)):'Valor'} · ${address}`} value={value} maxLength={10000} placeholder={headerRow&&row === parsed.start.row ? 'Nome da série' : column===parsed.start.column?'Categoria':'Valor'} onChange={(event) => onChange({ [address]: event.target.value })} onPaste={(event) => {
           const text = event.clipboardData.getData('text/plain');
           if (!/[\t\n\r]/.test(text)) return;
           event.preventDefault();

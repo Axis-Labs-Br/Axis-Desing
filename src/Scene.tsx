@@ -9,16 +9,23 @@ import { FrameGeometry, FramePlaceholder } from './FrameGeometry';
 import { resolveCornerRadii, roundedRectPath, skewTransform } from './elementGeometry';
 
 let measureContext: CanvasRenderingContext2D | null = null;
-export function wrapText(e: DesignElement): string[] {
-  if (e.textWidth) return (e.text ?? '').split('\n');
+function textMeasurer(e: DesignElement) {
   const size = e.fontSize ?? 48;
   if (!measureContext && typeof document !== 'undefined')
     measureContext = document.createElement('canvas').getContext('2d');
   if (measureContext)
     measureContext.font = `${e.fontStyle ?? 'normal'} ${e.fontWeight ?? 400} ${size}px "${e.fontFamily ?? 'DM Sans'}"`;
-  const widthOf = (text: string) =>
+  return (text: string) =>
     (measureContext?.measureText(text).width ?? text.length * size * 0.55) +
     Math.max(0, text.length - 1) * (e.letterSpacing ?? 0);
+}
+export function minimumTextWidth(e: DesignElement) {
+  const widthOf = textMeasurer(e);
+  return (e.text ?? '').split(/\s+/).reduce((width, word) => Math.max(width, widthOf(word) + 1), 2);
+}
+export function wrapText(e: DesignElement): string[] {
+  if (e.textWidth) return (e.text ?? '').split('\n');
+  const widthOf = textMeasurer(e);
   const lines: string[] = [];
   const availableWidth = e.note ? Math.max(1, e.width - notePadding(e) * 2) : e.width;
   for (const paragraph of (e.text ?? '').split('\n')) {
@@ -57,7 +64,14 @@ export function noteHeight(e: DesignElement, value = e.text ?? '') {
     padding * 3 + content + (e.note.author ? size * 1.2 : 0) + 12));
 }
 export const fitNote = (e: DesignElement): DesignElement => e.note ? { ...e, height: noteHeight(e) } : e;
-export const fitTextElement = (e: DesignElement): DesignElement => fitCurvedText(fitNote(e));
+export const fitTextElement = (e: DesignElement): DesignElement => {
+  if (e.kind !== 'text') return e;
+  if (e.note || e.textCurve) return fitCurvedText(fitNote(e));
+  const size = e.fontSize ?? 48;
+  const height = Math.min(32000, Math.max(1,
+    Math.ceil(size * (1.12 + Math.max(0, wrapText(e).length - 1) * (e.lineHeight ?? 1.2)))));
+  return height === e.height ? e : { ...e, height };
+};
 export function starPoints(w: number, h: number) {
   return Array.from({ length: 10 }, (_, i) => {
     const a = (i * Math.PI) / 5 - Math.PI / 2;
@@ -243,17 +257,20 @@ export function Scene({
   height,
   className,
   style,
+  preserveAspectRatio,
 }: {
   page: DesignPage;
   width: number;
   height: number;
   className?: string;
   style?: CSSProperties;
+  preserveAspectRatio?: string;
 }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio={preserveAspectRatio}
       width={width}
       height={height}
       className={className}
